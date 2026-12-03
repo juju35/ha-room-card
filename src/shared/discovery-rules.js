@@ -86,7 +86,7 @@ export const rcPerRegistry = (fn) => {
 // The power of a device: its own power sensor, else the one of the device it belongs to — an outlet of a multi-outlet
 // plug is a child device of the plug since Home Assistant 2026.12 (Matter, ZHA, HomeKit, UniFi), the plug's power
 // sensor staying on the parent.
-export const rcDevicePower = (hass, power, device) => power[device] ?? power[hass.devices?.[device]?.via_device_id];
+export const rcDevicePower = (hass, power, device) => power[device] ?? power[hass.devices?.[device]?.parent_device_id];
 
 // The sensor entities of each device, in registry order.
 export const rcDeviceSensors = rcPerRegistry((hass) => {
