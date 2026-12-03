@@ -29,7 +29,7 @@ const ago = (min) => new Date(Date.now() - min * 60000).toISOString();
 const BUSY = { on: ["light.kitchen_ceiling", "switch.kettle_plug", "binary_sensor.kitchen_patio_door", "binary_sensor.kitchen_presence"] };
 const QUIET = { on: [] };
 // Controls (#114, captures room-controls and room-mini-indicators): the busy kitchen with a radiator heating, the bay's roller shutter half open, the TV playing and the
-// dishwasher running, as sections and as indicators; a smoke detector as a configured indicator (clear).
+// dishwasher running, the front door's lock unlocked (#127), as sections and as indicators; a smoke detector as a configured indicator (clear).
 const CONTROLS = { ...BUSY, controls: true };
 
 const setup = (s) => {
@@ -56,6 +56,8 @@ const setup = (s) => {
   for (const [id, name, device_class] of SENSORS) add(id, { friendly_name: name, device_class }, on.has(id) ? "on" : "off");
   for (const [id, name, device_class, unit, value] of ENV) add(id, { friendly_name: name, device_class, unit_of_measurement: unit }, String(value));
   if (s.controls) {
+    devices.back_door_lock = { id: "back_door_lock", manufacturer: "Nuki", model: "Smart Lock", area_id: "kitchen" };
+    add("lock.kitchen_back_door", { friendly_name: "Kitchen Back Door Lock", supported_features: 1 }, "unlocked", { device_id: "back_door_lock" });
     add("climate.kitchen_radiator", { friendly_name: "Kitchen Radiator", hvac_action: "heating", current_temperature: 19.6, temperature: 20, target_temp_step: 0.5 }, "heat");
     add("cover.kitchen_bay", { friendly_name: "Kitchen Bay Shutter", current_position: 40, supported_features: 15 }, "open");
     add("media_player.kitchen_tv", { friendly_name: "Kitchen TV", media_title: "Evening news", supported_features: 16385 }, "playing");

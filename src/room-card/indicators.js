@@ -1,7 +1,7 @@
 // ── Indicators ───────────────────────────────────────────────────────────────
 // What else is going on in the room, as pills after the readings (mini card) and chips under the title (full card), only
-// while it is going on (#114). Found from the control sections: heating, cooling, covers open, a media player playing,
-// an appliance running (`auto_indicators: false` leaves them out). Then the `indicators` of the config:
+// while it is going on (#114). Found from the control sections: a lock unlocked or jammed (#127), heating, cooling,
+// covers open, a media player playing, an appliance running (`auto_indicators: false` leaves them out). Then the `indicators` of the config:
 //   indicators:
 //     - entity: binary_sensor.kitchen_smoke   # shown while active (on, open, playing, heat…), or as the options say
 //       icon: mdi:smoke-detector-variant
@@ -56,6 +56,10 @@ export const rmIndicators = (card, x) => {
   const ctl = x.controls || {};
   if (c.auto_indicators !== false) {
     const count = (list) => (list.length > 1 ? String(list.length) : "");
+    const jammed = (ctl.locks || []).filter((i) => i.jammed);
+    const unlocked = (ctl.locks || []).filter((i) => i.on && !i.jammed);
+    if (jammed.length) out.push({ id: jammed[0].id, cls: "alert", icon: "mdi:lock-alert", label: t("ind_jammed"), text: count(jammed) });
+    if (unlocked.length) out.push({ id: unlocked[0].id, cls: "unlock", icon: "mdi:lock-open-variant", label: t("ind_unlocked"), text: count(unlocked) });
     const heat = (ctl.climate || []).filter((i) => i.action === "heat");
     const cool = (ctl.climate || []).filter((i) => i.action === "cool");
     const open = (ctl.covers || []).filter((i) => i.on);
