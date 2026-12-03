@@ -536,7 +536,7 @@ class RoomSwitchCard extends RcToggleCard {
         const st = h.states[e.entity];
         const unavailable = rcUnavailable(st);
         const on = st.state === "on";
-        const watts = this._config.show_power ? rcWattsOf(h, e.power ?? power[h.entities?.[e.entity]?.device_id]) : null;
+        const watts = this._config.show_power ? rcWattsOf(h, e.power ?? rcDevicePower(h, power, h.entities?.[e.entity]?.device_id)) : null;
         const item = {
           id: e.entity,
           on,

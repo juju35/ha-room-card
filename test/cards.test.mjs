@@ -653,6 +653,19 @@ test("the lights mini card: no off button when all is off or all_off_button is f
   assert.equal(card.getCardSize(), 0);
 });
 
+test("an outlet split into a child device (Home Assistant 2026.12) stays in its room with the plug's power", () => {
+  const h = makeHass();
+  h.devices = { ...h.devices, d1o2: { area_id: null, via_device_id: "d1" } };
+  h.entities = { ...h.entities, "switch.coffee_outlet_2": { device_id: "d1o2" } };
+  h.states = { ...h.states, "switch.coffee_outlet_2": { entity_id: "switch.coffee_outlet_2", state: "on", attributes: { friendly_name: "Coffee outlet 2" } } };
+  const card = new cards["room-switch-mini-card"]();
+  card.setConfig({ area: "kitchen", language: "en" });
+  card.hass = h;
+  assert.match(card.shadowRoot.innerHTML, /data-id="switch.coffee_outlet_2"[^>]*>[\s\S]*?<small>12 W<\/small>/);
+  assert.equal(rc.rcDevicePower(h, { d1: "sensor.coffee_power" }, "d1o2"), "sensor.coffee_power");
+  assert.equal(rc.rcDevicePower(h, { d1: "sensor.coffee_power", d1o2: "sensor.own" }, "d1o2"), "sensor.own");
+});
+
 test("the plugs mini card: on out of the total with the power draw, each plug on with its own", () => {
   const card = new cards["room-switch-mini-card"]();
   card.setConfig({ area: "kitchen", language: "en", include: ["switch.relay"] });

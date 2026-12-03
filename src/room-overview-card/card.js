@@ -54,7 +54,7 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
     const reg = h.entities || {};
 
     const power = rcPowerSensors(h);
-    const watts = (id) => rcWattsOf(h, power[reg[id]?.device_id]);
+    const watts = (id) => rcWattsOf(h, rcDevicePower(h, power, reg[id]?.device_id));
 
     const overrides = Object.fromEntries((c.rooms || []).map((x) => [x.area, x]));
     const outdoor = (aid) => overrides[aid]?.outdoor ?? rcIsOutdoor(h.areas?.[aid]);

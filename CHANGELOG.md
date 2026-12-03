@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.6.1 - 2026-12-03
+
+### Fixes
+- **Outlets as child devices** (Home Assistant 2026.12: multi-outlet plugs of Matter, ZHA, HomeKit and UniFi): an outlet whose child device has no area of its own counts in the room of its plug, so it no longer drops out of the room cards and the overview, and the plugs card and the overview show the plug's power when the outlet has no power sensor of its own.
+
 ## 2.6.0 - 2026-12-03
 
 ### Features
