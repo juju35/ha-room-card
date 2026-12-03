@@ -375,3 +375,44 @@ test("Room card: each lock row shows the drawn lock of ha-smartlock-card for its
   assert.deepEqual(ids(iconed._items.controls.locks), ["lock.front_door"]);
   assert.doesNotMatch(iconed._kids.locks.shadowRoot.innerHTML, /class="ic pic"/);
 });
+
+test("Room card: a jammed lock turns the room's status red (#127)", () => {
+  const sum = (card) => plain(card._summary(card._items));
+  assert.deepEqual(sum(room({}, lockedKitchen())), sum(room({}))); // a locked lock changes nothing
+  const jam = sum(room({}, lockedKitchen("jammed")));
+  assert.deepEqual([jam.level, jam.status], ["alert", "Lock jammed"]);
+});
+
+test("Room card: another button or the card leaving the page disarms the latch; confirm_unlock asks twice (#127)", () => {
+  const h = lockedKitchen();
+  const calls = [];
+  h.callService = (d, s, data) => calls.push([d, s, plain(data)]);
+  const sec = room({}, h)._kids.locks;
+  const item = () => sec._items[0];
+  sec._act(item(), "unlatch");
+  assert.match(sec.shadowRoot.innerHTML, /class="cb arm"/);
+  sec._act(item(), "unlock");
+  assert.deepEqual(calls.at(-1), ["lock", "unlock", { entity_id: "lock.front_door" }]);
+  assert.doesNotMatch(sec.shadowRoot.innerHTML, /class="cb arm"/); // redrawn at once
+  sec._act(item(), "unlatch");
+  sec.disconnectedCallback();
+  assert.equal(sec._arm, null);
+  const n = calls.length;
+  sec._act(item(), "unlatch");
+  assert.equal(calls.length, n); // two taps again
+  // confirm_unlock: unlocking is armed first, locking is not.
+  const guarded = room({ confirm_unlock: true }, h)._kids.locks;
+  guarded._act(guarded._items[0], "unlock");
+  assert.equal(calls.length, n);
+  assert.match(guarded.shadowRoot.innerHTML, /class="cb arm" data-act="unlock"/);
+  guarded._act(guarded._items[0], "unlock");
+  assert.deepEqual(calls.at(-1), ["lock", "unlock", { entity_id: "lock.front_door" }]);
+});
+
+test("Room card: a lock's picture is built once per model and state (#127)", () => {
+  const h = lockedKitchen();
+  const sec = room({}, h)._kids.locks;
+  const first = sec._items[0].picture;
+  sec.hass = { ...h, states: { ...h.states } };
+  assert.equal(sec._items[0].picture, first);
+});

@@ -60,8 +60,12 @@ export default {
   ctl_unlock: "Unlock",
   ctl_open_door: "Open the door",
   ctl_confirm_open: "Tap again to open",
+  ctl_confirm_unlock: "Tap again to unlock",
+  st_lock_jammed: "Lock jammed",
   ind_unlocked: "Unlocked",
   ind_jammed: "Jammed",
   ed_auto_indicators: "Automatic indicators",
-  ed_auto_indicators_helper: "Heating, cooling, covers open, playing, an appliance running: pills after the readings",
+  ed_auto_indicators_helper: "A lock unlocked or jammed, heating, cooling, covers open, playing, an appliance running: pills after the readings",
+  ed_confirm_unlock: "Confirm unlocking",
+  ed_confirm_unlock_helper: "Locks: unlock on a second tap, like opening the door",
 };

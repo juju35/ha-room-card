@@ -60,8 +60,12 @@ export default {
   ctl_unlock: "Lås op",
   ctl_open_door: "Åbn døren",
   ctl_confirm_open: "Tryk igen for at åbne",
+  ctl_confirm_unlock: "Tryk igen for at låse op",
+  st_lock_jammed: "Lås fastlåst",
   ind_unlocked: "Ulåst",
   ind_jammed: "Fastlåst",
   ed_auto_indicators: "Automatiske indikatorer",
-  ed_auto_indicators_helper: "Varme, køling, åbne persienner, afspilning, kørende apparat: piller efter målingerne",
+  ed_auto_indicators_helper: "Lås ulåst eller fastlåst, varme, køling, åbne persienner, afspilning, kørende apparat: piller efter målingerne",
+  ed_confirm_unlock: "Bekræft oplåsning",
+  ed_confirm_unlock_helper: "Låse: lås op ved andet tryk, ligesom at åbne døren",
 };

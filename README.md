@@ -55,13 +55,13 @@ All the cards share the same look (header with a status pill, compact tiles), a 
 `custom:room-card` — A whole room in one card: its lights, plugs, door, window and presence sensors and environment readings, from its area ([#106](https://github.com/juju35/ha-room-card/issues/106)).
 
 - Illustrated header showing the whole room over its furniture (`room_type`): a pendant lamp lit in the colour of the first light on, the window opening with any opening, a wall plug carrying current, someone walking in on a presence
-- Status pill by priority: *1 open* (orange) or a reading needing a look (*Too humid*), then *Occupied* (blue), *2 lights on*, otherwise *All quiet*; chips under the title for someone there, the lights on and the plugs' power draw
+- Status pill by priority: *Lock jammed* (red), *1 open* (orange) or a reading needing a look (*Too humid*), then *Occupied* (blue), *2 lights on*, otherwise *All quiet*; chips under the title for someone there, the lights on and the plugs' power draw
 - The environment readings on a line under the header (temperature, humidity, CO₂…), coloured by comfort, the mean when the room has several sensors of a kind
 - One section per kind — **Lights**, **Plugs**, **Sensors** — each one the matching room card as it is: the same tiles, **tap** to toggle, **drag** to dim, **hold** for details, its status pill with the *turn everything off* button
 - **Tap** a section's header to fold or unfold it (chevron right folded, down unfolded); `collapsed` sets the sections folded at first, `sections` picks and orders them; a section with nothing to show is left out
 - `include` adds entities from another room or without one, each going to the section of its kind (lights, plugs, door/window/presence sensors, readings); `exclude` leaves entities out of every section
 - **Tiles layout** (`layout: tiles`) and `columns` apply to every section
-- **Control sections** ([#114](https://github.com/juju35/ha-room-card/issues/114)) for what else the room holds, each shown only when the area has some: **Locks** ([#127](https://github.com/juju35/ha-room-card/issues/127): the drawn lock of the Smart Lock card for its model and state, lock / unlock at once, open the latch on a second tap within 3 s; a lock that asks for a code opens its details), **Climate** (the set temperature with − / +, sent once the taps pause), **Covers** (open / stop / close, the position), **Media** (what plays, play / pause, power on), **Appliances** (a washer's, dishwasher's, dryer's or oven's machine state with its remaining time) and **More** (`custom_entities`: a toggle for switches, lights, fans and input booleans, a button for scripts, scenes and buttons); a tap on a row's name opens its details
+- **Control sections** ([#114](https://github.com/juju35/ha-room-card/issues/114)) for what else the room holds, each shown only when the area has some: **Locks** ([#127](https://github.com/juju35/ha-room-card/issues/127): the drawn lock of the Smart Lock card for its model and state, lock / unlock at once, open the latch on a second tap within 3 s (unlock too with `confirm_unlock: true`); a lock that asks for a code opens its details), **Climate** (the set temperature with − / +, sent once the taps pause), **Covers** (open / stop / close, the position), **Media** (what plays, play / pause, power on), **Appliances** (a washer's, dishwasher's, dryer's or oven's machine state with its remaining time) and **More** (`custom_entities`: a toggle for switches, lights, fans and input booleans, a button for scripts, scenes and buttons); a tap on a row's name opens its details
 - **Indicators** after the readings and under the title: a lock unlocked or jammed, heating, cooling, covers open, a media player playing, an appliance running (its remaining time), only while it happens (`auto_indicators: false` leaves them out), then the `indicators` of the config — any entity, with its icon, colour, label and condition
 
 ### Room mini
@@ -342,6 +342,7 @@ navigation_path: /kitchen
 columns: 2
 layout: compact
 show_environment: true
+confirm_unlock: true
 sections: [lights, plugs, sensors, locks, climate, covers, media, appliances, custom]
 collapsed: [sensors]
 custom_entities:
@@ -375,6 +376,7 @@ In addition to the [common options](#common-options) (`area`, `include`, `title`
 | `presence` | ❌ | `true` | Sensors section: presence and motion sensors (YAML only) |
 | `custom_entities` | ❌ | — | Entities of the **More** section, each an entity ID or `{entity, name, icon}`: a toggle for `switch`, `light`, `fan`, `input_boolean`, `automation`, a button for `script`, `scene`, `button`, the state otherwise (YAML only) |
 | `auto_indicators` | ❌ | `true` | Indicators found in the room: a lock unlocked or jammed, heating, cooling, covers open, playing, an appliance running |
+| `confirm_unlock` | ❌ | `false` | Locks section: unlock on a second tap within 3 s, as opening the latch always does |
 | `indicators` | ❌ | — | Your own indicators, each `{entity, icon, color, label, state, state_not, above, below, show_state}`: shown while the entity is active (on, open, playing, heat… — or while `state` / `state_not` / `above` / `below` say so), coloured `red`, `orange`, `yellow`, `green`, `blue`, `purple`, `grey` or any CSS colour, with its state as text when `show_state: true` (YAML only) |
 
 `include` items go to the section of their kind: a `light`, or a `switch` named like a light, to Lights; any other `switch` to Plugs; a `binary_sensor` or an `input_boolean` to Sensors; a `sensor` reading (temperature, humidity…) to the environment line, any other `sensor` (a template's text state, say) to Sensors, which shows its state as it is (the visual editor offers the readings and the sensors with no unit); a `lock` to Locks, a `climate` to Climate, a `cover` to Covers, a `media_player` to Media. Each section follows the options of its own card at their defaults (the Lights pill turns the lights off, the Plugs pill does not).

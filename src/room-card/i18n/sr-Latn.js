@@ -61,8 +61,12 @@ export default {
   ctl_unlock: "Otključaj",
   ctl_open_door: "Otvori vrata",
   ctl_confirm_open: "Dodirni ponovo za otvaranje",
+  ctl_confirm_unlock: "Dodirni ponovo za otključavanje",
+  st_lock_jammed: "Brava zaglavljena",
   ind_unlocked: "Otključano",
   ind_jammed: "Zaglavljeno",
   ed_auto_indicators: "Automatski indikatori",
-  ed_auto_indicators_helper: "Grejanje, hlađenje, otvorene roletne, reprodukcija, aparat radi: oznake posle merenja",
+  ed_auto_indicators_helper: "Brava otključana ili zaglavljena, grejanje, hlađenje, otvorene roletne, reprodukcija, aparat radi: oznake posle merenja",
+  ed_confirm_unlock: "Potvrdi otključavanje",
+  ed_confirm_unlock_helper: "Brave: otključavanje na drugi dodir, kao otvaranje vrata",
 };

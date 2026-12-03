@@ -3,7 +3,7 @@
 ## 2.6.0 - 2026-12-03
 
 ### Features
-- Room card and Room mini card: a **Locks** section for the room's locks (#127), after Sensors — each lock drawn as on the Smart Lock card (its model's picture, coloured and moving with its state), **lock** / **unlock** at once and **open** (the latch of a Nuki and others) on a second tap within 3 s; a lock that asks for a code opens its details. Indicators for a lock unlocked or jammed. `sections` and `collapsed` take `locks`; `include` routes `lock` entities to it.
+- Room card and Room mini card: a **Locks** section for the room's locks (#127), after Sensors — each lock drawn as on the Smart Lock card (its model's picture, coloured and moving with its state), **lock** / **unlock** at once and **open** (the latch of a Nuki and others) on a second tap within 3 s; a lock that asks for a code opens its details. `confirm_unlock: true` asks for the second tap to unlock too. A jammed lock turns the room's status red (*Lock jammed*); indicators for a lock unlocked or jammed. `sections` and `collapsed` take `locks`; `include` routes `lock` entities to it.
 
 ## 2.5.2 - 2026-11-28
 

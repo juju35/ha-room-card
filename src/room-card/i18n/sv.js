@@ -60,8 +60,12 @@ export default {
   ctl_unlock: "Lås upp",
   ctl_open_door: "Öppna dörren",
   ctl_confirm_open: "Tryck igen för att öppna",
+  ctl_confirm_unlock: "Tryck igen för att låsa upp",
+  st_lock_jammed: "Låset har fastnat",
   ind_unlocked: "Olåst",
   ind_jammed: "Fastnat",
   ed_auto_indicators: "Automatiska indikatorer",
-  ed_auto_indicators_helper: "Värme, kyla, öppna persienner, uppspelning, apparat igång: piller efter mätvärdena",
+  ed_auto_indicators_helper: "Lås olåst eller fastnat, värme, kyla, öppna persienner, uppspelning, apparat igång: piller efter mätvärdena",
+  ed_confirm_unlock: "Bekräfta upplåsning",
+  ed_confirm_unlock_helper: "Lås: lås upp vid andra trycket, som att öppna dörren",
 };

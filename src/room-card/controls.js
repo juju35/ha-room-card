@@ -1,6 +1,6 @@
 // ── Control sections ─────────────────────────────────────────────────────────
-// The sections that have no room card of their own (#114): locks (#127), climate, covers, media players, appliances and custom
-// entities. Each is one embedded element with the room card's foldable header and one row per entity, its controls on
+// The sections that have no room card of their own (#114): locks (#127), climate, covers, media players, appliances
+// and custom entities. Each is one embedded element with the room card's foldable header and one row per entity, its controls on
 // the row: the set temperature with − / +, open / stop / close, play / pause, a toggle. A tap on a row's name opens the
 // entity's details. They feed the room's indicators too (heating, covers open, playing, an appliance running).
 import { RM_I18N } from "./i18n/rm-i18n.js";
@@ -228,6 +228,13 @@ export class RoomControlsSection extends RcCard {
     return `<button class="cb${on ? " on" : ""}" data-act="${act}" title="${rcEsc(label)}" aria-label="${rcEsc(label)}"><ha-icon icon="${icon}"></ha-icon></button>`;
   }
 
+  // A lock button that asks for a second tap (open, and unlock with `confirm_unlock`): a check mark while armed.
+  _lockBtn(i, act, icon, label, confirm) {
+    const armed = this._arm?.id === i.id && this._arm.act === act;
+    const text = rcEsc(this._t(armed ? confirm : label));
+    return `<button class="cb${armed ? " arm" : ""}" data-act="${act}" title="${text}" aria-label="${text}"><ha-icon icon="${armed ? "mdi:check" : icon}"></ha-icon></button>`;
+  }
+
   // The controls of a row.
   _controls(i) {
     if (i.unavailable) return "";
@@ -241,12 +248,11 @@ export class RoomControlsSection extends RcCard {
       case "lock": {
         const state = String(i.st.state);
         if (RM_LOCK_MOVING.has(state)) return "";
-        const armed = this._arm === i.id;
         return [
-          f & RM_LOCK_OPEN && state !== "open"
-            ? `<button class="cb${armed ? " arm" : ""}" data-act="unlatch" title="${rcEsc(this._t(armed ? "ctl_confirm_open" : "ctl_open_door"))}" aria-label="${rcEsc(this._t(armed ? "ctl_confirm_open" : "ctl_open_door"))}"><ha-icon icon="${armed ? "mdi:check" : "mdi:door-open"}"></ha-icon></button>`
-            : "",
-          state === "locked" ? this._btn("unlock", "mdi:lock-open-variant", this._t("ctl_unlock")) : this._btn("lock", "mdi:lock", this._t("ctl_lock")),
+          f & RM_LOCK_OPEN && state !== "open" ? this._lockBtn(i, "unlatch", "mdi:door-open", "ctl_open_door", "ctl_confirm_open") : "",
+          state === "locked"
+            ? this._lockBtn(i, "unlock", "mdi:lock-open-variant", "ctl_unlock", "ctl_confirm_unlock")
+            : this._btn("lock", "mdi:lock", this._t("ctl_lock")),
         ].join("");
       }
       case "cover":
@@ -310,23 +316,33 @@ export class RoomControlsSection extends RcCard {
     }
   }
 
-  // Lock / unlock at once; open (the latch) only on a second tap within 3 s. A lock that asks for a code opens its
-  // details, where Home Assistant asks for it.
+  // Lock at once; open (the latch), and unlock with `confirm_unlock`, only on a second tap within 3 s. A lock that asks
+  // for a code opens its details, where Home Assistant asks for it.
   _lockAct(i, act) {
     if (i.st.attributes.code_format) return rcMoreInfo(this, i.id);
-    if (act === "unlatch" && this._arm !== i.id) {
-      this._arm = i.id;
+    const confirm = act === "unlatch" || (act === "unlock" && this._config.confirm_unlock === true);
+    if (confirm && !(this._arm?.id === i.id && this._arm.act === act)) {
+      this._arm = { id: i.id, act };
       clearTimeout(this._armTimer);
-      this._armTimer = setTimeout(() => {
-        this._arm = null;
-        this._render();
-      }, 3000);
+      this._armTimer = setTimeout(() => this._disarm(), 3000);
       return this._render();
     }
-    this._arm = null;
-    clearTimeout(this._armTimer);
+    this._disarm();
     rcCall(this._hass, "lock", act === "unlatch" ? "open" : act, { entity_id: i.id });
-    if (act === "unlatch") this._render();
+  }
+
+  // Back to the plain buttons (the second tap, another button, the 3 s gone by, the card leaving the page).
+  _disarm(render = true) {
+    clearTimeout(this._armTimer);
+    if (!this._arm) return;
+    this._arm = null;
+    if (render) this._render();
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback?.();
+    // Off the page, nothing stays armed: back on it, opening the door takes two taps again.
+    this._disarm(false);
   }
 
   // − / +: the set temperature moves by the entity's step at once on the row, and goes out once the taps pause.
@@ -352,7 +368,7 @@ export class RoomControlsSection extends RcCard {
   _draw(items) {
     const status = this._status(items);
     const level = items.some((i) => i.on) ? "on" : "off";
-    if (!this._changed([items.map((i) => [i.id, i.cls, i.state, i.target, i.pos, i.on, i.name, i.icon, i.picture, i.st.attributes.supported_features]), this._pend, this._arm])) return;
+    if (!this._changed([items.map((i) => [i.id, i.cls, i.state, i.target, i.pos, i.on, i.name, i.icon, i.picture, i.st.attributes.supported_features]), this._pend, this._arm?.id, this._arm?.act])) return;
     this._shown = items.length;
     const kind = RM_CONTROL_KINDS[this._config.kind] || RM_CONTROL_KINDS.custom;
     const head = this._head({ icon: kind.icon, title: this._config.title || this._t(`sec_${this._config.kind}`), status });

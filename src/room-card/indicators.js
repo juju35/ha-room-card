@@ -1,7 +1,7 @@
 // ── Indicators ───────────────────────────────────────────────────────────────
 // What else is going on in the room, as pills after the readings (mini card) and chips under the title (full card), only
-// while it is going on (#114). Found from the control sections: a lock unlocked or jammed (#127), heating, cooling, covers open, a media player playing,
-// an appliance running (`auto_indicators: false` leaves them out). Then the `indicators` of the config:
+// while it is going on (#114). Found from the control sections: a lock unlocked or jammed (#127), heating, cooling,
+// covers open, a media player playing, an appliance running (`auto_indicators: false` leaves them out). Then the `indicators` of the config:
 //   indicators:
 //     - entity: binary_sensor.kitchen_smoke   # shown while active (on, open, playing, heat…), or as the options say
 //       icon: mdi:smoke-detector-variant

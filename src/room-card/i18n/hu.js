@@ -60,8 +60,12 @@ export default {
   ctl_unlock: "Nyitás",
   ctl_open_door: "Ajtó nyitása",
   ctl_confirm_open: "Koppintson újra a nyitáshoz",
+  ctl_confirm_unlock: "Koppintson újra a nyitáshoz",
+  st_lock_jammed: "Zár beragadt",
   ind_unlocked: "Nyitva",
   ind_jammed: "Beragadt",
   ed_auto_indicators: "Automatikus jelzők",
-  ed_auto_indicators_helper: "Fűtés, hűtés, nyitott redőnyök, lejátszás, működő gép: jelzések a mérések után",
+  ed_auto_indicators_helper: "Zár nyitva vagy beragadt, fűtés, hűtés, nyitott redőnyök, lejátszás, működő gép: jelzések a mérések után",
+  ed_confirm_unlock: "Nyitás megerősítése",
+  ed_confirm_unlock_helper: "Zárak: nyitás második koppintásra, mint az ajtónyitás",
 };

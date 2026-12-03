@@ -60,8 +60,12 @@ export default {
   ctl_unlock: "Descuie",
   ctl_open_door: "Deschide ușa",
   ctl_confirm_open: "Atinge din nou pentru a deschide",
+  ctl_confirm_unlock: "Atinge din nou pentru a descuia",
+  st_lock_jammed: "Încuietoare blocată",
   ind_unlocked: "Descuiată",
   ind_jammed: "Blocată",
   ed_auto_indicators: "Indicatori automați",
-  ed_auto_indicators_helper: "Încălzire, răcire, jaluzele deschise, redare, aparat pornit: pastile după citiri",
+  ed_auto_indicators_helper: "Încuietoare descuiată sau blocată, încălzire, răcire, jaluzele deschise, redare, aparat pornit: pastile după citiri",
+  ed_confirm_unlock: "Confirmă descuierea",
+  ed_confirm_unlock_helper: "Încuietori: descuiere la a doua atingere, ca la deschiderea ușii",
 };

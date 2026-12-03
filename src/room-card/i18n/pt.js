@@ -60,8 +60,12 @@ export default {
   ctl_unlock: "Destrancar",
   ctl_open_door: "Abrir a porta",
   ctl_confirm_open: "Toque novamente para abrir",
+  ctl_confirm_unlock: "Toque novamente para destrancar",
+  st_lock_jammed: "Fechadura encravada",
   ind_unlocked: "Destrancada",
   ind_jammed: "Encravada",
   ed_auto_indicators: "Indicadores automáticos",
-  ed_auto_indicators_helper: "Aquecimento, arrefecimento, estores abertos, reprodução, eletrodoméstico a funcionar: pastilhas após as leituras",
+  ed_auto_indicators_helper: "Fechadura destrancada ou encravada, aquecimento, arrefecimento, estores abertos, reprodução, eletrodoméstico a funcionar: pastilhas após as leituras",
+  ed_confirm_unlock: "Confirmar destrancar",
+  ed_confirm_unlock_helper: "Fechaduras: destrancar com um segundo toque, como ao abrir a porta",
 };

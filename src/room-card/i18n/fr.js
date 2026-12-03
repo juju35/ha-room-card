@@ -60,8 +60,12 @@ export default {
   ctl_unlock: "Déverrouiller",
   ctl_open_door: "Ouvrir la porte",
   ctl_confirm_open: "Toucher à nouveau pour ouvrir",
+  ctl_confirm_unlock: "Toucher à nouveau pour déverrouiller",
+  st_lock_jammed: "Serrure bloquée",
   ind_unlocked: "Déverrouillée",
   ind_jammed: "Bloquée",
   ed_auto_indicators: "Indicateurs automatiques",
-  ed_auto_indicators_helper: "Chauffage, clim, volets ouverts, lecture, appareil en marche : pastilles après les mesures",
+  ed_auto_indicators_helper: "Serrure déverrouillée ou bloquée, chauffage, clim, volets ouverts, lecture, appareil en marche : pastilles après les mesures",
+  ed_confirm_unlock: "Confirmer le déverrouillage",
+  ed_confirm_unlock_helper: "Serrures : déverrouiller sur un second appui, comme l'ouverture de la porte",
 };

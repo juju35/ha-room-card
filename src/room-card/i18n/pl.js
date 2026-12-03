@@ -60,8 +60,12 @@ export default {
   ctl_unlock: "Odblokuj",
   ctl_open_door: "Otwórz drzwi",
   ctl_confirm_open: "Dotknij ponownie, aby otworzyć",
+  ctl_confirm_unlock: "Dotknij ponownie, aby odblokować",
+  st_lock_jammed: "Zamek zablokowany",
   ind_unlocked: "Odblokowany",
   ind_jammed: "Zablokowany mechanizm",
   ed_auto_indicators: "Automatyczne wskaźniki",
-  ed_auto_indicators_helper: "Grzanie, chłodzenie, otwarte rolety, odtwarzanie, pracujące urządzenie: znaczniki po odczytach",
+  ed_auto_indicators_helper: "Zamek odblokowany lub zablokowany, grzanie, chłodzenie, otwarte rolety, odtwarzanie, pracujące urządzenie: znaczniki po odczytach",
+  ed_confirm_unlock: "Potwierdzaj odblokowanie",
+  ed_confirm_unlock_helper: "Zamki: odblokowanie po drugim dotknięciu, jak otwieranie drzwi",
 };

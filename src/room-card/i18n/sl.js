@@ -60,8 +60,12 @@ export default {
   ctl_unlock: "Odkleni",
   ctl_open_door: "Odpri vrata",
   ctl_confirm_open: "Tapnite znova za odpiranje",
+  ctl_confirm_unlock: "Tapnite znova za odklepanje",
+  st_lock_jammed: "Ključavnica zagozdena",
   ind_unlocked: "Odklenjeno",
   ind_jammed: "Zagozdeno",
   ed_auto_indicators: "Samodejni indikatorji",
-  ed_auto_indicators_helper: "Ogrevanje, hlajenje, odprta senčila, predvajanje, delujoč aparat: oznake za meritvami",
+  ed_auto_indicators_helper: "Ključavnica odklenjena ali zagozdena, ogrevanje, hlajenje, odprta senčila, predvajanje, delujoč aparat: oznake za meritvami",
+  ed_confirm_unlock: "Potrdi odklepanje",
+  ed_confirm_unlock_helper: "Ključavnice: odklepanje ob drugem tapu, kot odpiranje vrat",
 };

@@ -60,8 +60,12 @@ export default {
   ctl_unlock: "Atslēgt",
   ctl_open_door: "Atvērt durvis",
   ctl_confirm_open: "Pieskarieties vēlreiz, lai atvērtu",
+  ctl_confirm_unlock: "Pieskarieties vēlreiz, lai atslēgtu",
+  st_lock_jammed: "Slēdzene iestrēgusi",
   ind_unlocked: "Atslēgta",
   ind_jammed: "Iestrēgusi",
   ed_auto_indicators: "Automātiskie indikatori",
-  ed_auto_indicators_helper: "Sildīšana, dzesēšana, atvērtas žalūzijas, atskaņošana, strādājoša ierīce: zīmes pēc mērījumiem",
+  ed_auto_indicators_helper: "Slēdzene atslēgta vai iestrēgusi, sildīšana, dzesēšana, atvērtas žalūzijas, atskaņošana, strādājoša ierīce: zīmes pēc mērījumiem",
+  ed_confirm_unlock: "Apstiprināt atslēgšanu",
+  ed_confirm_unlock_helper: "Slēdzenes: atslēgt ar otru pieskārienu, kā durvju atvēršanu",
 };

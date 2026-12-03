@@ -181,8 +181,17 @@ export const rmLockAuto = (hass, id) => {
 };
 
 
-// The picture of a lock entity for its state, as an <img> source.
+// The picture of a lock entity for its state, as an <img> source. Home Assistant updates the card several times a
+// second: the model is looked up once per entity and registry, each drawing built once per model, finish and state.
+const RM_LOCK_MODELS = new WeakMap();
+const RM_LOCK_URIS = new Map();
 export const rmLockPicture = (hass, id, state) => {
-  const [family, finish] = rmLockAuto(hass, id);
-  return `data:image/svg+xml,${encodeURIComponent(rmLockSvg(state, family, finish))}`;
+  const reg = hass.entities || {};
+  let models = RM_LOCK_MODELS.get(reg);
+  if (!models) RM_LOCK_MODELS.set(reg, (models = new Map()));
+  if (!models.has(id)) models.set(id, rmLockAuto(hass, id));
+  const [family, finish] = models.get(id);
+  const key = `${family}|${finish}|${state}`;
+  if (!RM_LOCK_URIS.has(key)) RM_LOCK_URIS.set(key, `data:image/svg+xml,${encodeURIComponent(rmLockSvg(state, family, finish))}`);
+  return RM_LOCK_URIS.get(key);
 };

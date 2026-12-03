@@ -60,8 +60,12 @@ export default {
   ctl_unlock: "Abrir cerradura",
   ctl_open_door: "Abrir la puerta",
   ctl_confirm_open: "Toca de nuevo para abrir",
+  ctl_confirm_unlock: "Toca de nuevo para desbloquear",
+  st_lock_jammed: "Cerradura atascada",
   ind_unlocked: "Desbloqueada",
   ind_jammed: "Atascada",
   ed_auto_indicators: "Indicadores automáticos",
-  ed_auto_indicators_helper: "Calefacción, frío, persianas abiertas, reproducción, electrodoméstico en marcha: píldoras tras las lecturas",
+  ed_auto_indicators_helper: "Cerradura desbloqueada o atascada, calefacción, frío, persianas abiertas, reproducción, electrodoméstico en marcha: píldoras tras las lecturas",
+  ed_confirm_unlock: "Confirmar desbloqueo",
+  ed_confirm_unlock_helper: "Cerraduras: desbloquear con un segundo toque, como al abrir la puerta",
 };

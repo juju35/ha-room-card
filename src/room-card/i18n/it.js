@@ -60,8 +60,12 @@ export default {
   ctl_unlock: "Sblocca",
   ctl_open_door: "Apri la porta",
   ctl_confirm_open: "Tocca di nuovo per aprire",
+  ctl_confirm_unlock: "Tocca di nuovo per sbloccare",
+  st_lock_jammed: "Serratura bloccata",
   ind_unlocked: "Sbloccata",
   ind_jammed: "Bloccata",
   ed_auto_indicators: "Indicatori automatici",
-  ed_auto_indicators_helper: "Riscaldamento, raffrescamento, tapparelle aperte, riproduzione, elettrodomestico in funzione: pillole dopo le misure",
+  ed_auto_indicators_helper: "Serratura sbloccata o bloccata, riscaldamento, raffrescamento, tapparelle aperte, riproduzione, elettrodomestico in funzione: pillole dopo le misure",
+  ed_confirm_unlock: "Conferma lo sblocco",
+  ed_confirm_unlock_helper: "Serrature: sblocca con un secondo tocco, come per aprire la porta",
 };

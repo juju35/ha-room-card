@@ -57,6 +57,7 @@ export class RoomCard extends RcCard {
           ...base,
           kind: key,
           title: titleOf(key),
+          ...(key === "locks" && c.confirm_unlock === true ? { confirm_unlock: true } : {}),
           include: inc[key] || [],
           ...(key === "custom" ? { entities: c.custom_entities } : {}),
         };
@@ -153,12 +154,13 @@ export class RoomCard extends RcCard {
     };
   }
 
-  // The banner's state, its icon and status: an open door or window first, then a reading needing a look, then someone
-  // there, then the lights on.
+  // The banner's state, its icon and status: a lock jammed first (#127), then an open door or window, then a reading
+  // needing a look, then someone there, then the lights on.
   _summary(x) {
     const { sens, worst, lit } = x;
     const envWarn = worst && (worst.sev === "warn" || worst.sev === "alert");
     const area = this._hass.areas?.[this._config.area];
+    if (x.controls.locks?.some((i) => i.jammed)) return { level: "alert", icon: "mdi:lock-alert", status: this._t("st_lock_jammed") };
     if (sens?.level === "warn") return { level: "warn", icon: "mdi:home-alert-outline", status: sens.status };
     if (envWarn) return { level: worst.sev, icon: "mdi:home-alert-outline", status: this._kids.environment._status(x.env, worst) };
     const icon = area?.icon || "mdi:home-outline";
@@ -167,8 +169,9 @@ export class RoomCard extends RcCard {
     return { level: "ok", icon, status: this._t("all_quiet") };
   }
 
-  // The indicators after the lights, plugs and presence (#114): a lock unlocked or jammed (#127), heating, cooling, covers open, playing, an appliance
-  // running (unless `auto_indicators: false`), then the `indicators` of the config that are active.
+  // The indicators after the lights, plugs and presence (#114): a lock unlocked or jammed (#127), heating, cooling,
+  // covers open, playing, an appliance running (unless `auto_indicators: false`), then the `indicators` of the config
+  // that are active.
   _indicators(x) {
     return rmIndicators(this, x);
   }

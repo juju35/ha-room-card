@@ -60,8 +60,12 @@ export default {
   ctl_unlock: "Entriegeln",
   ctl_open_door: "Tür öffnen",
   ctl_confirm_open: "Zum Öffnen erneut tippen",
+  ctl_confirm_unlock: "Zum Entriegeln erneut tippen",
+  st_lock_jammed: "Schloss blockiert",
   ind_unlocked: "Entriegelt",
   ind_jammed: "Blockiert",
   ed_auto_indicators: "Automatische Indikatoren",
-  ed_auto_indicators_helper: "Heizen, Kühlen, offene Rollläden, Wiedergabe, laufendes Gerät: Symbole nach den Messwerten",
+  ed_auto_indicators_helper: "Schloss entriegelt oder blockiert, Heizen, Kühlen, offene Rollläden, Wiedergabe, laufendes Gerät: Symbole nach den Messwerten",
+  ed_confirm_unlock: "Entriegeln bestätigen",
+  ed_confirm_unlock_helper: "Schlösser: Entriegeln erst beim zweiten Tippen, wie das Öffnen der Tür",
 };

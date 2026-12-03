@@ -60,8 +60,12 @@ export default {
   ctl_unlock: "Odemknout",
   ctl_open_door: "Otevřít dveře",
   ctl_confirm_open: "Klepněte znovu pro otevření",
+  ctl_confirm_unlock: "Klepněte znovu pro odemčení",
+  st_lock_jammed: "Zámek zaseknutý",
   ind_unlocked: "Odemčeno",
   ind_jammed: "Zaseknuto",
   ed_auto_indicators: "Automatické indikátory",
-  ed_auto_indicators_helper: "Topení, chlazení, otevřené rolety, přehrávání, běžící spotřebič: značky za měřeními",
+  ed_auto_indicators_helper: "Zámek odemčený nebo zaseknutý, topení, chlazení, otevřené rolety, přehrávání, běžící spotřebič: značky za měřeními",
+  ed_confirm_unlock: "Potvrzovat odemčení",
+  ed_confirm_unlock_helper: "Zámky: odemčení druhým klepnutím, jako otevření dveří",
 };

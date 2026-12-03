@@ -60,8 +60,12 @@ export default {
   ctl_unlock: "Ontgrendelen",
   ctl_open_door: "Deur openen",
   ctl_confirm_open: "Tik nogmaals om te openen",
+  ctl_confirm_unlock: "Tik nogmaals om te ontgrendelen",
+  st_lock_jammed: "Slot vastgelopen",
   ind_unlocked: "Ontgrendeld",
   ind_jammed: "Vastgelopen",
   ed_auto_indicators: "Automatische indicatoren",
-  ed_auto_indicators_helper: "Verwarmen, koelen, open rolluiken, afspelen, draaiend apparaat: pillen na de metingen",
+  ed_auto_indicators_helper: "Slot ontgrendeld of vastgelopen, verwarmen, koelen, open rolluiken, afspelen, draaiend apparaat: pillen na de metingen",
+  ed_confirm_unlock: "Ontgrendelen bevestigen",
+  ed_confirm_unlock_helper: "Sloten: ontgrendelen bij een tweede tik, zoals de deur openen",
 };
