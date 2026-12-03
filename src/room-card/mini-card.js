@@ -16,7 +16,8 @@ export class RoomMiniCard extends rcMini(
     .r.plug    { --t: var(--rc-plug); }
     .r.info    { --t: var(--rc-info); }
     .r.k-illuminance { --t: var(--rc-idle); }
-    .r.heat    { --t: var(--rc-warn); }
+    .r.heat, .r.unlock { --t: var(--rc-warn); }
+    .r.alert   { --t: var(--rc-alert); }
     .r.cool, .r.cover { --t: var(--rc-info); }
     .r.media   { --t: var(--rc-media, #9c6ade); }
     .r.run     { --t: var(--rc-ok); }
@@ -47,7 +48,7 @@ export class RoomMiniCard extends rcMini(
       x.lit.length ? pill("light", x.lit[0].id, "mdi:lightbulb", this._t("chip_lights"), String(x.lit.length)) : "",
       top ? pill("plug", top.id, "mdi:power-socket-fr", this._t("chip_plugs"), x.watts != null ? rcWatts(x.watts, this._lang()) : String(x.plugsOn.length)) : "",
       present ? pill("info", present.id, "mdi:account", this._t("occupied"), "") : "",
-      // Then the indicators (#114): heating, covers open, playing, an appliance running, the configured ones.
+      // Then the indicators (#114): a lock unlocked or jammed (#127), heating, covers open, playing, an appliance running, the configured ones.
       ...this._indicators(x).map((i) => pill(i.cls, i.id, i.icon, i.label, i.text, i.style)),
     ].join("");
     this._shown = x.env.length;

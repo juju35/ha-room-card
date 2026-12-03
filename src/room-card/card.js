@@ -8,7 +8,7 @@ export class RoomCard extends RcCard {
   static i18n = RM_I18N;
   static needsArea = true;
   // Sensors offered: the readings (to the environment line) and the text sensors the Sensors section shows (#118).
-  static includeDomains = ["light", "switch", "binary_sensor", "input_boolean", "sensor", "climate", "cover", "media_player"];
+  static includeDomains = ["light", "switch", "binary_sensor", "input_boolean", "sensor", "lock", "climate", "cover", "media_player"];
   static includeMatch = (hass, id) =>
     !id.startsWith("sensor.") ||
     !!customElements.get("room-environment-card")?.includeMatch?.(hass, id) ||
@@ -167,7 +167,7 @@ export class RoomCard extends RcCard {
     return { level: "ok", icon, status: this._t("all_quiet") };
   }
 
-  // The indicators after the lights, plugs and presence (#114): heating, cooling, covers open, playing, an appliance
+  // The indicators after the lights, plugs and presence (#114): a lock unlocked or jammed (#127), heating, cooling, covers open, playing, an appliance
   // running (unless `auto_indicators: false`), then the `indicators` of the config that are active.
   _indicators(x) {
     return rmIndicators(this, x);
@@ -297,7 +297,7 @@ export class RoomCard extends RcCard {
   }
 
   static styles = `${RC_CHIP_STYLES}
-    .chip.heat { --k: var(--rc-warn); }
+    .chip.heat, .chip.unlock { --k: var(--rc-warn); }
     .chip.cool, .chip.cover { --k: var(--rc-info); }
     .chip.media { --k: var(--rc-media, #9c6ade); }
     .chip.run { --k: var(--rc-ok); }

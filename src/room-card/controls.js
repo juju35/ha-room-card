@@ -1,9 +1,10 @@
 // ── Control sections ─────────────────────────────────────────────────────────
-// The sections that have no room card of their own (#114): climate, covers, media players, appliances and custom
+// The sections that have no room card of their own (#114): locks (#127), climate, covers, media players, appliances and custom
 // entities. Each is one embedded element with the room card's foldable header and one row per entity, its controls on
 // the row: the set temperature with − / +, open / stop / close, play / pause, a toggle. A tap on a row's name opens the
 // entity's details. They feed the room's indicators too (heating, covers open, playing, an appliance running).
 import { RM_I18N } from "./i18n/rm-i18n.js";
+import { rmLockPicture } from "./lock-pictures.js";
 
 // Cover features (CoverEntityFeature) and media player features (MediaPlayerEntityFeature) the rows use.
 const RM_COVER_OPEN = 1;
@@ -12,6 +13,11 @@ const RM_COVER_STOP = 8;
 const RM_MEDIA_PAUSE = 1;
 const RM_MEDIA_TURN_ON = 128;
 const RM_MEDIA_PLAY = 16384;
+// Lock features (LockEntityFeature): open, the latch of a Nuki and others.
+const RM_LOCK_OPEN = 1;
+// Lock states that are not locked, and those in motion (no button until they settle).
+const RM_LOCK_UNSAFE = new Set(["unlocked", "open", "opening", "unlocking", "jammed"]);
+const RM_LOCK_MOVING = new Set(["locking", "unlocking", "opening"]);
 
 // An appliance: a machine state / programme sensor of a washing machine, dishwasher, dryer or oven (Home Connect,
 // SmartThings, LG ThinQ, Miele and others name them so), or a sensor of a device with such a word in its name.
@@ -24,6 +30,7 @@ const RM_TOGGLE = new Set(["switch", "light", "fan", "input_boolean", "automatio
 const RM_PRESS = { button: ["button", "press"], input_button: ["input_button", "press"], scene: ["scene", "turn_on"], script: ["script", "turn_on"] };
 
 export const RM_CONTROL_KINDS = {
+  locks: { icon: "mdi:lock", domains: ["lock"] },
   climate: { icon: "mdi:thermostat", domains: ["climate"] },
   covers: { icon: "mdi:window-shutter", domains: ["cover"] },
   media: { icon: "mdi:television-play", domains: ["media_player"] },
@@ -55,10 +62,13 @@ export class RoomControlsSection extends RcCard {
            background: var(--rc-tile-bg, color-mix(in srgb, var(--primary-text-color) 5%, transparent)); --k: var(--rc-idle); }
     .row.heat { --k: var(--rc-warn); } .row.cool { --k: var(--rc-info); } .row.on { --k: var(--rc-ok); }
     .row.open { --k: var(--rc-info); } .row.play { --k: var(--rc-media, #9c6ade); } .row.run { --k: var(--rc-ok); }
+    .row.locked { --k: var(--rc-ok); } .row.unlocked { --k: var(--rc-warn); } .row.jam { --k: var(--rc-alert); }
     .row.na { opacity: .6; }
     .row .ic { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: var(--k);
                background: color-mix(in srgb, var(--k) 14%, transparent); }
     .row .ic ha-icon { --mdc-icon-size: 18px; }
+    .row .ic.pic { width: 30px; height: 36px; border-radius: 0; background: none; }
+    .row .ic.pic img { width: 100%; height: 100%; filter: drop-shadow(0 1px 2px rgba(0,0,0,.18)); }
     .row .info { all: unset; cursor: pointer; flex: 1; min-width: 0; display: flex; flex-direction: column; }
     .row .info:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; border-radius: 6px; }
     .row .name { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -70,6 +80,7 @@ export class RoomControlsSection extends RcCard {
     .cb ha-icon { --mdc-icon-size: 18px; }
     .cb:hover { background: color-mix(in srgb, var(--primary-text-color) 8%, transparent); }
     .cb:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }
+    .cb.arm { color: var(--rc-warn); border-color: var(--rc-warn); background: color-mix(in srgb, var(--rc-warn) 14%, transparent); }
     .cb.on { color: var(--k); border-color: color-mix(in srgb, var(--k) 50%, transparent); background: color-mix(in srgb, var(--k) 14%, transparent); }
   `;
 
@@ -122,6 +133,18 @@ export class RoomControlsSection extends RcCard {
           action,
           current: rmNum(st.attributes.current_temperature),
           target: rmNum(st.attributes.temperature),
+        });
+      } else if (domain === "lock") {
+        const state = String(st.state);
+        const unlocked = RM_LOCK_UNSAFE.has(state);
+        Object.assign(item, {
+          kind: "lock",
+          cls: state === "jammed" ? "jam" : unlocked ? "unlocked" : state === "locked" ? "locked" : "",
+          icon: icon || (state === "jammed" ? "mdi:lock-alert" : state === "open" || state === "opening" ? "mdi:door-open" : unlocked ? "mdi:lock-open-variant" : "mdi:lock"),
+          on: unlocked,
+          jammed: state === "jammed",
+          // The drawn lock of ha-smartlock-card for its family and state, unless the config sets an icon.
+          picture: e.icon ? "" : rmLockPicture(h, e.entity, state),
         });
       } else if (domain === "cover") {
         const pos = rmNum(st.attributes.current_position);
@@ -197,7 +220,7 @@ export class RoomControlsSection extends RcCard {
   _status(items) {
     const on = items.filter((i) => i.on).length;
     const kind = this._config.kind;
-    if (!on) return this._t(kind === "covers" ? "ctl_all_closed" : "ctl_idle");
+    if (!on) return this._t(kind === "covers" ? "ctl_all_closed" : kind === "locks" ? "ctl_all_locked" : "ctl_idle");
     return this._tn(`ctl_on_${kind}`, on);
   }
 
@@ -214,6 +237,17 @@ export class RoomControlsSection extends RcCard {
         if (i.st.state === "off" || i.target == null) return "";
         const target = this._pend?.[i.id] ?? i.target;
         return `${this._btn("down", "mdi:minus", this._t("ctl_lower"))}<span class="val">${this._fmtTemp(target)}</span>${this._btn("up", "mdi:plus", this._t("ctl_raise"))}`;
+      }
+      case "lock": {
+        const state = String(i.st.state);
+        if (RM_LOCK_MOVING.has(state)) return "";
+        const armed = this._arm === i.id;
+        return [
+          f & RM_LOCK_OPEN && state !== "open"
+            ? `<button class="cb${armed ? " arm" : ""}" data-act="unlatch" title="${rcEsc(this._t(armed ? "ctl_confirm_open" : "ctl_open_door"))}" aria-label="${rcEsc(this._t(armed ? "ctl_confirm_open" : "ctl_open_door"))}"><ha-icon icon="${armed ? "mdi:check" : "mdi:door-open"}"></ha-icon></button>`
+            : "",
+          state === "locked" ? this._btn("unlock", "mdi:lock-open-variant", this._t("ctl_unlock")) : this._btn("lock", "mdi:lock", this._t("ctl_lock")),
+        ].join("");
       }
       case "cover":
         return [
@@ -237,7 +271,7 @@ export class RoomControlsSection extends RcCard {
 
   _row(i) {
     return `<div class="row ${i.cls}" data-id="${rcEsc(i.id)}">
-        <span class="ic"><ha-icon icon="${rcEsc(i.icon)}"></ha-icon></span>
+        ${i.picture ? `<span class="ic pic"><img src="${rcEsc(i.picture)}" alt=""></span>` : `<span class="ic"><ha-icon icon="${rcEsc(i.icon)}"></ha-icon></span>`}
         <button class="info" title="${rcEsc(`${i.name} — ${i.state}`)}"><span class="name">${rcEsc(i.name)}</span><span class="state">${rcEsc(i.state)}</span></button>
         <span class="ctl">${this._controls(i)}</span>
       </div>`;
@@ -265,6 +299,7 @@ export class RoomControlsSection extends RcCard {
     const h = this._hass;
     const id = { entity_id: i.id };
     if (act === "up" || act === "down") return this._step(i, act === "up" ? 1 : -1);
+    if (act === "lock" || act === "unlock" || act === "unlatch") return this._lockAct(i, act);
     if (act === "open" || act === "close" || act === "stop") return rcCall(h, "cover", `${act}_cover`, id);
     if (act === "playpause") return rcCall(h, "media_player", "media_play_pause", id);
     if (act === "power") return rcCall(h, "media_player", "turn_on", id);
@@ -273,6 +308,25 @@ export class RoomControlsSection extends RcCard {
       const [domain, service] = RM_PRESS[i.domain];
       return rcCall(h, domain, service, id);
     }
+  }
+
+  // Lock / unlock at once; open (the latch) only on a second tap within 3 s. A lock that asks for a code opens its
+  // details, where Home Assistant asks for it.
+  _lockAct(i, act) {
+    if (i.st.attributes.code_format) return rcMoreInfo(this, i.id);
+    if (act === "unlatch" && this._arm !== i.id) {
+      this._arm = i.id;
+      clearTimeout(this._armTimer);
+      this._armTimer = setTimeout(() => {
+        this._arm = null;
+        this._render();
+      }, 3000);
+      return this._render();
+    }
+    this._arm = null;
+    clearTimeout(this._armTimer);
+    rcCall(this._hass, "lock", act === "unlatch" ? "open" : act, { entity_id: i.id });
+    if (act === "unlatch") this._render();
   }
 
   // − / +: the set temperature moves by the entity's step at once on the row, and goes out once the taps pause.
@@ -298,7 +352,7 @@ export class RoomControlsSection extends RcCard {
   _draw(items) {
     const status = this._status(items);
     const level = items.some((i) => i.on) ? "on" : "off";
-    if (!this._changed([items.map((i) => [i.id, i.cls, i.state, i.target, i.pos, i.on, i.name, i.icon, i.st.attributes.supported_features]), this._pend])) return;
+    if (!this._changed([items.map((i) => [i.id, i.cls, i.state, i.target, i.pos, i.on, i.name, i.icon, i.picture, i.st.attributes.supported_features]), this._pend, this._arm])) return;
     this._shown = items.length;
     const kind = RM_CONTROL_KINDS[this._config.kind] || RM_CONTROL_KINDS.custom;
     const head = this._head({ icon: kind.icon, title: this._config.title || this._t(`sec_${this._config.kind}`), status });

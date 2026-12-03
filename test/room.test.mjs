@@ -23,7 +23,7 @@ const room = (config, hass = kitchen()) => {
 
 test("Room card: each section embeds its room card, framed by the room card, with the area's entities", () => {
   const card = room({});
-  assert.deepEqual(Object.keys(card._kids), ["lights", "plugs", "sensors", "climate", "covers", "media", "appliances", "environment"]);
+  assert.deepEqual(Object.keys(card._kids), ["lights", "plugs", "sensors", "locks", "climate", "covers", "media", "appliances", "environment"]);
   assert.deepEqual(ids(card._items.lights), ["light.ceiling"]);
   assert.deepEqual(ids(card._items.plugs), ["switch.coffee_plug"]);
   assert.deepEqual(ids(card._items.sensors), ["binary_sensor.door"]);
@@ -223,6 +223,57 @@ test("Room mini card: the indicators follow the lights, plugs and presence pills
   assert.match(painted.chips, /class="r pill run" data-id="sensor.dishwasher_operation_state"[^>]*>.*42 min/s);
 });
 
+// #127: the room's locks as a section, lock / unlock at once, open the latch on a second tap.
+const lockedKitchen = (state = "locked", attributes = {}) => {
+  const h = kitchen();
+  h.states["lock.front_door"] = { entity_id: "lock.front_door", state, attributes: { friendly_name: "Front door", supported_features: 1, ...attributes }, last_changed: "2026-01-01T00:00:00Z" };
+  h.entities["lock.front_door"] = { area_id: "kitchen" };
+  return h;
+};
+
+test("Room card: the area's locks as a section after the sensors, with lock / unlock / open (#127)", () => {
+  const card = room({}, lockedKitchen());
+  assert.deepEqual(ids(card._items.controls.locks), ["lock.front_door"]);
+  assert.equal(card._kids.locks._config.title, "Locks");
+  const html = card._kids.locks.shadowRoot.innerHTML;
+  assert.match(html, /class="row locked"/);
+  assert.match(html, /data-act="unlatch"[\s\S]*data-act="unlock"/);
+  assert.match(html, /All locked/);
+  assert.deepEqual(plain(card._indicators(card._items)), []);
+  const open = room({}, lockedKitchen("unlocked"));
+  assert.match(open._kids.locks.shadowRoot.innerHTML, /class="row unlocked"[\s\S]*data-act="lock"/);
+  assert.match(open._kids.locks.shadowRoot.innerHTML, /1 unlocked/);
+  assert.deepEqual(plain(open._indicators(open._items)).map((i) => i.cls), ["unlock"]);
+  const jam = room({}, lockedKitchen("jammed"));
+  assert.deepEqual(plain(jam._indicators(jam._items)).map((i) => i.cls), ["alert"]);
+  // In motion: no button until it settles.
+  assert.doesNotMatch(room({}, lockedKitchen("unlocking"))._kids.locks.shadowRoot.innerHTML, /data-act=/);
+  // `include` routes a lock of another area to the section.
+  assert.equal(rc.cards["room-card"].includeDomains.includes("lock"), true);
+});
+
+test("Room card: a lock unlocks at once, opens on a second tap, and asks for its code in its details (#127)", () => {
+  const h = lockedKitchen();
+  const calls = [];
+  h.callService = (d, s, data) => calls.push([d, s, plain(data)]);
+  const card = room({}, h);
+  const sec = card._kids.locks;
+  const item = sec._items[0];
+  sec._act(item, "unlock");
+  assert.deepEqual(calls, [["lock", "unlock", { entity_id: "lock.front_door" }]]);
+  sec._act(item, "unlatch");
+  assert.equal(calls.length, 1); // armed only
+  assert.match(sec.shadowRoot.innerHTML, /class="cb arm" data-act="unlatch"/);
+  sec._act(item, "unlatch");
+  assert.deepEqual(calls.at(-1), ["lock", "open", { entity_id: "lock.front_door" }]);
+  const hc = lockedKitchen("locked", { code_format: "^\\d{4}$" });
+  hc.callService = (d, s, data) => calls.push([d, s, plain(data)]);
+  const coded = room({}, hc);
+  const n = calls.length;
+  coded._kids.locks._act(coded._kids.locks._items[0], "unlock");
+  assert.equal(calls.length, n);
+});
+
 test("Room card: custom_entities make a custom section with toggles and buttons", () => {
   const h = busyKitchen();
   h.states["input_boolean.guest"] = { entity_id: "input_boolean.guest", state: "off", attributes: { friendly_name: "Guest mode" } };
@@ -309,4 +360,18 @@ test("Sensors card: an included text sensor never warns, unknown or not, nor cou
   const s2 = both._summary(both._collect());
   assert.equal(s2.level, "ok");
   assert.equal(s2.status, "All closed");
+});
+
+test("Room card: each lock row shows the drawn lock of ha-smartlock-card for its family and state (#127)", () => {
+  const h = lockedKitchen("unlocked");
+  h.devices = { ...(h.devices || {}), nuki: { id: "nuki", manufacturer: "Nuki", model: "Smart Lock 4.0" } };
+  h.entities["lock.front_door"].device_id = "nuki";
+  const html = room({}, h)._kids.locks.shadowRoot.innerHTML;
+  assert.match(html, /class="ic pic"><img src="data:image\/svg\+xml,/);
+  // A configured icon replaces the picture (a lock of another area brought in by `include`).
+  const other = lockedKitchen();
+  other.entities["lock.front_door"].area_id = "hall";
+  const iconed = room({ include: [{ entity: "lock.front_door", icon: "mdi:door" }] }, other);
+  assert.deepEqual(ids(iconed._items.controls.locks), ["lock.front_door"]);
+  assert.doesNotMatch(iconed._kids.locks.shadowRoot.innerHTML, /class="ic pic"/);
 });

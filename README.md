@@ -61,14 +61,14 @@ All the cards share the same look (header with a status pill, compact tiles), a 
 - **Tap** a section's header to fold or unfold it (chevron right folded, down unfolded); `collapsed` sets the sections folded at first, `sections` picks and orders them; a section with nothing to show is left out
 - `include` adds entities from another room or without one, each going to the section of its kind (lights, plugs, door/window/presence sensors, readings); `exclude` leaves entities out of every section
 - **Tiles layout** (`layout: tiles`) and `columns` apply to every section
-- **Control sections** ([#114](https://github.com/juju35/ha-room-card/issues/114)) for what else the room holds, each shown only when the area has some: **Climate** (the set temperature with − / +, sent once the taps pause), **Covers** (open / stop / close, the position), **Media** (what plays, play / pause, power on), **Appliances** (a washer's, dishwasher's, dryer's or oven's machine state with its remaining time) and **More** (`custom_entities`: a toggle for switches, lights, fans and input booleans, a button for scripts, scenes and buttons); a tap on a row's name opens its details
-- **Indicators** after the readings and under the title: heating, cooling, covers open, a media player playing, an appliance running (its remaining time), only while it happens (`auto_indicators: false` leaves them out), then the `indicators` of the config — any entity, with its icon, colour, label and condition
+- **Control sections** ([#114](https://github.com/juju35/ha-room-card/issues/114)) for what else the room holds, each shown only when the area has some: **Locks** ([#127](https://github.com/juju35/ha-room-card/issues/127): the drawn lock of the Smart Lock card for its model and state, lock / unlock at once, open the latch on a second tap within 3 s; a lock that asks for a code opens its details), **Climate** (the set temperature with − / +, sent once the taps pause), **Covers** (open / stop / close, the position), **Media** (what plays, play / pause, power on), **Appliances** (a washer's, dishwasher's, dryer's or oven's machine state with its remaining time) and **More** (`custom_entities`: a toggle for switches, lights, fans and input booleans, a button for scripts, scenes and buttons); a tap on a row's name opens its details
+- **Indicators** after the readings and under the title: a lock unlocked or jammed, heating, cooling, covers open, a media player playing, an appliance running (its remaining time), only while it happens (`auto_indicators: false` leaves them out), then the `indicators` of the config — any entity, with its icon, colour, label and condition
 
 ### Room mini
 
 `custom:room-mini-card` — The same room on two lines, for a compact dashboard; zoom in for the full card.
 
-- The illustrated header with the room's status, then its readings and a pill for the lights on, the plugs on (their power draw), someone there and the [indicators](#room) (heating, covers open, playing, an appliance running, your own); each opens the details of the entity it stands for
+- The illustrated header with the room's status, then its readings and a pill for the lights on, the plugs on (their power draw), someone there and the [indicators](#room) (a lock unlocked, heating, covers open, playing, an appliance running, your own); each opens the details of the entity it stands for
 - **Zoom** button (top right) switches the card to the full [Room card](#room) and back, as does a click anywhere else (`zoom: false` removes it)
 - Same options as the Room card
 
@@ -187,7 +187,7 @@ All the cards share the same look (header with a status pill, compact tiles), a 
 
 ## Supported integrations
 
-The cards read the entities Home Assistant gives them, whatever the integration: any `binary_sensor`, `light`, `switch`, `sensor` or `scene` set on an area (or on its device) is picked up. A few get more:
+The cards read the entities Home Assistant gives them, whatever the integration: any `binary_sensor`, `light`, `switch`, `sensor`, `lock` or `scene` set on an area (or on its device) is picked up. A few get more:
 
 | Integration | What the cards add |
 |---|---|
@@ -342,7 +342,7 @@ navigation_path: /kitchen
 columns: 2
 layout: compact
 show_environment: true
-sections: [lights, plugs, sensors, climate, covers, media, appliances, custom]
+sections: [lights, plugs, sensors, locks, climate, covers, media, appliances, custom]
 collapsed: [sensors]
 custom_entities:
   - input_boolean.guest_mode
@@ -368,16 +368,16 @@ In addition to the [common options](#common-options) (`area`, `include`, `title`
 
 | Option | Required | Default | Description |
 |---|---|---|---|
-| `sections` | ❌ | all | The sections shown, in this order: `lights`, `plugs`, `sensors`, `climate`, `covers`, `media`, `appliances`, `custom`; a section with nothing to show is left out |
+| `sections` | ❌ | all | The sections shown, in this order: `lights`, `plugs`, `sensors`, `locks`, `climate`, `covers`, `media`, `appliances`, `custom`; a section with nothing to show is left out |
 | `section_titles` | ❌ | — | Rename sections: a map of section key to its title (`section_titles: {sensors: Openings, lights: Lighting}`); a section left out keeps its own name (YAML only, [#115](https://github.com/juju35/ha-room-card/issues/115)) |
 | `collapsed` | ❌ | — | Sections folded at first (`[plugs, sensors]`, say); a tap on a section's header unfolds it, and the card comes back as configured when it leaves the page |
 | `show_environment` | ❌ | `true` | The environment readings under the header |
 | `presence` | ❌ | `true` | Sensors section: presence and motion sensors (YAML only) |
 | `custom_entities` | ❌ | — | Entities of the **More** section, each an entity ID or `{entity, name, icon}`: a toggle for `switch`, `light`, `fan`, `input_boolean`, `automation`, a button for `script`, `scene`, `button`, the state otherwise (YAML only) |
-| `auto_indicators` | ❌ | `true` | Indicators found in the room: heating, cooling, covers open, playing, an appliance running |
+| `auto_indicators` | ❌ | `true` | Indicators found in the room: a lock unlocked or jammed, heating, cooling, covers open, playing, an appliance running |
 | `indicators` | ❌ | — | Your own indicators, each `{entity, icon, color, label, state, state_not, above, below, show_state}`: shown while the entity is active (on, open, playing, heat… — or while `state` / `state_not` / `above` / `below` say so), coloured `red`, `orange`, `yellow`, `green`, `blue`, `purple`, `grey` or any CSS colour, with its state as text when `show_state: true` (YAML only) |
 
-`include` items go to the section of their kind: a `light`, or a `switch` named like a light, to Lights; any other `switch` to Plugs; a `binary_sensor` or an `input_boolean` to Sensors; a `sensor` reading (temperature, humidity…) to the environment line, any other `sensor` (a template's text state, say) to Sensors, which shows its state as it is (the visual editor offers the readings and the sensors with no unit); a `climate` to Climate, a `cover` to Covers, a `media_player` to Media. Each section follows the options of its own card at their defaults (the Lights pill turns the lights off, the Plugs pill does not).
+`include` items go to the section of their kind: a `light`, or a `switch` named like a light, to Lights; any other `switch` to Plugs; a `binary_sensor` or an `input_boolean` to Sensors; a `sensor` reading (temperature, humidity…) to the environment line, any other `sensor` (a template's text state, say) to Sensors, which shows its state as it is (the visual editor offers the readings and the sensors with no unit); a `lock` to Locks, a `climate` to Climate, a `cover` to Covers, a `media_player` to Media. Each section follows the options of its own card at their defaults (the Lights pill turns the lights off, the Plugs pill does not).
 
 ### Room mini
 

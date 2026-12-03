@@ -57,6 +57,13 @@ export const load = () => {
   }
   const sandbox = {
     HTMLElement,
+    Event: class {
+      constructor(type, init = {}) {
+        this.type = type;
+        this.bubbles = !!init.bubbles;
+        this.composed = !!init.composed;
+      }
+    },
     CustomEvent: class {
       constructor(type, init = {}) {
         this.type = type;
