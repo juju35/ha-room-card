@@ -57,6 +57,44 @@ test("Room card: status — an open door first, then the lights on, then all qui
   assert.equal(card._summary(card._items).status, "All quiet");
 });
 
+test("Room card: `icon` sets the badge whatever the area says, an alert keeps its own icon (#132)", () => {
+  const h = kitchen();
+  const card = room({ icon: "mdi:desk" }, h);
+  assert.equal(card._summary(card._items).icon, "mdi:desk");
+  // Without an area (include only), the config's icon too.
+  const loose = room({ area: undefined, include: ["light.ceiling"], icon: "mdi:desk", title: "Office" }, h);
+  assert.equal(loose._summary(loose._items).icon, "mdi:desk");
+  card.hass = { ...h, states: { ...h.states, "binary_sensor.door": { ...h.states["binary_sensor.door"], state: "on" } } };
+  assert.equal(card._summary(card._items).icon, "mdi:home-alert-outline");
+});
+
+test("Room card: `picture` puts a photo in the banner instead of the scene, `area` the area's own (#131)", () => {
+  const h = kitchen();
+  h.areas.kitchen = { ...h.areas.kitchen, picture: "/api/image/serve/abc/512x512" };
+  const parts = (config, hh = h) => {
+    const card = room(config, hh);
+    return card._bannerParts();
+  };
+  const plainScene = parts({});
+  assert.match(plainScene.art, /rc-scene/);
+  const url = parts({ picture: "/local/rooms/kitchen.jpg", picture_position: "center 30%" });
+  assert.match(url.cls, /\bphoto\b/);
+  assert.match(url.cls, /\bnight\b/, "the night look keeps the title readable");
+  assert.doesNotMatch(url.art, /rc-scene/);
+  assert.match(url.art, /background-image:url\(&quot;\/local\/rooms\/kitchen\.jpg&quot;\);background-position:center 30%/);
+  assert.match(parts({ picture: "area" }).art, /\/api\/image\/serve\/abc\/512x512/);
+  // By night, `picture_night`.
+  const night = parts({ picture: "/local/day.jpg", picture_night: "/local/night.jpg", illustration_theme: "night" });
+  assert.match(night.art, /night\.jpg/);
+  // A quote cannot leave the url(), a position cannot inject a declaration.
+  const evil = parts({ picture: '/local/a.jpg");color:red;("', picture_position: "center; color: red" });
+  assert.match(evil.art, /url\(&quot;\/local\/a\.jpg%22\);color:red;\(%22&quot;\)"/, "the quotes stay encoded, inside the url()");
+  assert.doesNotMatch(evil.art, /background-position/);
+  // `area` with no picture on the area: the drawn scene.
+  delete h.areas.kitchen.picture;
+  assert.match(parts({ picture: "area" }).art, /rc-scene/);
+});
+
 test("Room card: header chips count the lights on and the plugs' power draw", () => {
   const card = room({});
   const chips = card._chips(card._items);

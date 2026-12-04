@@ -318,6 +318,17 @@ export class RcCard extends HTMLElement {
   _bannerParts() {
     const n = this._night();
     const area = this._hass?.areas?.[this._config.area];
+    const photo = this.constructor.sceneTheme === "room" ? rcRoomPicture(this._config, area, n) : null;
+    // A photo of the room (#131) in place of the drawn scene: the whole banner, a scrim at the left under the title and
+    // the status pill, which take the night look to stay readable on any picture.
+    if (photo) {
+      const pos = rcCssPosition(this._config.picture_position);
+      return {
+        cls: "banner night photo",
+        style: "background:#20262e",
+        art: `<div class="rc-photo" style="${rcEsc(`background-image:${rcCssUrl(photo)}${pos ? `;background-position:${pos}` : ""}`)}"></div><div class="rc-scrim"></div>`,
+      };
+    }
     const s = rcScene(this.constructor.sceneTheme || "lights", rcRoomType(this._config, area), this._sceneState(), n);
     return { cls: `banner${n ? " night" : ""}`, style: `background:${s.wall}`, art: `${s.svg}<div class="ground g-${s.floor}"></div>` };
   }

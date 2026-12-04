@@ -365,6 +365,10 @@ const RC_BANNER_STYLES = `
   .banner.night { color: #fff; --rc-sub: rgba(255,255,255,.78); }
   .banner:not(:has(~ :not([hidden]))) { margin-bottom: -12px; }
   .rc-scene { position: absolute; right: 0; bottom: 10px; height: 80px; width: var(--rc-scene-w); }
+  /* A photo of the room (picture, #131) in place of the scene: the whole banner, a scrim under the title at the left. */
+  .rc-photo { position: absolute; inset: 0; background-size: cover; background-position: center; background-repeat: no-repeat; }
+  .rc-scrim { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8,12,18,.66) 0, rgba(8,12,18,.42) 45%, rgba(8,12,18,.1) 85%); }
+  .banner.photo .head { bottom: 0; padding-right: 40px; }
   .banner .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 10px; }
   .g-parquet { background: repeating-linear-gradient(90deg, #c99a6b 0 38px, #b98a5c 38px 40px); box-shadow: inset 0 2px 0 #a97c50; }
   .night .g-parquet { background: repeating-linear-gradient(90deg, #4a3a2c 0 38px, #3e3024 38px 40px); box-shadow: inset 0 2px 0 #5c4836; }

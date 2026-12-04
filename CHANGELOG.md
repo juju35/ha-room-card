@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.7.0 - 2026-12-05
+
+### Features
+- **Room icon** (`icon`) on `room-card` / `room-mini-card`: the header badge's icon, whatever `area` says — a card built with `include` and no `area` gets its room's icon without bringing the whole area back; an alert (open door or window, a reading needing a look, a lock jammed) still shows its own icon (#132). On `room-overview-card`, `rooms[].icon` already did it.
+- **Room picture** (`picture`) on `room-card` / `room-mini-card`: a photo of the room in the banner in place of the drawn scene — a URL, a `/local/` path, or `area` for the picture Home Assistant keeps for the area; `picture_night` by night, `picture_position` to frame a wide photo in the 90 px banner; a scrim keeps the title and the status pill readable. On `room-overview-card`, `rooms[].picture` puts the photo in the room tile's round badge, ringed in the colour of the room's state (#131).
+- Visual editor: **Icon** and **Room picture** fields on the room cards.
+
 ## 2.6.1 - 2026-12-03
 
 ### Fixes

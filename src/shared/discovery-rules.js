@@ -64,6 +64,18 @@ export const RC_ROOM_ICONS = [
   [/salle [àa] manger|dining/i, "mdi:table-chair"],
 ];
 
+// The picture of a room (`picture`, #131): a URL or a /local/ path, or `area` for the picture Home Assistant keeps for
+// the area; `picture_night` by night when set. Null when there is none.
+export const rcRoomPicture = (o, area, night = false) => {
+  const p = (night && o?.picture_night) || o?.picture;
+  if (!p || typeof p !== "string") return null;
+  return p === "area" ? area?.picture || null : p;
+};
+// A picture's URL for CSS `url()`, quoted, its quotes, backslashes and line breaks escaped.
+export const rcCssUrl = (u) => `url("${String(u).replace(/["\\\n\r]/g, (c) => `%${c.charCodeAt(0).toString(16).padStart(2, "0")}`)}")`;
+// A `background-position` (`center 30%`, `left top`, `50% 20px`): words, numbers and units only, else none.
+export const rcCssPosition = (v) => (typeof v === "string" && /^[a-z0-9.%\s-]{1,40}$/i.test(v.trim()) ? v.trim() : "");
+
 // Icon of a room in the overviews: the area's own icon, or one picked from its name.
 export const rcRoomIcon = (area) => {
   if (area.icon) return area.icon;
