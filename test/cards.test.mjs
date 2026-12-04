@@ -664,6 +664,10 @@ test("an outlet split into a child device (Home Assistant 2026.12) stays in its 
   assert.match(card.shadowRoot.innerHTML, /data-id="switch.coffee_outlet_2"[^>]*>[\s\S]*?<small>12 W<\/small>/);
   assert.equal(rc.rcDevicePower(h, { d1: "sensor.coffee_power" }, "d1o2"), "sensor.coffee_power");
   assert.equal(rc.rcDevicePower(h, { d1: "sensor.coffee_power", d1o2: "sensor.own" }, "d1o2"), "sensor.own");
+  // The plug and its outlet share its sensor: its power counts once in the total
+  assert.doesNotMatch(card.shadowRoot.innerHTML, /24 W/);
+  assert.equal(rc.rcSumWatts([{ watts: 12, sensor: "a" }, { watts: 12, sensor: "a" }, { watts: 5, sensor: "b" }, { watts: 3 }, { watts: null }]), 20);
+  assert.equal(rc.rcSumWatts([{ watts: null }]), null);
 });
 
 test("the plugs mini card: on out of the total with the power draw, each plug on with its own", () => {

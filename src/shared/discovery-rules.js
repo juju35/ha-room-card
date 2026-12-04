@@ -88,6 +88,19 @@ export const rcPerRegistry = (fn) => {
 // sensor staying on the parent.
 export const rcDevicePower = (hass, power, device) => power[device] ?? power[hass.devices?.[device]?.parent_device_id];
 
+// Total power of plugs ({ watts, sensor }), each power sensor counted once: the outlets of a plug that only measures
+// as a whole share its sensor (null when none reports power).
+export const rcSumWatts = (items) => {
+  const seen = new Set();
+  let total = null;
+  for (const i of items) {
+    if (i.watts == null || (i.sensor && seen.has(i.sensor))) continue;
+    if (i.sensor) seen.add(i.sensor);
+    total = (total ?? 0) + i.watts;
+  }
+  return total;
+};
+
 // The sensor entities of each device, in registry order.
 export const rcDeviceSensors = rcPerRegistry((hass) => {
   const out = {};

@@ -536,12 +536,14 @@ class RoomSwitchCard extends RcToggleCard {
         const st = h.states[e.entity];
         const unavailable = rcUnavailable(st);
         const on = st.state === "on";
-        const watts = this._config.show_power ? rcWattsOf(h, e.power ?? rcDevicePower(h, power, h.entities?.[e.entity]?.device_id)) : null;
+        const sensor = e.power ?? rcDevicePower(h, power, h.entities?.[e.entity]?.device_id);
+        const watts = this._config.show_power ? rcWattsOf(h, sensor) : null;
         const item = {
           id: e.entity,
           on,
           unavailable,
           watts,
+          sensor,
           name: e.name ?? rcCleanName(st.attributes.friendly_name, areaName, RW_PREFIX, RW_SUFFIX),
           icon:
             e.icon ??
@@ -567,8 +569,7 @@ class RoomSwitchCard extends RcToggleCard {
 
   // Total power of the plugs that are on (null when none reports it).
   _watts(items) {
-    const lit = items.filter((i) => i.on && i.watts != null);
-    return lit.length ? lit.reduce((t, i) => t + i.watts, 0) : null;
+    return rcSumWatts(items.filter((i) => i.on));
   }
 
   // From `overload_power` W drawn by the plugs together (3 kW by default, 0 never), the header warns: amber icon,
@@ -597,8 +598,8 @@ class RoomSwitchCard extends RcToggleCard {
 
   // Total power of the plugs that are on, when at least one of them reports it.
   _statusExtra(lit) {
-    if (!lit.some((i) => i.watts != null)) return "";
-    return ` · ${rcWatts(lit.reduce((t, i) => t + (i.watts ?? 0), 0), this._lang())}`;
+    const total = rcSumWatts(lit);
+    return total == null ? "" : ` · ${rcWatts(total, this._lang())}`;
   }
 
   static styles = `

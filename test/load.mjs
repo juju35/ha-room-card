@@ -110,7 +110,7 @@ export const load = () => {
   return vm.runInContext(
     `${code}
     ({ RcCard, RC_I18N, rcLang, rcGuessRoomType, rcRoomType, rcIsNight, rcScene, rcWatts, rcCleanName, rcIsPlug, rcIsLightSwitch, rcMatchSensor, rcIsOutdoor, rcMatchLight, rcMatchPlug, rcEsc, rcMemo,
-       rcPowerSensors, rcDevicePower, rcCall, rcNavigate, rcBindNav, rcInDialog, RC_HOLD_MS, RC_BASE_STYLES, RC_ROOM_GRID_STYLES, customElements, window, cards: Object.fromEntries(${JSON.stringify([...cards, "room-environment-mini-card", "room-sensors-mini-card", "room-lights-mini-card", "room-switch-mini-card", "room-mini-card"])}.map((t) => [t, customElements.get(t)])) })`,
+       rcPowerSensors, rcDevicePower, rcSumWatts, rcCall, rcNavigate, rcBindNav, rcInDialog, RC_HOLD_MS, RC_BASE_STYLES, RC_ROOM_GRID_STYLES, customElements, window, cards: Object.fromEntries(${JSON.stringify([...cards, "room-environment-mini-card", "room-sensors-mini-card", "room-lights-mini-card", "room-switch-mini-card", "room-mini-card"])}.map((t) => [t, customElements.get(t)])) })`,
     ctx,
   );
 };
