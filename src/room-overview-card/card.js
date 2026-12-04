@@ -54,7 +54,8 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
     const reg = h.entities || {};
 
     const power = rcPowerSensors(h);
-    const watts = (id) => rcWattsOf(h, power[reg[id]?.device_id]);
+    const sensorOf = (id) => rcDevicePower(h, power, reg[id]?.device_id);
+    const plug = (id, st) => ({ id, st, sensor: sensorOf(id), watts: rcWattsOf(h, sensorOf(id)) });
 
     const overrides = Object.fromEntries((c.rooms || []).map((x) => [x.area, x]));
     const outdoor = (aid) => overrides[aid]?.outdoor ?? rcIsOutdoor(h.areas?.[aid]);
@@ -81,7 +82,7 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
       } else if (rcMatchLight(h, id)) {
         room(aid).lights.push({ id, st });
       } else if (rcMatchPlug(h, id)) {
-        room(aid).plugs.push({ id, st, watts: watts(id) });
+        room(aid).plugs.push(plug(id, st));
       }
     }
     // `rooms[].include`, sorted by domain whatever its device class: a binary sensor is an opening unless it is a
@@ -95,7 +96,7 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
       } else if (domain === "light" || (domain === "switch" && rcMatchLight(h, id))) {
         room(aid).lights.push({ id, st });
       } else if (domain === "switch") {
-        room(aid).plugs.push({ id, st, watts: watts(id) });
+        room(aid).plugs.push(plug(id, st));
       }
     }
 
@@ -108,7 +109,6 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
         const o = overrides[x.id] || {};
         const on = (e) => e.st.state === "on";
         const plugsOn = x.plugs.filter(on);
-        const plugWatts = plugsOn.filter((p) => p.watts != null);
         return {
           ...x,
           name: o.name ?? area.name ?? x.id,
@@ -120,7 +120,8 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
           occupied: x.presence.some(on),
           lightsOn: x.lights.filter(on).length,
           plugsOn: plugsOn.length,
-          watts: plugWatts.length ? plugWatts.reduce((t, p) => t + p.watts, 0) : null,
+          plugsLit: plugsOn,
+          watts: rcSumWatts(plugsOn),
         };
       });
 
@@ -225,7 +226,7 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
     const unavail = rooms.reduce((t, x) => t + x.unavail, 0);
     const lights = rooms.reduce((t, x) => t + x.lightsOn, 0);
     const plugs = rooms.reduce((t, x) => t + x.plugsOn, 0);
-    const watts = rooms.some((x) => x.watts != null) ? rooms.reduce((t, x) => t + (x.watts ?? 0), 0) : null;
+    const watts = rcSumWatts(rooms.flatMap((x) => x.plugsLit));
     const occupied = rooms.filter((x) => x.occupied).length;
     const level = open || unavail ? "warn" : "ok";
     const status = this._openingStatus(open, this._anySensors, "all_quiet", unavail);

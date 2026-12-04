@@ -148,7 +148,7 @@ export class RoomCard extends RcCard {
       env,
       lit,
       plugsOn,
-      watts: plugsOn.some((i) => i.watts != null) ? plugsOn.reduce((t, i) => t + (i.watts ?? 0), 0) : null,
+      watts: rcSumWatts(plugsOn),
       sens: sensors.length ? this._kids.sensors._summary(sensors) : null,
       worst: env.length ? this._kids.environment._worst(env) : null,
     };
