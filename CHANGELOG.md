@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.7.1 - 2026-12-05
+
+### Fixes
+- Room mini card and the mini cards' reading chips: the icon of a pill is centred. A pill was also styled as the status pill (its icon moved 2 px left) and kept the room after the icon meant for a text, so an icon-only pill (someone there, an indicator) had its icon off to the left; and the icon sat on the text's baseline, a little low. Both are now centred, with or without a text.
+
 ## 2.7.0 - 2026-12-05
 
 ### Features
