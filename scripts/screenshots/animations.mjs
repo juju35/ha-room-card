@@ -69,6 +69,8 @@ const recordCycle = async (page, dir, seconds) => {
 const ago = (min) => new Date(Date.now() - min * 60000).toISOString();
 const area = { living_room: { area_id: "living_room", name: "Living room" } };
 const hassOf = (states, entities) => ({ states, entities, devices: {}, areas: area, language: "en", locale: { language: "en" } });
+// Every entity of `states` in the living room.
+const inLivingRoom = (states) => hassOf(states, Object.fromEntries(Object.keys(states).map((id) => [id, { entity_id: id, area_id: "living_room" }])));
 
 // Sensors card: two doors and a window, some of them on.
 const sensorsHass = (on) => {
@@ -101,8 +103,31 @@ const lightsHass = (pct) => {
       attributes: { friendly_name: "Living Room Night Light", icon: "mdi:lightbulb-night", supported_color_modes: ["hs"] },
     },
   };
-  const entities = Object.fromEntries(Object.keys(states).map((id) => [id, { entity_id: id, area_id: "living_room" }]));
-  return hassOf(states, entities);
+  return inLivingRoom(states);
+};
+
+// Room mini card (#137): the room's heating and roller shutter in its banner — a radiator heating with the shutter half
+// open, or a heat pump cooling while the shutter closes.
+const roomHass = (mode) => {
+  const states = {
+    "climate.living_room": {
+      entity_id: "climate.living_room",
+      state: mode,
+      attributes: {
+        friendly_name: mode === "cool" ? "Living Room Heat Pump" : "Living Room Radiator",
+        hvac_action: mode === "cool" ? "cooling" : "heating",
+        hvac_modes: mode === "cool" ? ["off", "heat", "cool"] : ["off", "heat"],
+        current_temperature: mode === "cool" ? 25.5 : 19.6,
+        temperature: mode === "cool" ? 23 : 20,
+      },
+    },
+    "cover.living_room": {
+      entity_id: "cover.living_room",
+      state: mode === "cool" ? "closing" : "open",
+      attributes: { friendly_name: "Living Room Shutter", device_class: "shutter", current_position: mode === "cool" ? 60 : 50, supported_features: 15 },
+    },
+  };
+  return inLivingRoom(states);
 };
 
 // ── The GIFs ─────────────────────────────────────────────────────────────────
@@ -160,6 +185,20 @@ for (const theme of ["light", "dark"]) {
     // Hold the final level for a beat before the GIF loops.
     for (let i = 0; i < 6; i++) await grab();
     encode(dir, `screenshots/lights-dim${suffix}.gif`);
+    rmSync(dir, { recursive: true });
+    await page.close();
+  }
+
+  // The Room card's banner (#137): heat rising from the radiator, or the heat pump's cool air while the shutter's LED
+  // blinks as it closes (one 2.8 s cycle of the heat, every other animation stepped by its own cycle).
+  for (const mode of ["heat", "cool"]) {
+    const name = mode === "cool" ? "room-cooling" : "room-heating";
+    const page = await openPage(browser, { theme, width: WIDTH, icons: iconsFor(["mdi:sofa"]), label: `${name}${suffix}` });
+    await mountCard(page, { tag: "room-mini-card", hass: roomHass(mode), config: { area: "living_room", room_type: "living" }, dark });
+    await page.waitForTimeout(300);
+    const dir = mkdtempSync(join(tmpdir(), "rc-frames-"));
+    await recordCycle(page, dir, 2.8);
+    encode(dir, `screenshots/${name}${suffix}.gif`);
     rmSync(dir, { recursive: true });
     await page.close();
   }
