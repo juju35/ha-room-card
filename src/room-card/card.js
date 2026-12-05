@@ -163,7 +163,8 @@ export class RoomCard extends RcCard {
     if (x.controls.locks?.some((i) => i.jammed)) return { level: "alert", icon: "mdi:lock-alert", status: this._t("st_lock_jammed") };
     if (sens?.level === "warn") return { level: "warn", icon: "mdi:home-alert-outline", status: sens.status };
     if (envWarn) return { level: worst.sev, icon: "mdi:home-alert-outline", status: this._kids.environment._status(x.env, worst) };
-    const icon = area?.icon || "mdi:home-outline";
+    // The room's badge: `icon` from the config (#132), else the area's, else a house.
+    const icon = this._config.icon || area?.icon || "mdi:home-outline";
     if (sens?.occupied) return { level: "info", icon, status: this._t("occupied") };
     if (lit.length) return { level: "on", icon, status: this._tn("lights_on", lit.length) };
     return { level: "ok", icon, status: this._t("all_quiet") };

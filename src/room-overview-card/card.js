@@ -113,6 +113,7 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
           ...x,
           name: o.name ?? area.name ?? x.id,
           icon: o.icon ?? rcRoomIcon(area),
+          picture: rcRoomPicture(o, area),
           navigation_path: o.navigation_path,
           open: x.sensors.filter(on).length,
           // An opening sensor that cannot report is no all-clear: the room needs a look.
@@ -287,7 +288,7 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
       return `
       <button class="room lvl-${s.lvl}${x.id === this._openArea ? " sel" : ""}" data-area="${rcEsc(x.id)}"
               title="${rcEsc(x.name)} — ${rcEsc(s.text)}">
-        <span class="ic"><ha-icon icon="${rcEsc(x.icon)}"></ha-icon></span>
+        ${x.picture ? `<span class="ic photo" style="${rcEsc(`background-image:${rcCssUrl(x.picture)}`)}"></span>` : `<span class="ic"><ha-icon icon="${rcEsc(x.icon)}"></ha-icon></span>`}
         <span class="name">${rcEsc(x.name)}</span>
         <span class="state">${rcEsc(s.text)}</span>
         <span class="chips">${chips}</span>

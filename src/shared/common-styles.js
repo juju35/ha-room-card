@@ -205,6 +205,9 @@ export const RC_ROOM_GRID_STYLES = `
               color: var(--t); background: color-mix(in srgb, var(--t) 16%, transparent); }
   .room.lvl-ok .ic { color: var(--primary-text-color); background: color-mix(in srgb, var(--rc-idle) 14%, transparent); }
   .room .ic ha-icon { --mdc-icon-size: 15px; }
+  /* A room's picture (rooms[].picture, #131) in place of its icon: the photo in the round badge, ringed in the state's colour. */
+  .room .ic.photo { background-size: cover; background-position: center; box-shadow: 0 0 0 2px color-mix(in srgb, var(--t) 70%, transparent); }
+  .room.lvl-ok .ic.photo { box-shadow: 0 0 0 1px color-mix(in srgb, var(--rc-idle) 40%, transparent); }
   .room .name { grid-area: name; }
   /* The state (a sentence: "Water leak", "Too humid +1") wraps between its words only; a word too long for its line
      ends with "…" rather than being broken ("Pr|es|en|ce"). */

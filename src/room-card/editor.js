@@ -11,17 +11,19 @@ export const rmSectionsField = (name, lang) => ({
 
 export const rmSchema = (card, booleans) => (lang, hass, config) => [
   ...rcAreaFields(true),
+  { name: "icon", selector: { icon: {} } },
   rcLayoutField(RM_I18N, lang),
   ...rcBooleans("show_title", "show_environment", "auto_indicators", "confirm_unlock", ...booleans),
   rmSectionsField("sections", lang),
   rmSectionsField("collapsed", lang),
   ...rcIllustrationFields(RM_I18N, lang, true),
+  { name: "picture", selector: { text: {} } },
   ...rcIncludeField(card, hass, config),
   ...rcExcludeField(card, hass, config),
   ...rcRenameField(card, hass, config),
   ...rcAdvanced(RM_I18N, lang, "language"),
 ];
-export const RM_HELPERS = ["title", "navigation_path", "layout", "columns", "show_environment", "auto_indicators", "confirm_unlock", "sections", "collapsed", "include", "names", "language"];
+export const RM_HELPERS = ["icon", "picture", "title", "navigation_path", "layout", "columns", "show_environment", "auto_indicators", "confirm_unlock", "sections", "collapsed", "include", "names", "language"];
 
 rcRegister(
   RoomCard,

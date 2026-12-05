@@ -187,6 +187,22 @@ test("the Overview counts a room's `include` there only, sorted by domain whatev
   assert.ok(byTag("kitchen", "room-sensors-card").exclude.includes("binary_sensor.motion"));
 });
 
+test("the Overview: a room's `picture` takes the place of its icon in the tile (#131)", () => {
+  const hass = makeHass();
+  hass.areas.kitchen = { ...hass.areas.kitchen, picture: "/api/image/serve/k/512x512" };
+  const overview = new cards["room-overview-card"]();
+  overview._config = { ...cards["room-overview-card"].defaults, zoom: false, rooms: [{ area: "kitchen", picture: "area" }] };
+  overview._hass = hass;
+  const [kitchen] = overview._collect();
+  assert.equal(kitchen.picture, "/api/image/serve/k/512x512");
+  overview._config = { ...overview._config, rooms: [{ area: "kitchen", picture: "/local/k.jpg" }] };
+  overview._memo = {};
+  assert.equal(overview._collect()[0].picture, "/local/k.jpg");
+  overview._config = { ...overview._config, rooms: [] };
+  overview._memo = {};
+  assert.equal(overview._collect()[0].picture, null);
+});
+
 test("the Overview passes its language to the room details", () => {
   const overview = new cards["room-overview-card"]();
   const panel = fakeNode();

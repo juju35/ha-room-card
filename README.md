@@ -57,6 +57,7 @@ All the cards share the same look (header with a status pill, compact tiles), a 
 `custom:room-card` — A whole room in one card: its lights, plugs, door, window and presence sensors and environment readings, from its area ([#106](https://github.com/juju35/ha-room-card/issues/106)).
 
 - Illustrated header showing the whole room over its furniture (`room_type`): a pendant lamp lit in the colour of the first light on, the window opening with any opening, a wall plug carrying current, someone walking in on a presence
+- **Your own photo** of the room in the banner instead of the drawing (`picture`: a URL, a `/local/` path or `area` for the area's picture; `picture_night` by night, `picture_position` to frame it), and your own badge icon (`icon`) ([#131](https://github.com/juju35/ha-room-card/issues/131), [#132](https://github.com/juju35/ha-room-card/issues/132))
 - Status pill by priority: *Lock jammed* (red), *1 open* (orange) or a reading needing a look (*Too humid*), then *Occupied* (blue), *2 lights on*, otherwise *All quiet*; chips under the title for someone there, the lights on and the plugs' power draw
 - The environment readings on a line under the header (temperature, humidity, CO₂…), coloured by comfort, the mean when the room has several sensors of a kind
 - One section per kind — **Lights**, **Plugs**, **Sensors** — each one the matching room card as it is: the same tiles, **tap** to toggle, **drag** to dim, **hold** for details, its status pill with the *turn everything off* button
@@ -323,6 +324,7 @@ rooms:
 | `area` | Area ID of the room |
 | `name` | Room name; defaults to the area name |
 | `icon` | Room icon; defaults to the area icon, or one picked from the name |
+| `picture` | A photo of the room in the tile's round badge, in place of the icon (ringed in the colour of the room's state): a URL or a `/local/` path, or `area` for the area's own picture ([#131](https://github.com/juju35/ha-room-card/issues/131)) |
 | `navigation_path` | Dashboard opened on tap instead of the details, e.g. `/dashboard-home/office` |
 | `outdoor` | Outdoor room (camera vehicle detections count); defaults to a guess from the area name |
 | `include` | Entities added to the room: from another room, without one, or not recognised (a template gate with no area nor device class, say); each item is an entity ID or `{entity, name, icon}`. They count in this room only, in its tile, the totals and its details, sorted by domain whatever their device class: a `binary_sensor` is an opening (a presence one, with a presence or motion class, unless `presence: false`), a `light` a light, a `switch` a light when named as one and a plug otherwise; other domains are left out. YAML only |
@@ -342,6 +344,9 @@ Full options:
 type: custom:room-card
 area: kitchen
 title: Kitchen
+icon: mdi:stove
+picture: /local/rooms/kitchen.jpg
+picture_position: center 30%
 navigation_path: /kitchen
 columns: 2
 layout: compact
@@ -373,6 +378,10 @@ In addition to the [common options](#common-options) (`area`, `include`, `title`
 
 | Option | Required | Default | Description |
 |---|---|---|---|
+| `icon` | ❌ | Area icon | The room's badge in the header, whatever `area` says — handy for a card built with `include` and no `area` ([#132](https://github.com/juju35/ha-room-card/issues/132)); an alert (open door or window, a reading needing a look, a lock jammed) still shows its own icon |
+| `picture` | ❌ | — | A photo of the room in the banner, in place of the drawn scene: a URL or a `/local/` path, or `area` for the picture Home Assistant keeps for the area (**Settings → Areas**). A scrim behind the title and the status pill keeps them readable on any photo; without it nothing changes ([#131](https://github.com/juju35/ha-room-card/issues/131)) |
+| `picture_night` | ❌ | — | A second photo used at night (same rule as `illustration_theme`: a dark Home Assistant theme, or `illustration_theme: night`) (YAML only) |
+| `picture_position` | ❌ | `center` | Which part of a wide photo shows in the 90 px banner, as a CSS `background-position` (`center 30%`, `left top`…) (YAML only) |
 | `sections` | ❌ | all | The sections shown, in this order: `lights`, `plugs`, `sensors`, `locks`, `climate`, `covers`, `media`, `appliances`, `custom`; a section with nothing to show is left out |
 | `section_titles` | ❌ | — | Rename sections: a map of section key to its title (`section_titles: {sensors: Openings, lights: Lighting}`); a section left out keeps its own name (YAML only, [#115](https://github.com/juju35/ha-room-card/issues/115)) |
 | `collapsed` | ❌ | — | Sections folded at first (`[plugs, sensors]`, say); a tap on a section's header unfolds it, and the card comes back as configured when it leaves the page |
