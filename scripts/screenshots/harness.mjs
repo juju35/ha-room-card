@@ -89,7 +89,9 @@ export const pair = (file, extra = {}) => [
   { file: `${file}-dark`, theme: "dark", ...extra },
 ];
 
-export const launch = () => chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+// --disable-partial-raster: whole tiles are repainted, so anti-aliased edges never depend on the frames drawn before.
+export const launch = () =>
+  chromium.launch({ args: ["--disable-partial-raster"], ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
 
 // A page ready to host a card: theme variables, the <ha-*> stand-ins and the card bundle loaded.
 // A new page per shot: the card's script declares top-level names, which cannot be evaluated twice in one page.

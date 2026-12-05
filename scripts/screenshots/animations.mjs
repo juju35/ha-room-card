@@ -38,15 +38,14 @@ const encode = (dir, out) => {
 
 // Steps every CSS animation of the page to `frac` of its own cycle: a GIF of one cycle loops seamlessly even when
 // the card mixes periods (the 1.5 s blink and the 1.6 s badge pulse drift apart in real time).
-// document.getAnimations() does not reach into shadow roots here, so the cards' trees are walked by hand.
+// Collected from the document and every shadow root: a root's getAnimations() includes the animations of ::before /
+// ::after, which Element.getAnimations() leaves out (they kept running during the capture).
 const step = (page, frac) =>
   page.evaluate((f) => {
-    const anims = [];
+    const anims = new Set();
     const walk = (root) => {
-      for (const el of root.querySelectorAll("*")) {
-        anims.push(...el.getAnimations());
-        if (el.shadowRoot) walk(el.shadowRoot);
-      }
+      for (const a of root.getAnimations()) anims.add(a);
+      for (const el of root.querySelectorAll("*")) if (el.shadowRoot) walk(el.shadowRoot);
     };
     walk(document);
     for (const a of anims) {
