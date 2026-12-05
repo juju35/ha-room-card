@@ -1,6 +1,10 @@
 # Changelog
 
-## 2.7.1 - 2026-12-05
+## 2.8.0 - 2026-12-05
+
+### Features
+- **Hide statuses** (`hide_status`) on `room-card` / `room-mini-card`: the statuses picked stay out of the header, the pill showing only for the others — `quiet` (*All quiet*), `lights_on`, `occupied`, `open`, `lock_jammed`, `too_cold`, `too_hot`, `too_dry`, `too_humid`, `high_co2`, `poor_air`, `noisy`. With `hide_status: [quiet]`, a quiet room's header stays bare and *Occupied* or *Too cold* still show. The badge keeps the status's colour.
+- Visual editor: a **Hide the status** field on the room cards, one box per status, in the card's language.
 
 ### Fixes
 - Room mini card and the mini cards' reading chips: the icon of a pill is centred. A pill was also styled as the status pill (its icon moved 2 px left) and kept the room after the icon meant for a text, so an icon-only pill (someone there, an indicator) had its icon off to the left; and the icon sat on the text's baseline, a little low. Both are now centred, with or without a text.

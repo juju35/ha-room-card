@@ -53,7 +53,7 @@ export class RoomMiniCard extends rcMini(
       ...this._indicators(x).map((i) => pill(i.cls, i.id, i.icon, i.label, i.text, i.style)),
     ].join("");
     this._shown = x.env.length;
-    this._paintMini({ level: sum.level, icon: sum.icon, status: sum.status, chips: readings + pills });
+    this._paintMini({ level: sum.level, icon: sum.icon, status: sum.status, chips: readings + pills, hideStatus: !this._statusShown(sum) });
   }
 }
 
