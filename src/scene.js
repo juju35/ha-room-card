@@ -503,9 +503,10 @@ const RC_BANNER_STYLES = `
   .rc-scene .sc-ping { transform-box: fill-box; transform-origin: center; animation: sc-ping 2s ease-out infinite; }
   .rc-scene .sc-cloud { animation: sc-drift 4s ease-in-out infinite alternate; }
   .rc-scene .sc-tw:nth-child(3n) { animation: sc-blink-soft 3.2s ease-in-out infinite; }
-  .rc-scene .sc-heat path { opacity: 0; animation: sc-rise 2.8s ease-in-out infinite; }
+  /* The heat and the air stay seen when nothing moves (a still capture, reduced motion), then come and go. */
+  .rc-scene .sc-heat path { opacity: .7; animation: sc-rise 2.8s ease-in-out infinite; }
   .rc-scene .sc-heat path:nth-child(2) { animation-delay: .9s; } .rc-scene .sc-heat path:nth-child(3) { animation-delay: 1.8s; }
-  .rc-scene .sc-air path { opacity: 0; animation: sc-blow 2.2s ease-in-out infinite; }
+  .rc-scene .sc-air path { opacity: .7; animation: sc-blow 2.2s ease-in-out infinite; }
   .rc-scene .sc-air path:nth-child(2) { animation-delay: .5s; } .rc-scene .sc-air path:nth-child(3) { animation-delay: 1s; }
   @keyframes sc-blink { 50% { opacity: .2; } }
   @keyframes sc-blink-soft { 50% { opacity: .08; } }
@@ -521,6 +522,5 @@ const RC_BANNER_STYLES = `
   @keyframes sc-drift { to { transform: translateX(4px); } }
   @keyframes sc-rise { 0% { opacity: 0; transform: translateY(4px); } 30% { opacity: .9; } 100% { opacity: 0; transform: translateY(-14px); } }
   @keyframes sc-blow { 0% { opacity: 0; transform: translateY(-3px); } 35% { opacity: .9; } 100% { opacity: 0; transform: translateY(8px); } }
-  @media (prefers-reduced-motion: reduce) { .rc-scene .sc-heat path, .rc-scene .sc-air path { opacity: .8; } }
   @media (prefers-reduced-motion: reduce) { .rc-scene * { animation: none !important; } }
 `;

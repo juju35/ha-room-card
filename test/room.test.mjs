@@ -538,11 +538,20 @@ test("Room card: the banner's shutter follows the covers' mean position, its hea
   assert.deepEqual(scene().shutter, { pos: 70, moving: true });
   // illustration_cover picks the one to draw; a garage door is never the window's shutter.
   assert.deepEqual(scene({ illustration_cover: "cover.bay" }).shutter, { pos: 40, moving: false });
+  // … the room's own shutters when that cover is missing.
+  assert.deepEqual(scene({ illustration_cover: "cover.gone" }).shutter, { pos: 70, moving: true });
   h.states["cover.side"].attributes.device_class = "garage";
   assert.deepEqual(scene().shutter, { pos: 40, moving: false });
   // A heat pump (it can cool) cooling: the split unit.
   h.states["climate.radiator"].attributes = { ...h.states["climate.radiator"].attributes, hvac_action: "cooling", hvac_modes: ["off", "heat", "cool"] };
   assert.deepEqual(scene().climate, { action: "cool", cool: true });
+  // An A/C announcing only heat, dry and fan (no cool mode): still the split unit, idle.
+  h.states["climate.radiator"].attributes = { ...h.states["climate.radiator"].attributes, hvac_action: "idle", hvac_modes: ["off", "heat", "dry", "fan_only"] };
+  assert.deepEqual(scene().climate, { action: "idle", cool: true });
+  // The Covers and Climate sections left out: their parts leave the picture, as the window and the plug do.
+  const only = scene({ sections: ["lights"] });
+  assert.equal(only.shutter, null);
+  assert.equal(only.climate, null);
   // No cover nor climate: nothing drawn.
   const empty = scene({}, kitchen());
   assert.equal(empty.shutter, null);

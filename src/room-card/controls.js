@@ -50,18 +50,20 @@ export const rmClimateAction = (st) => {
 
 const rmNum = (v) => (v == null || v === "" || !Number.isFinite(Number(v)) ? null : Number(v));
 
-// The banner's roller shutter and heating (#137). The shutter: the room's window coverings (shutter, blind, shade,
-// curtain or no class — not a garage door, a gate or an awning), their mean position (open 100, closed 0 when they
-// report none), moving while one opens or closes; `illustration_cover` picks the one to draw. Null with none.
+// The banner's roller shutter and heating (#137), from the room's Covers and Climate sections (as the window and the
+// plug follow theirs: a section left out of `sections` leaves its part out of the picture). The shutter: the room's
+// window coverings (shutter, blind, shade, curtain or no class — not a garage door, a gate or an awning), their mean
+// position (open 100, closed 0 when they report none), moving while one opens or closes; `illustration_cover` picks
+// the one to draw, the room's own when it is missing or unavailable. Null with none.
 const RM_SCENE_COVERS = new Set(["shutter", "blind", "shade", "curtain"]);
 const rmCoverPos = (st) => {
   const pos = rmNum(st.attributes?.current_position);
   return pos != null ? pos : st.state === "closed" ? 0 : 100;
 };
 export const rmSceneShutter = (hass, config, ctl = {}) => {
-  const pick = config?.illustration_cover;
-  const list = pick
-    ? [hass?.states?.[pick]].filter((st) => st && !rcUnavailable(st))
+  const pick = [hass?.states?.[config?.illustration_cover]].filter((st) => st && !rcUnavailable(st));
+  const list = pick.length
+    ? pick
     : (ctl.covers || []).filter((i) => !i.unavailable && (!i.st.attributes?.device_class || RM_SCENE_COVERS.has(i.st.attributes.device_class))).map((i) => i.st);
   if (!list.length) return null;
   return {
@@ -69,13 +71,15 @@ export const rmSceneShutter = (hass, config, ctl = {}) => {
     moving: list.some((st) => st.state === "opening" || st.state === "closing"),
   };
 };
-// The heating: the first climate heating or cooling, else the first one; drawn as a split unit when it can cool.
+// The heating: the first climate heating or cooling, else the first one; drawn as a split unit when it is an air
+// conditioner or a heat pump — it can cool, dry or only fan (modes no radiator has), or it is cooling.
+const RM_SPLIT_MODES = ["cool", "heat_cool", "dry", "fan_only"];
 export const rmSceneClimate = (ctl = {}) => {
   const list = (ctl.climate || []).filter((i) => !i.unavailable);
   const c = list.find((i) => i.action === "heat" || i.action === "cool") || list[0];
   if (!c) return null;
   const modes = c.st.attributes?.hvac_modes || [];
-  return { action: c.action, cool: modes.includes("cool") || modes.includes("heat_cool") || c.action === "cool" };
+  return { action: c.action, cool: RM_SPLIT_MODES.some((m) => modes.includes(m)) || c.action === "cool" };
 };
 
 export class RoomControlsSection extends RcCard {

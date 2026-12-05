@@ -121,7 +121,7 @@ test("Room scene: the roller shutter down to its position, the radiator or split
   const svg = (s) => rc.rcScene("room", "living", s, false).svg;
   assert.doesNotMatch(svg({}), /sc-shutter|sc-radiator|sc-split/);
   // Open: the box alone; half: slats over half the 36 px window; closed: all of it; the LED blinks while it moves.
-  assert.doesNotMatch(svg({ shutter: { pos: 100 } }).match(/<g class="sc-shutter">.*?<\/g>/)[0], /height="36"|height="18"/);
+  assert.match(svg({ shutter: { pos: 100 } }), /<g class="sc-shutter"><rect x="138" y="5" width="38" height="7"/);
   assert.match(svg({ shutter: { pos: 50 } }), /<g class="sc-shutter"><rect x="140" y="12" width="34" height="18"/);
   assert.match(svg({ shutter: { pos: 0 } }), /<g class="sc-shutter"><rect x="140" y="12" width="34" height="36"/);
   assert.match(svg({ shutter: { pos: 30, moving: true } }), /class="sc-blink" cx="173"/);
