@@ -73,7 +73,7 @@ export default {
   ed_confirm_unlock: "Ontgrendelen bevestigen",
   ed_confirm_unlock_helper: "Sloten: ontgrendelen bij een tweede tik, zoals de deur openen",
   ed_hide_status: "Status verbergen",
-  ed_hide_status_helper: "Statussen die niet in de kop staan, bv. Alles rustig: de kop blijft leeg; een alarm staat er altijd",
+  ed_hide_status_helper: "Statussen die niet in de kop staan, bv. Alles rustig: de kop blijft leeg; een waarschuwing staat er altijd",
   hs_quiet: "Alles rustig",
   hs_lights_on: "Lampen aan",
   hs_occupied: "Bezet",

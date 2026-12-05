@@ -73,7 +73,7 @@ export default {
   ed_confirm_unlock: "Bekræft oplåsning",
   ed_confirm_unlock_helper: "Låse: lås op ved andet tryk, ligesom at åbne døren",
   ed_hide_status: "Skjul status",
-  ed_hide_status_helper: "Statusser, der ikke vises i overskriften, f.eks. Alt er roligt: overskriften forbliver tom; en alarm vises altid",
+  ed_hide_status_helper: "Statusser, der ikke vises i overskriften, f.eks. Alt er roligt: overskriften forbliver tom; en advarsel vises altid",
   hs_quiet: "Alt roligt",
   hs_lights_on: "Lys tændt",
   hs_occupied: "Optaget",

@@ -73,7 +73,7 @@ export default {
   ed_confirm_unlock: "Bekräfta upplåsning",
   ed_confirm_unlock_helper: "Lås: lås upp vid andra trycket, som att öppna dörren",
   ed_hide_status: "Dölj status",
-  ed_hide_status_helper: "Statusar som inte visas i rubriken, t.ex. Allt lugnt: rubriken förblir tom; ett larm visas alltid",
+  ed_hide_status_helper: "Statusar som inte visas i rubriken, t.ex. Allt lugnt: rubriken förblir tom; en varning visas alltid",
   hs_quiet: "Allt lugnt",
   hs_lights_on: "Lampor tända",
   hs_occupied: "Upptaget",

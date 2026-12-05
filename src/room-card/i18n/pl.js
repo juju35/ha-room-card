@@ -73,7 +73,7 @@ export default {
   ed_confirm_unlock: "Potwierdzaj odblokowanie",
   ed_confirm_unlock_helper: "Zamki: odblokowanie po drugim dotknięciu, jak otwieranie drzwi",
   ed_hide_status: "Ukryj status",
-  ed_hide_status_helper: "Statusy niepokazywane w nagłówku, np. Wszystko spokojnie: nagłówek zostaje pusty; alarm jest zawsze widoczny",
+  ed_hide_status_helper: "Statusy niepokazywane w nagłówku, np. Wszystko spokojnie: nagłówek zostaje pusty; ostrzeżenie jest zawsze widoczne",
   hs_quiet: "Spokojnie",
   hs_lights_on: "Światła włączone",
   hs_occupied: "Zajęte",

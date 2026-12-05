@@ -73,7 +73,7 @@ export default {
   ed_confirm_unlock: "Conferma lo sblocco",
   ed_confirm_unlock_helper: "Serrature: sblocca con un secondo tocco, come per aprire la porta",
   ed_hide_status: "Nascondi lo stato",
-  ed_hide_status_helper: "Stati non mostrati nell’intestazione, ad es. Tutto tranquillo: l’intestazione resta vuota; un allarme è sempre mostrato",
+  ed_hide_status_helper: "Stati non mostrati nell’intestazione, ad es. Tutto tranquillo: l’intestazione resta vuota; un avviso è sempre mostrato",
   hs_quiet: "Tutto calmo",
   hs_lights_on: "Luci accese",
   hs_occupied: "Occupata",

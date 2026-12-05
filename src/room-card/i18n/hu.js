@@ -73,7 +73,7 @@ export default {
   ed_confirm_unlock: "Nyitás megerősítése",
   ed_confirm_unlock_helper: "Zárak: nyitás második koppintásra, mint az ajtónyitás",
   ed_hide_status: "Állapot elrejtése",
-  ed_hide_status_helper: "A fejlécben nem mutatott állapotok, pl. Minden nyugodt: a fejléc üres marad; a riasztás mindig látszik",
+  ed_hide_status_helper: "A fejlécben nem mutatott állapotok, pl. Minden nyugodt: a fejléc üres marad; a figyelmeztetés mindig látszik",
   hs_quiet: "Minden nyugodt",
   hs_lights_on: "Lámpák égnek",
   hs_occupied: "Foglalt",
