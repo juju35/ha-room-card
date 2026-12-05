@@ -74,6 +74,8 @@ export default {
   ed_confirm_unlock_helper: "Serrures : déverrouiller sur un second appui, comme l'ouverture de la porte",
   ed_hide_status: "Masquer le statut",
   ed_hide_status_helper: "Statuts non affichés dans l’en-tête, p. ex. Tout est calme : l’en-tête reste nu ; une alerte s’affiche toujours",
+  ed_illustration_window: "Fenêtre dans l'illustration",
+  ed_illustration_window_helper: "Désactivé pour une pièce sans fenêtre : l'illustration n'affiche ni la fenêtre ni son volet",
   hs_quiet: "Tout est calme",
   hs_lights_on: "Lumières allumées",
   hs_occupied: "Occupée",

@@ -74,6 +74,8 @@ export default {
   ed_confirm_unlock_helper: "Slēdzenes: atslēgt ar otru pieskārienu, kā durvju atvēršanu",
   ed_hide_status: "Slēpt statusu",
   ed_hide_status_helper: "Statusi, kas netiek rādīti galvenē, piem. Viss mierīgi: galvene paliek tukša; brīdinājums tiek rādīts vienmēr",
+  ed_illustration_window: "Logs ilustrācijā",
+  ed_illustration_window_helper: "Izslēgts telpai bez loga: ilustrācijā nav redzams logs un tā žalūzija",
   hs_quiet: "Viss mierīgi",
   hs_lights_on: "Gaismas ieslēgtas",
   hs_occupied: "Aizņemta",

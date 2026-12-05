@@ -560,3 +560,17 @@ test("Room card: the banner's shutter follows the covers' mean position, its hea
   assert.equal(empty.shutter, null);
   assert.equal(empty.climate, null);
 });
+
+// #140: a room with no window (an entrance hall) can leave the window out of its picture.
+test("Room card: `illustration_window: false` leaves the window and its shutter out of the banner (#140)", () => {
+  const h = busyKitchen();
+  const scene = (config = {}) => plain(room(config, h)._sceneState());
+  assert.equal(scene().windowless, false);
+  assert.deepEqual(scene().shutter, { pos: 40, moving: false });
+  const bare = scene({ illustration_window: false, illustration_cover: "cover.bay" });
+  assert.equal(bare.windowless, true);
+  assert.equal(bare.shutter, null);
+  // The heating stays.
+  assert.deepEqual(bare.climate, { action: "heat", cool: false });
+  assert.doesNotMatch(room({ illustration_window: false }, h).shadowRoot.innerHTML, /sc-shutter/);
+});

@@ -74,6 +74,8 @@ export default {
   ed_confirm_unlock_helper: "Schlösser: Entriegeln erst beim zweiten Tippen, wie das Öffnen der Tür",
   ed_hide_status: "Status ausblenden",
   ed_hide_status_helper: "Status, die nicht in der Kopfzeile erscheinen, z. B. Alles ruhig: die Kopfzeile bleibt frei; eine Warnung wird immer angezeigt",
+  ed_illustration_window: "Fenster im Bild",
+  ed_illustration_window_helper: "Aus für einen Raum ohne Fenster: Das Bild zeigt weder das Fenster noch seinen Rollladen",
   hs_quiet: "Alles ruhig",
   hs_lights_on: "Licht an",
   hs_occupied: "Belegt",

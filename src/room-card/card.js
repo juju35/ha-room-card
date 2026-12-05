@@ -32,7 +32,7 @@ export class RoomCard extends RcCard {
   // The indicators' condition and colour rules, for the tests.
   static indicatorActive = rmIndicatorActive;
   static indicatorColor = rmColor;
-  static defaults = { columns: 2, layout: "compact", show_environment: true, auto_indicators: true, exclude: [] };
+  static defaults = { columns: 2, layout: "compact", show_environment: true, auto_indicators: true, illustration_window: true, exclude: [] };
 
   // The sections shown, in their order (`sections`, all of them by default).
   _sections() {
@@ -222,7 +222,9 @@ export class RoomCard extends RcCard {
       window: x.sensors.some((i) => !i.info && i.on),
       motion: !!x.sens?.occupied,
       plug: x.plugsOn.length > 0,
-      shutter: rmSceneShutter(this._hass, this._config, x.controls),
+      // `illustration_window: false` (#140): a room with no window, nor a shutter over it.
+      windowless: this._config.illustration_window === false,
+      shutter: this._config.illustration_window === false ? null : rmSceneShutter(this._hass, this._config, x.controls),
       climate: rmSceneClimate(x.controls),
     };
   }

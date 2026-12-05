@@ -74,6 +74,8 @@ export default {
   ed_confirm_unlock_helper: "Zamki: odblokowanie po drugim dotknięciu, jak otwieranie drzwi",
   ed_hide_status: "Ukryj status",
   ed_hide_status_helper: "Statusy niepokazywane w nagłówku, np. Wszystko spokojnie: nagłówek zostaje pusty; ostrzeżenie jest zawsze widoczne",
+  ed_illustration_window: "Okno na ilustracji",
+  ed_illustration_window_helper: "Wyłącz dla pomieszczenia bez okna: ilustracja nie pokazuje okna ani jego rolety",
   hs_quiet: "Spokojnie",
   hs_lights_on: "Światła włączone",
   hs_occupied: "Zajęte",

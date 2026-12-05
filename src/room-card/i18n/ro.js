@@ -74,6 +74,8 @@ export default {
   ed_confirm_unlock_helper: "Încuietori: descuiere la a doua atingere, ca la deschiderea ușii",
   ed_hide_status: "Ascunde starea",
   ed_hide_status_helper: "Stări neafișate în antet, de ex. Totul e liniștit: antetul rămâne gol; o alertă apare mereu",
+  ed_illustration_window: "Fereastră în ilustrație",
+  ed_illustration_window_helper: "Dezactivat pentru o cameră fără fereastră: ilustrația nu afișează fereastra și nici jaluzeaua",
   hs_quiet: "Totul liniștit",
   hs_lights_on: "Lumini aprinse",
   hs_occupied: "Ocupată",

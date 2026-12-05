@@ -26,13 +26,14 @@ export const rmSchema = (card, booleans) => (lang, hass, config) => [
   rmSectionsField("collapsed", lang),
   rmStatusField(lang),
   ...rcIllustrationFields(RM_I18N, lang, true),
+  { name: "illustration_window", selector: { boolean: {} } },
   { name: "picture", selector: { text: {} } },
   ...rcIncludeField(card, hass, config),
   ...rcExcludeField(card, hass, config),
   ...rcRenameField(card, hass, config),
   ...rcAdvanced(RM_I18N, lang, "language"),
 ];
-export const RM_HELPERS = ["icon", "picture", "title", "navigation_path", "layout", "columns", "show_environment", "auto_indicators", "confirm_unlock", "sections", "collapsed", "hide_status", "include", "names", "language"];
+export const RM_HELPERS = ["icon", "picture", "title", "navigation_path", "layout", "columns", "show_environment", "auto_indicators", "confirm_unlock", "sections", "collapsed", "hide_status", "illustration_window", "include", "names", "language"];
 
 rcRegister(
   RoomCard,
