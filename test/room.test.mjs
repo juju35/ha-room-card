@@ -77,6 +77,11 @@ test("Room cards: `hide_status` drops the status pill of the listed kinds only",
   assert.equal(one._statusShown(one._summary(one._items)), false);
   const plainCard = room({}, dark);
   assert.equal(plainCard._statusShown(plainCard._summary(plainCard._items)), true);
+  // An alert always shows, even listed: a jammed lock, a reading at alert level.
+  const alerts = room({ hide_status: ["lock_jammed", "high_co2"] }, h);
+  assert.equal(alerts._statusShown({ level: "alert", key: "lock_jammed" }), true);
+  assert.equal(alerts._statusShown({ level: "alert", key: "high_co2" }), true);
+  assert.equal(alerts._statusShown({ level: "warn", key: "high_co2" }), false);
   // The mini card paints no status pill for a listed kind, and keeps it otherwise.
   const mini = new rc.cards["room-mini-card"]();
   let painted;
@@ -319,6 +324,11 @@ test("Room card: the area's locks as a section after the sensors, with lock / un
   assert.deepEqual(plain(jam._indicators(jam._items)).map((i) => i.cls), ["alert"]);
   // In motion: no button until it settles.
   assert.doesNotMatch(room({}, lockedKitchen("unlocking"))._kids.locks.shadowRoot.innerHTML, /data-act=/);
+  // A jammed lock is an alert: its status shows even when `hide_status` lists it.
+  const hidden = room({ hide_status: ["lock_jammed", "quiet"] }, lockedKitchen("jammed"));
+  const sum = hidden._summary(hidden._items);
+  assert.deepEqual([sum.level, sum.key], ["alert", "lock_jammed"]);
+  assert.equal(hidden._statusShown(sum), true);
   // `include` routes a lock of another area to the section.
   assert.equal(rc.cards["room-card"].includeDomains.includes("lock"), true);
 });
@@ -389,6 +399,7 @@ test("the editors offer helpers and text sensors in `include`, not measured valu
 });
 
 test("Room cards: the editors offer `hide_status` as a list of the card's statuses, in the card's language", () => {
+  let offered;
   for (const tag of ["room-card", "room-mini-card"]) {
     const editor = new (rc.customElements.get(`${tag}-editor`))();
     editor.appendChild = () => {};
@@ -403,10 +414,13 @@ test("Room cards: the editors offer `hide_status` as a list of the card's status
       { value: "lights_on", label: "Lumières allumées" },
     ]);
     assert.ok(options.some((o) => o.value === "too_cold" && o.label === "Trop froid"), tag);
+    assert.ok(!options.some((o) => o.value === "lock_jammed"), tag);
+    offered = options.map((o) => o.value);
   }
-  // Every status the card can name is offered.
+  // Every status the card can name below the alert level is offered by the editor.
   const card = room({});
-  const offeredKeys = new Set(["quiet", "lights_on", "occupied", "open", "lock_jammed", "too_cold", "too_hot", "too_dry", "too_humid", "high_co2", "poor_air", "noisy"]);
+  const offeredKeys = new Set(offered);
+  for (const key of ["quiet", "lights_on", "occupied", "open"]) assert.ok(offeredKeys.has(key), key);
   for (const [kind, band] of [["temperature", 0], ["temperature", 3], ["humidity", 0], ["humidity", 3], ["co2", 3], ["pm25", 3], ["voc", 3], ["aqi", 3], ["noise", 3]]) {
     assert.ok(offeredKeys.has(card._summary({ ...card._items, worst: { sev: "warn", kind, band }, env: [] }).key), kind);
   }

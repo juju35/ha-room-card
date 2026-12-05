@@ -185,7 +185,9 @@ export class RoomCard extends RcCard {
   }
 
   // The status pill, unless its kind is listed in `hide_status` (e.g. `[quiet]`: a quiet room's header stays bare).
+  // An alert (a jammed lock, a reading at alert level) always shows.
   _statusShown(sum) {
+    if (sum.level === "alert") return true;
     const hide = this._config.hide_status;
     return !(Array.isArray(hide) ? hide : hide ? [hide] : []).includes(sum.key);
   }
@@ -277,10 +279,10 @@ export class RoomCard extends RcCard {
       this._updateBanner(card.querySelector(".banner"));
       rcMorph(
         card.querySelector(".head"),
-        `<div class="badge"><ha-icon icon="${rcEsc(sum.icon)}"></ha-icon></div><div class="titles"><div class="trow"><div class="title">${title}</div>${pill}</div>${hchips}</div>`,
+        `<div class="badge" title="${rcEsc(sum.status)}"><ha-icon icon="${rcEsc(sum.icon)}"></ha-icon></div><div class="titles"><div class="trow"><div class="title">${title}</div>${pill}</div>${hchips}</div>`,
       );
     } else {
-      rcMorph(card.querySelector(".head"), `<div class="badge"><ha-icon icon="${rcEsc(sum.icon)}"></ha-icon></div><div class="title">${title}</div>${hchips}${pill}`);
+      rcMorph(card.querySelector(".head"), `<div class="badge" title="${rcEsc(sum.status)}"><ha-icon icon="${rcEsc(sum.icon)}"></ha-icon></div><div class="title">${title}</div>${hchips}${pill}`);
     }
     this._fitPill();
   }
