@@ -77,6 +77,11 @@ test("Room cards: `hide_status` drops the status pill of the listed kinds only",
   assert.equal(one._statusShown(one._summary(one._items)), false);
   const plainCard = room({}, dark);
   assert.equal(plainCard._statusShown(plainCard._summary(plainCard._items)), true);
+  // An alert always shows, even listed: a jammed lock, a reading at alert level.
+  const alerts = room({ hide_status: ["lock_jammed", "high_co2"] }, h);
+  assert.equal(alerts._statusShown({ level: "alert", key: "lock_jammed" }), true);
+  assert.equal(alerts._statusShown({ level: "alert", key: "high_co2" }), true);
+  assert.equal(alerts._statusShown({ level: "warn", key: "high_co2" }), false);
   // The mini card paints no status pill for a listed kind, and keeps it otherwise.
   const mini = new rc.cards["room-mini-card"]();
   let painted;
@@ -406,7 +411,7 @@ test("Room cards: the editors offer `hide_status` as a list of the card's status
   }
   // Every status the card can name is offered.
   const card = room({});
-  const offeredKeys = new Set(["quiet", "lights_on", "occupied", "open", "lock_jammed", "too_cold", "too_hot", "too_dry", "too_humid", "high_co2", "poor_air", "noisy"]);
+  const offeredKeys = new Set(["quiet", "lights_on", "occupied", "open", "too_cold", "too_hot", "too_dry", "too_humid", "high_co2", "poor_air", "noisy"]);
   for (const [kind, band] of [["temperature", 0], ["temperature", 3], ["humidity", 0], ["humidity", 3], ["co2", 3], ["pm25", 3], ["voc", 3], ["aqi", 3], ["noise", 3]]) {
     assert.ok(offeredKeys.has(card._summary({ ...card._items, worst: { sev: "warn", kind, band }, env: [] }).key), kind);
   }

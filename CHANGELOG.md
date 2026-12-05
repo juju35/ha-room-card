@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.8.1 - 2026-12-05
+
+### Fixes
+- `hide_status`: an alert (a jammed lock, a reading at alert level) always shows, even when listed; `lock_jammed` leaves the visual editor's choices.
+- Room card: with its status hidden, the badge keeps it as its tooltip, as the mini card's does; the editor's help says that an alert always shows.
+
 ## 2.8.0 - 2026-12-05
 
 ### Features
