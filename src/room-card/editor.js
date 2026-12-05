@@ -9,6 +9,13 @@ export const rmSectionsField = (name, lang) => ({
   selector: { select: { multiple: true, mode: "list", options: RM_ORDER.map((value) => ({ value, label: rmTitle(value, lang) })) } },
 });
 
+// The statuses `hide_status` can keep out of the header, in the order the card picks them.
+export const RM_STATUS_KEYS = ["quiet", "lights_on", "occupied", "open", "lock_jammed", "too_cold", "too_hot", "too_dry", "too_humid", "high_co2", "poor_air", "noisy"];
+export const rmStatusField = (lang) => ({
+  name: "hide_status",
+  selector: { select: { multiple: true, mode: "list", options: RM_STATUS_KEYS.map((value) => ({ value, label: rcT(RM_I18N, lang, `hs_${value}`) })) } },
+});
+
 export const rmSchema = (card, booleans) => (lang, hass, config) => [
   ...rcAreaFields(true),
   { name: "icon", selector: { icon: {} } },
@@ -16,6 +23,7 @@ export const rmSchema = (card, booleans) => (lang, hass, config) => [
   ...rcBooleans("show_title", "show_environment", "auto_indicators", "confirm_unlock", ...booleans),
   rmSectionsField("sections", lang),
   rmSectionsField("collapsed", lang),
+  rmStatusField(lang),
   ...rcIllustrationFields(RM_I18N, lang, true),
   { name: "picture", selector: { text: {} } },
   ...rcIncludeField(card, hass, config),
@@ -23,7 +31,7 @@ export const rmSchema = (card, booleans) => (lang, hass, config) => [
   ...rcRenameField(card, hass, config),
   ...rcAdvanced(RM_I18N, lang, "language"),
 ];
-export const RM_HELPERS = ["icon", "picture", "title", "navigation_path", "layout", "columns", "show_environment", "auto_indicators", "confirm_unlock", "sections", "collapsed", "include", "names", "language"];
+export const RM_HELPERS = ["icon", "picture", "title", "navigation_path", "layout", "columns", "show_environment", "auto_indicators", "confirm_unlock", "sections", "collapsed", "hide_status", "include", "names", "language"];
 
 rcRegister(
   RoomCard,
