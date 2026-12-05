@@ -34,13 +34,15 @@ const setup = (s, lang) => {
 };
 
 // Recorder mock for the 24 h curves behind the tiles: 5-minute means drifting through the day (warmer and more CO₂
-// in the evening) and ending at each reading's value now.
+// in the evening) and ending at each reading's value now. The last point is now itself, not the start of the current
+// 5 minutes: the card draws the curve against the time of its query, so a rounded end shifted it by up to 5 minutes
+// from one run to the next, and the captures by a few anti-aliased pixels.
 const ws = `window.__ws = async (msg) => {
   if (msg.type !== "recorder/statistics_during_period") return {};
   // Asked from the hass setter, before the card is in the page: answer once it is.
   await new Promise((r) => setTimeout(r, 50));
   const states = document.querySelector("#root").firstElementChild._hass.states;
-  const step = 300000, now = Math.floor(Date.now() / step) * step, out = {};
+  const step = 300000, now = Date.now(), out = {};
   msg.statistic_ids.forEach((id, k) => {
     const v = Number(states[id]?.state);
     if (!Number.isFinite(v)) return;
