@@ -525,3 +525,26 @@ test("Room card: a lock's picture is built once per model and state (#127)", () 
   sec.hass = { ...h, states: { ...h.states } };
   assert.equal(sec._items[0].picture, first);
 });
+
+// #137: the banner draws the room's roller shutter at its position and its heating or cooling.
+test("Room card: the banner's shutter follows the covers' mean position, its heating the climate (#137)", () => {
+  const h = busyKitchen();
+  const scene = (config = {}, hass = h) => plain(room(config, hass)._sceneState());
+  assert.deepEqual(scene().shutter, { pos: 40, moving: false });
+  assert.deepEqual(scene().climate, { action: "heat", cool: false });
+  // A second shutter, closing and reporting no position (taken as open, 100): the mean, moving.
+  h.states["cover.side"] = { entity_id: "cover.side", state: "closing", attributes: { friendly_name: "Side", device_class: "shutter" } };
+  h.entities["cover.side"] = { area_id: "kitchen" };
+  assert.deepEqual(scene().shutter, { pos: 70, moving: true });
+  // illustration_cover picks the one to draw; a garage door is never the window's shutter.
+  assert.deepEqual(scene({ illustration_cover: "cover.bay" }).shutter, { pos: 40, moving: false });
+  h.states["cover.side"].attributes.device_class = "garage";
+  assert.deepEqual(scene().shutter, { pos: 40, moving: false });
+  // A heat pump (it can cool) cooling: the split unit.
+  h.states["climate.radiator"].attributes = { ...h.states["climate.radiator"].attributes, hvac_action: "cooling", hvac_modes: ["off", "heat", "cool"] };
+  assert.deepEqual(scene().climate, { action: "cool", cool: true });
+  // No cover nor climate: nothing drawn.
+  const empty = scene({}, kitchen());
+  assert.equal(empty.shutter, null);
+  assert.equal(empty.climate, null);
+});

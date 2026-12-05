@@ -1,6 +1,7 @@
 // ── Card ─────────────────────────────────────────────────────────────────────
 import { RM_CONTROLS, RM_ENV, RM_ORDER, RM_SECTIONS, rmRoute, rmTitle } from "./sections.js";
 import { rmColor, rmIndicatorActive, rmIndicators } from "./indicators.js";
+import { rmSceneClimate, rmSceneShutter } from "./controls.js";
 import { RM_I18N } from "./i18n/rm-i18n.js";
 
 // The `hide_status` name of an environment reading out of range, by its kind: too_cold / too_hot, too_dry / too_humid,
@@ -221,6 +222,8 @@ export class RoomCard extends RcCard {
       window: x.sensors.some((i) => !i.info && i.on),
       motion: !!x.sens?.occupied,
       plug: x.plugsOn.length > 0,
+      shutter: rmSceneShutter(this._hass, this._config, x.controls),
+      climate: rmSceneClimate(x.controls),
     };
   }
 

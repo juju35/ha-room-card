@@ -329,15 +329,64 @@ ${decor}${RC_HOUSE_SLOTS.map((slot, i) => rcSlotState(slot, slots[i], n)).join("
 <rect x="94" y="25" width="102" height="55" fill="none" stroke="${edge}" stroke-width="1.4"/><path d="M94 51 H196 M145 25 V51 M151 51 V80" stroke="${edge}" stroke-width="1.4"/>`;
 };
 
+// The room's roller shutter over the window (#137): its box above the frame, its slats down to `pos` (0 closed – 100
+// open), the box's LED blinking blue while it moves. Nothing without a shutter (`pos` null).
+const rcShutter = (pos, moving, n) => {
+  if (pos == null) return "";
+  const [x, y, w, h] = [140, 12, 34, 36];
+  const down = Math.round(h * (1 - Math.max(0, Math.min(100, pos)) / 100) * 10) / 10;
+  const edge = rcPick(n, "#c4c9cf", "#5c6678");
+  const lines = [];
+  for (let yy = y + 3; yy < y + down - 1; yy += 3) lines.push(`M${x} ${yy}H${x + w}`);
+  const slats =
+    down > 0
+      ? `<rect x="${x}" y="${y}" width="${w}" height="${down}" fill="${rcPick(n, "#d9dee4", "#5a6478")}"/>${
+          lines.length ? `<path d="${lines.join("")}" stroke="${rcPick(n, "#a3abb5", "#3f4858")}" stroke-width=".6"/>` : ""
+        }<rect x="${x}" y="${Math.max(y, y + down - 1.6)}" width="${w}" height="${Math.min(1.6, down)}" fill="${rcPick(n, "#7d838a", "#2e3442")}"/>`
+      : "";
+  return `<g class="sc-shutter">${slats}<rect x="${x - 2}" y="${y - 7}" width="${w + 4}" height="7" rx="1.6" fill="${rcPick(n, "#fff", "#4a5568")}" stroke="${edge}" stroke-width=".7"/><circle class="${moving ? "sc-blink" : ""}" cx="${x + w - 1}" cy="${y - 3.5}" r=".9" fill="${moving ? "#2f80ed" : edge}"/></g>`;
+};
+// The room's heating or cooling (#137): a climate that can cool (heat pump, A/C) is a split unit high on the wall,
+// blowing warm air while it heats and cool air while it cools; a heating-only one a column radiator under the window,
+// glowing and its heat rising while it heats. Still when idle; nothing without a climate (`c` null).
+const RC_HEAT = "#ff8a4c";
+const RC_COOL = "#3fa7e8";
+const rcRadiator = (heat, n) => {
+  const cols = [0, 1, 2, 3, 4, 5]
+    .map((i) => {
+      const cx = Math.round((141 + i * 5.6) * 10) / 10;
+      return `<rect x="${cx}" y="52" width="4.6" height="21" rx="2.3" fill="${rcPick(n, "#eef1f4", "#4a5468")}" stroke="${rcPick(n, "#b9c1ca", "#5c6678")}" stroke-width=".6"/>${
+        heat ? `<rect class="sc-glow2" x="${cx}" y="60" width="4.6" height="13" rx="2.3" fill="#ff7a3d" opacity=".6"/>` : ""
+      }`;
+    })
+    .join("");
+  const bar = rcPick(n, "#dfe4ea", "#55607a");
+  const feet = rcPick(n, "#9aa3ae", "#55607a");
+  const waves = heat
+    ? `<g class="sc-heat" fill="none" stroke="${RC_HEAT}" stroke-width="1.2" stroke-linecap="round">${[147, 156, 165].map((x) => `<path d="M${x} 49q-2-2.5 0-5t0-5"/>`).join("")}</g>`
+    : "";
+  return `<g class="sc-radiator">${waves}${cols}<rect x="139" y="55" width="35" height="2.2" rx="1.1" fill="${bar}"/><rect x="139" y="68" width="35" height="2.2" rx="1.1" fill="${bar}"/><rect x="143" y="73" width="2" height="5" fill="${feet}"/><rect x="168" y="73" width="2" height="5" fill="${feet}"/></g>`;
+};
+const rcSplit = (act, n) => {
+  const c = act === "heat" ? RC_HEAT : RC_COOL;
+  const on = act === "heat" || act === "cool";
+  const edge = rcPick(n, "#c4c9cf", "#5c6678");
+  const air = on
+    ? `<g class="sc-air" fill="none" stroke="${c}" stroke-width="1.1" stroke-linecap="round" opacity=".85">${[60, 70, 80].map((x) => `<path d="M${x} 19q2 6 -2 12"/>`).join("")}</g>`
+    : "";
+  return `<g class="sc-split">${air}<rect x="52" y="5" width="38" height="12" rx="3" fill="${rcPick(n, "#fff", "#4a5468")}" stroke="${edge}" stroke-width=".8"/><path d="M55 15.2H87" stroke="${edge}" stroke-width=".8"/><circle cx="85" cy="9" r=".9" fill="${on ? c : edge}"/></g>`;
+};
+const rcClimate = (c, n) => (!c ? "" : c.cool ? rcSplit(c.action, n) : rcRadiator(c.action === "heat", n));
+
 // Room (the Room card): the whole room at once over its furniture — a pendant lamp lit in the colour of the first light on,
-// the window and its contact (open with any opening), a wall plug whose cord carries current when a plug is on, and
-// the motion detector with someone walking in on a presence.
+// the window and its contact (open with any opening) behind its roller shutter, a wall plug whose cord carries current
+// when a plug is on, the heating or cooling, and the motion detector with someone walking in on a presence.
 const rcSceneRoom = (s, n) => {
   const plug = `<g transform="translate(132 60)"><rect x="-6" y="-6" width="12" height="12" rx="3" fill="${rcPick(n, "#fff", "#3d475c")}" stroke="${rcPick(n, "#c9ced6", "#55617a")}"/><circle cx="-2" cy="0" r="1" fill="#5f6b7a"/><circle cx="2" cy="0" r="1" fill="#5f6b7a"/><circle class="${s.plug ? "sc-blink" : ""}" cx="3.4" cy="-3.4" r="1" fill="${s.plug ? "#43c463" : "#9aa3ae"}"/>${
     s.plug ? '<path d="M0 6 V16" stroke="#5f6b7a" stroke-width="1.8"/><path class="sc-flow" d="M0 6 V16" stroke="#f5b400" stroke-width=".9"/>' : ""
   }</g>`;
   const lamp = rcLamp(104, 18, !!s.lamp?.on, s.lamp?.color || RC_LAMP_COLORS[0], 0, n);
-  return `${lamp}${rcWindow(140, 12, 34, 36, n, { open: s.window ? 1 : 0 })}<g transform="translate(140 12)">${rcContact(34, 12, s.window)}</g>${s.window ? rcBreeze(n) : ""}${plug}${rcMotion(s.motion, n)}`;
+  return `${rcClimate(s.climate, n)}${lamp}${rcWindow(140, 12, 34, 36, n, { open: s.window ? 1 : 0 })}${rcShutter(s.shutter?.pos, !!s.shutter?.moving, n)}<g transform="translate(140 12)">${rcContact(34, 12, s.window)}</g>${s.window ? rcBreeze(n) : ""}${plug}${rcMotion(s.motion, n)}`;
 };
 
 const RC_THEMES = { lights: rcSceneLights, sensors: rcSceneSensors, environment: rcSceneEnv, plugs: rcScenePlugs, overview: rcSceneHouse, room: rcSceneRoom };
@@ -454,6 +503,10 @@ const RC_BANNER_STYLES = `
   .rc-scene .sc-ping { transform-box: fill-box; transform-origin: center; animation: sc-ping 2s ease-out infinite; }
   .rc-scene .sc-cloud { animation: sc-drift 4s ease-in-out infinite alternate; }
   .rc-scene .sc-tw:nth-child(3n) { animation: sc-blink-soft 3.2s ease-in-out infinite; }
+  .rc-scene .sc-heat path { opacity: 0; animation: sc-rise 2.8s ease-in-out infinite; }
+  .rc-scene .sc-heat path:nth-child(2) { animation-delay: .9s; } .rc-scene .sc-heat path:nth-child(3) { animation-delay: 1.8s; }
+  .rc-scene .sc-air path { opacity: 0; animation: sc-blow 2.2s ease-in-out infinite; }
+  .rc-scene .sc-air path:nth-child(2) { animation-delay: .5s; } .rc-scene .sc-air path:nth-child(3) { animation-delay: 1s; }
   @keyframes sc-blink { 50% { opacity: .2; } }
   @keyframes sc-blink-soft { 50% { opacity: .08; } }
   @keyframes sc-flow { to { stroke-dashoffset: -14; } }
@@ -466,5 +519,8 @@ const RC_BANNER_STYLES = `
   @keyframes sc-sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
   @keyframes sc-ping { from { transform: scale(1); opacity: .9; } to { transform: scale(2.6); opacity: 0; } }
   @keyframes sc-drift { to { transform: translateX(4px); } }
+  @keyframes sc-rise { 0% { opacity: 0; transform: translateY(4px); } 30% { opacity: .9; } 100% { opacity: 0; transform: translateY(-14px); } }
+  @keyframes sc-blow { 0% { opacity: 0; transform: translateY(-3px); } 35% { opacity: .9; } 100% { opacity: 0; transform: translateY(8px); } }
+  @media (prefers-reduced-motion: reduce) { .rc-scene .sc-heat path, .rc-scene .sc-air path { opacity: .8; } }
   @media (prefers-reduced-motion: reduce) { .rc-scene * { animation: none !important; } }
 `;

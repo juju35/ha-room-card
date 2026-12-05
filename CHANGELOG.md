@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.9.0 - 2026-12-05
+
+### Features
+- **Shutters and heating in the Room card's picture** (`room-card` / `room-mini-card`, [#137](https://github.com/juju35/ha-room-card/issues/137)): the window's roller shutter at its position (the mean `current_position` of the room's shutters, blinds, shades and curtains, or the cover set by the new `illustration_cover` option), its box's LED blinking while it moves; a radiator under the window that glows, its heat rising while the room's climate heats (`hvac_action`), or a split unit on the wall for a climate that can cool, blowing warm or cool air. Still when idle.
+
 ## 2.8.1 - 2026-12-05
 
 ### Fixes

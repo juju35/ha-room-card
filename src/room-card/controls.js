@@ -50,6 +50,34 @@ export const rmClimateAction = (st) => {
 
 const rmNum = (v) => (v == null || v === "" || !Number.isFinite(Number(v)) ? null : Number(v));
 
+// The banner's roller shutter and heating (#137). The shutter: the room's window coverings (shutter, blind, shade,
+// curtain or no class — not a garage door, a gate or an awning), their mean position (open 100, closed 0 when they
+// report none), moving while one opens or closes; `illustration_cover` picks the one to draw. Null with none.
+const RM_SCENE_COVERS = new Set(["shutter", "blind", "shade", "curtain"]);
+const rmCoverPos = (st) => {
+  const pos = rmNum(st.attributes?.current_position);
+  return pos != null ? pos : st.state === "closed" ? 0 : 100;
+};
+export const rmSceneShutter = (hass, config, ctl = {}) => {
+  const pick = config?.illustration_cover;
+  const list = pick
+    ? [hass?.states?.[pick]].filter((st) => st && !rcUnavailable(st))
+    : (ctl.covers || []).filter((i) => !i.unavailable && (!i.st.attributes?.device_class || RM_SCENE_COVERS.has(i.st.attributes.device_class))).map((i) => i.st);
+  if (!list.length) return null;
+  return {
+    pos: Math.round(list.reduce((t, st) => t + rmCoverPos(st), 0) / list.length),
+    moving: list.some((st) => st.state === "opening" || st.state === "closing"),
+  };
+};
+// The heating: the first climate heating or cooling, else the first one; drawn as a split unit when it can cool.
+export const rmSceneClimate = (ctl = {}) => {
+  const list = (ctl.climate || []).filter((i) => !i.unavailable);
+  const c = list.find((i) => i.action === "heat" || i.action === "cool") || list[0];
+  if (!c) return null;
+  const modes = c.st.attributes?.hvac_modes || [];
+  return { action: c.action, cool: modes.includes("cool") || modes.includes("heat_cool") || c.action === "cool" };
+};
+
 export class RoomControlsSection extends RcCard {
   static tag = "room-controls-section";
   static i18n = RM_I18N;

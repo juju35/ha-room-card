@@ -58,6 +58,7 @@ All the cards share the same look (header with a status pill, compact tiles), a 
 
 - Illustrated header showing the whole room over its furniture (`room_type`): a pendant lamp lit in the colour of the first light on, the window opening with any opening, a wall plug carrying current, someone walking in on a presence
 - **Your own photo** of the room in the banner instead of the drawing (`picture`: a URL, a `/local/` path or `area` for the area's picture; `picture_night` by night, `picture_position` to frame it), and your own badge icon (`icon`) ([#131](https://github.com/juju35/ha-room-card/issues/131), [#132](https://github.com/juju35/ha-room-card/issues/132))
+- **Shutters and heating in the picture**: the window's roller shutter at its position, and a radiator or a heat pump that comes alive while the room heats or cools ([#137](https://github.com/juju35/ha-room-card/issues/137))
 - Status pill by priority: *Lock jammed* (red), *1 open* (orange) or a reading needing a look (*Too humid*), then *Occupied* (blue), *2 lights on*, otherwise *All quiet*; chips under the title for someone there, the lights on and the plugs' power draw. `hide_status` keeps the statuses you pick out of the header (*All quiet*, say, so a quiet room's header stays bare)
 - The environment readings on a line under the header (temperature, humidity, CO₂…), coloured by comfort, the mean when the room has several sensors of a kind
 - One section per kind — **Lights**, **Plugs**, **Sensors** — each one the matching room card as it is: the same tiles, **tap** to toggle, **drag** to dim, **hold** for details, its status pill with the *turn everything off* button
@@ -382,6 +383,7 @@ In addition to the [common options](#common-options) (`area`, `include`, `title`
 | `picture` | ❌ | — | A photo of the room in the banner, in place of the drawn scene: a URL or a `/local/` path, or `area` for the picture Home Assistant keeps for the area (**Settings → Areas**). A scrim behind the title and the status pill keeps them readable on any photo; without it nothing changes ([#131](https://github.com/juju35/ha-room-card/issues/131)) |
 | `picture_night` | ❌ | — | A second photo used at night (same rule as `illustration_theme`: a dark Home Assistant theme, or `illustration_theme: night`) (YAML only) |
 | `picture_position` | ❌ | `center` | Which part of a wide photo shows in the 90 px banner, as a CSS `background-position` (`center 30%`, `left top`…) (YAML only) |
+| `illustration_cover` | ❌ | — | The cover drawn as the window's roller shutter in the banner. By default the banner shows the mean position of the room's shutters, blinds, shades and curtains (not a garage door, a gate or an awning); its heating or cooling comes from the room's climate entity ([#137](https://github.com/juju35/ha-room-card/issues/137)) (YAML only) |
 | `sections` | ❌ | all | The sections shown, in this order: `lights`, `plugs`, `sensors`, `locks`, `climate`, `covers`, `media`, `appliances`, `custom`; a section with nothing to show is left out |
 | `section_titles` | ❌ | — | Rename sections: a map of section key to its title (`section_titles: {sensors: Openings, lights: Lighting}`); a section left out keeps its own name (YAML only, [#115](https://github.com/juju35/ha-room-card/issues/115)) |
 | `collapsed` | ❌ | — | Sections folded at first (`[plugs, sensors]`, say); a tap on a section's header unfolds it, and the card comes back as configured when it leaves the page |
@@ -852,6 +854,18 @@ Open doors and windows blink (`rc-blink`) until they are closed; `blink: false` 
 | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/lights-dim.gif" alt="Drag to dim" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/lights-dim-dark.gif" alt="Drag to dim, dark theme" width="400"> |
 
 Dragging a dimmable light sideways sets its brightness, the bar and the percentage following the finger.
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/room-heating.gif" alt="Room banner, radiator heating" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/room-heating-dark.gif" alt="Room banner, radiator heating, dark theme" width="400"> |
+
+The Room card's banner draws the room's heating: a radiator under the window that glows, its heat rising while it heats, and the roller shutter over the window at its position ([#137](https://github.com/juju35/ha-room-card/issues/137)).
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/room-cooling.gif" alt="Room banner, heat pump cooling" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/room-cooling-dark.gif" alt="Room banner, heat pump cooling, dark theme" width="400"> |
+
+A climate that can cool (heat pump, A/C) is a split unit high on the wall, blowing warm air while it heats and cool air while it cools; the shutter box's LED blinks blue while the shutter moves.
 
 ### Overview
 
