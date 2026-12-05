@@ -540,6 +540,9 @@ test("Room card: the banner's shutter follows the covers' mean position, its hea
   assert.deepEqual(scene({ illustration_cover: "cover.bay" }).shutter, { pos: 40, moving: false });
   // … the room's own shutters when that cover is missing.
   assert.deepEqual(scene({ illustration_cover: "cover.gone" }).shutter, { pos: 70, moving: true });
+  // … and when it is not a cover at all (a switch's `on` read as a position would draw a shutter).
+  h.states["switch.fan"] = { entity_id: "switch.fan", state: "on", attributes: {} };
+  assert.deepEqual(scene({ illustration_cover: "switch.fan" }).shutter, { pos: 70, moving: true });
   h.states["cover.side"].attributes.device_class = "garage";
   assert.deepEqual(scene().shutter, { pos: 40, moving: false });
   // A heat pump (it can cool) cooling: the split unit.

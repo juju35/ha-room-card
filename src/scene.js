@@ -346,9 +346,10 @@ const rcShutter = (pos, moving, n) => {
       : "";
   return `<g class="sc-shutter">${slats}<rect x="${x - 2}" y="${y - 7}" width="${w + 4}" height="7" rx="1.6" fill="${rcPick(n, "#fff", "#4a5568")}" stroke="${edge}" stroke-width=".7"/><circle class="${moving ? "sc-blink" : ""}" cx="${x + w - 1}" cy="${y - 3.5}" r=".9" fill="${moving ? "#2f80ed" : edge}"/></g>`;
 };
-// The room's heating or cooling (#137): a climate that can cool (heat pump, A/C) is a split unit high on the wall,
-// blowing warm air while it heats and cool air while it cools; a heating-only one a column radiator under the window,
-// glowing and its heat rising while it heats. Still when idle; nothing without a climate (`c` null).
+// The room's heating or cooling (#137): an air conditioner or a heat pump (a climate that can cool, dry or only fan)
+// is a split unit high on the wall, blowing warm air while it heats and cool air while it cools; any other climate a
+// column radiator under the window, glowing and its heat rising while it heats. Still when idle; nothing without a
+// climate (`c` null).
 const RC_HEAT = "#ff8a4c";
 const RC_COOL = "#3fa7e8";
 const rcRadiator = (heat, n) => {
@@ -503,11 +504,12 @@ const RC_BANNER_STYLES = `
   .rc-scene .sc-ping { transform-box: fill-box; transform-origin: center; animation: sc-ping 2s ease-out infinite; }
   .rc-scene .sc-cloud { animation: sc-drift 4s ease-in-out infinite alternate; }
   .rc-scene .sc-tw:nth-child(3n) { animation: sc-blink-soft 3.2s ease-in-out infinite; }
-  /* The heat and the air stay seen when nothing moves (a still capture, reduced motion), then come and go. */
+  /* The heat and the air stay seen when nothing moves (a still capture, reduced motion), then come and go — each
+     wave starts mid-cycle (negative delays), never shown still before its first cycle. */
   .rc-scene .sc-heat path { opacity: .7; animation: sc-rise 2.8s ease-in-out infinite; }
-  .rc-scene .sc-heat path:nth-child(2) { animation-delay: .9s; } .rc-scene .sc-heat path:nth-child(3) { animation-delay: 1.8s; }
+  .rc-scene .sc-heat path:nth-child(2) { animation-delay: -.9s; } .rc-scene .sc-heat path:nth-child(3) { animation-delay: -1.8s; }
   .rc-scene .sc-air path { opacity: .7; animation: sc-blow 2.2s ease-in-out infinite; }
-  .rc-scene .sc-air path:nth-child(2) { animation-delay: .5s; } .rc-scene .sc-air path:nth-child(3) { animation-delay: 1s; }
+  .rc-scene .sc-air path:nth-child(2) { animation-delay: -.5s; } .rc-scene .sc-air path:nth-child(3) { animation-delay: -1s; }
   @keyframes sc-blink { 50% { opacity: .2; } }
   @keyframes sc-blink-soft { 50% { opacity: .08; } }
   @keyframes sc-flow { to { stroke-dashoffset: -14; } }

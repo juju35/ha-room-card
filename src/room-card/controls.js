@@ -54,14 +54,15 @@ const rmNum = (v) => (v == null || v === "" || !Number.isFinite(Number(v)) ? nul
 // plug follow theirs: a section left out of `sections` leaves its part out of the picture). The shutter: the room's
 // window coverings (shutter, blind, shade, curtain or no class — not a garage door, a gate or an awning), their mean
 // position (open 100, closed 0 when they report none), moving while one opens or closes; `illustration_cover` picks
-// the one to draw, the room's own when it is missing or unavailable. Null with none.
+// the one to draw (a cover entity), the room's own when it is missing, unavailable or not a cover. Null with none.
 const RM_SCENE_COVERS = new Set(["shutter", "blind", "shade", "curtain"]);
 const rmCoverPos = (st) => {
   const pos = rmNum(st.attributes?.current_position);
   return pos != null ? pos : st.state === "closed" ? 0 : 100;
 };
 export const rmSceneShutter = (hass, config, ctl = {}) => {
-  const pick = [hass?.states?.[config?.illustration_cover]].filter((st) => st && !rcUnavailable(st));
+  const id = config?.illustration_cover;
+  const pick = typeof id === "string" && id.startsWith("cover.") ? [hass?.states?.[id]].filter((st) => st && !rcUnavailable(st)) : [];
   const list = pick.length
     ? pick
     : (ctl.covers || []).filter((i) => !i.unavailable && (!i.st.attributes?.device_class || RM_SCENE_COVERS.has(i.st.attributes.device_class))).map((i) => i.st);
