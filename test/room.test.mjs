@@ -48,13 +48,46 @@ test("Room card: `section_titles` renames the sections, the others keep their na
 test("Room card: status — an open door first, then the lights on, then all quiet", () => {
   const h = kitchen();
   const card = room({}, h);
-  assert.deepEqual(plain(card._summary(card._items)), { level: "on", icon: "mdi:home-outline", status: "1 light on" });
+  assert.deepEqual(plain(card._summary(card._items)), { level: "on", key: "lights_on", icon: "mdi:home-outline", status: "1 light on" });
   card.hass = { ...h, states: { ...h.states, "binary_sensor.door": { ...h.states["binary_sensor.door"], state: "on" } } };
   const s = card._summary(card._items);
   assert.equal(s.level, "warn");
   assert.equal(s.status, "1 open");
   card.hass = { ...h, states: { ...h.states, "light.ceiling": { ...h.states["light.ceiling"], state: "off" } } };
   assert.equal(card._summary(card._items).status, "All quiet");
+});
+
+test("Room cards: `hide_status` drops the status pill of the listed kinds only", () => {
+  const h = kitchen();
+  const dark = { ...h, states: { ...h.states, "light.ceiling": { ...h.states["light.ceiling"], state: "off" } } };
+  const card = room({ hide_status: ["quiet"] }, dark);
+  assert.equal(card._summary(card._items).key, "quiet");
+  assert.equal(card._statusShown(card._summary(card._items)), false);
+  // A light on is not listed: its status shows.
+  card.hass = h;
+  assert.equal(card._statusShown(card._summary(card._items)), true);
+  // A reading out of range is named after its issue: too_cold / too_hot, too_dry / too_humid…
+  const key = (kind, band) => card._summary({ ...card._items, worst: { sev: "warn", kind, band }, env: [] }).key;
+  assert.equal(key("temperature", 0), "too_cold");
+  assert.equal(key("temperature", 3), "too_hot");
+  assert.equal(key("humidity", 3), "too_humid");
+  assert.equal(key("co2", 3), "high_co2");
+  // A single kind may be given without a list; by default every status shows.
+  const one = room({ hide_status: "lights_on" }, h);
+  assert.equal(one._statusShown(one._summary(one._items)), false);
+  const plainCard = room({}, dark);
+  assert.equal(plainCard._statusShown(plainCard._summary(plainCard._items)), true);
+  // The mini card paints no status pill for a listed kind, and keeps it otherwise.
+  const mini = new rc.cards["room-mini-card"]();
+  let painted;
+  mini._paintMini = (p) => {
+    painted = p;
+  };
+  mini.setConfig({ area: "kitchen", language: "en", hide_status: ["quiet"] });
+  mini.hass = dark;
+  assert.equal(painted.hideStatus, true);
+  mini.hass = h;
+  assert.equal(painted.hideStatus, false);
 });
 
 test("Room card: `icon` sets the badge whatever the area says, an alert keeps its own icon (#132)", () => {
@@ -353,6 +386,30 @@ test("the editors offer helpers and text sensors in `include`, not measured valu
   const roomOffer = offered("room-card", h);
   for (const id of ["input_boolean.entrydoor_hook", "sensor.gate_status", "sensor.hall_temp"]) assert.ok(roomOffer.includes(id), id);
   for (const id of ["sensor.tv_power", "sensor.hidden_status"]) assert.ok(!roomOffer.includes(id), id);
+});
+
+test("Room cards: the editors offer `hide_status` as a list of the card's statuses, in the card's language", () => {
+  for (const tag of ["room-card", "room-mini-card"]) {
+    const editor = new (rc.customElements.get(`${tag}-editor`))();
+    editor.appendChild = () => {};
+    editor.setConfig({ area: "kitchen", language: "fr" });
+    editor.hass = kitchen();
+    const field = [...editor._form.schema].flatMap((f) => (f.schema ? [...f.schema] : [f])).find((f) => f.name === "hide_status");
+    assert.ok(field, tag);
+    const options = plain(field.selector.select.options);
+    assert.equal(field.selector.select.multiple, true);
+    assert.deepEqual(options.slice(0, 2), [
+      { value: "quiet", label: "Tout est calme" },
+      { value: "lights_on", label: "Lumières allumées" },
+    ]);
+    assert.ok(options.some((o) => o.value === "too_cold" && o.label === "Trop froid"), tag);
+  }
+  // Every status the card can name is offered.
+  const card = room({});
+  const offeredKeys = new Set(["quiet", "lights_on", "occupied", "open", "lock_jammed", "too_cold", "too_hot", "too_dry", "too_humid", "high_co2", "poor_air", "noisy"]);
+  for (const [kind, band] of [["temperature", 0], ["temperature", 3], ["humidity", 0], ["humidity", 3], ["co2", 3], ["pm25", 3], ["voc", 3], ["aqi", 3], ["noise", 3]]) {
+    assert.ok(offeredKeys.has(card._summary({ ...card._items, worst: { sev: "warn", kind, band }, env: [] }).key), kind);
+  }
 });
 
 test("Room card: an included boolean or text sensor goes to Sensors, a reading to the environment line (#118)", () => {

@@ -244,9 +244,14 @@ export const RC_MINI_STYLES = `${RC_ZOOM_STYLES}
        box-sizing: border-box; min-width: 0; max-width: 100%; overflow: hidden;
        border-radius: 999px; font-size: 12px; font-weight: 500; line-height: 18px; white-space: nowrap; --t: var(--rc-ok);
        color: var(--primary-text-color); }
-  .r ha-icon { --mdc-icon-size: 13px; flex: none; color: var(--t); align-self: center; margin-right: 2px; }
+  /* display: flex: the icon box is the icon (13 px), not a line of text with the icon on its baseline, so it centres. */
+  .r ha-icon { --mdc-icon-size: 13px; display: flex; flex: none; color: var(--t); align-self: center; margin-right: 2px; }
   .r > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .r.pill { color: var(--t); background: color-mix(in srgb, var(--t) 14%, transparent); }
+  /* A pill is also a .pill: not the status pill's -2px icon offset. With no text, its icon alone is centred. */
+  .r.pill ha-icon { margin-left: 0; }
+  .r:not(:has(> span)) { padding: 0 4px; height: 18px; align-items: center; }
+  .r:not(:has(> span)) ha-icon { margin-right: 0; }
   .r:hover { background: color-mix(in srgb, var(--t) 20%, var(--secondary-background-color, transparent)); }
   .r:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
 `;

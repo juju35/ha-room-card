@@ -63,11 +63,14 @@ export const rcMini = (Base, tag, styles, { alertsOnly = false } = {}) =>
       this._addZoom();
     }
 
-    _paintMini({ level, icon, status, chips, cls = "", allOff = false }) {
+    _paintMini({ level, icon, status, chips, cls = "", allOff = false, hideStatus = false }) {
       const c = this._config;
       const nav = c.navigation_path;
       // With `allOff` the status is the "turn everything off" button, like the full card's pill.
-      const st = allOff
+      // `hideStatus`: no status pill (its kind listed in the Room card's `hide_status`); the badge keeps it as its tooltip.
+      const st = hideStatus
+        ? ""
+        : allOff
         ? `<button class="st action" title="${rcEsc(this._t("turn_all_off"))}"><ha-icon icon="mdi:power"></ha-icon><span class="pt">${rcEsc(status)}</span></button>`
         : `<span class="st" title="${rcEsc(status)}"><span class="pt">${rcEsc(status)}</span></span>`;
       const title = rcEsc(c.title || this._areaName() || this._t("title"));

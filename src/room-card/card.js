@@ -3,6 +3,20 @@ import { RM_CONTROLS, RM_ENV, RM_ORDER, RM_SECTIONS, rmRoute, rmTitle } from "./
 import { rmColor, rmIndicatorActive, rmIndicators } from "./indicators.js";
 import { RM_I18N } from "./i18n/rm-i18n.js";
 
+// The `hide_status` name of an environment reading out of range, by its kind: too_cold / too_hot, too_dry / too_humid,
+// high_co2, poor_air, noisy.
+const RM_ENV_KEYS = {
+  temperature: ["too_cold", "too_hot"],
+  humidity: ["too_dry", "too_humid"],
+  co2: ["high_co2", "high_co2"],
+  pm25: ["poor_air", "poor_air"],
+  pm10: ["poor_air", "poor_air"],
+  voc: ["poor_air", "poor_air"],
+  aqi: ["poor_air", "poor_air"],
+  noise: ["noisy", "noisy"],
+};
+const rmEnvKey = (worst) => RM_ENV_KEYS[worst.kind]?.[worst.band > 2 ? 1 : 0] ?? "environment";
+
 export class RoomCard extends RcCard {
   static tag = "room-card";
   static i18n = RM_I18N;
@@ -160,14 +174,20 @@ export class RoomCard extends RcCard {
     const { sens, worst, lit } = x;
     const envWarn = worst && (worst.sev === "warn" || worst.sev === "alert");
     const area = this._hass.areas?.[this._config.area];
-    if (x.controls.locks?.some((i) => i.jammed)) return { level: "alert", icon: "mdi:lock-alert", status: this._t("st_lock_jammed") };
-    if (sens?.level === "warn") return { level: "warn", icon: "mdi:home-alert-outline", status: sens.status };
-    if (envWarn) return { level: worst.sev, icon: "mdi:home-alert-outline", status: this._kids.environment._status(x.env, worst) };
+    if (x.controls.locks?.some((i) => i.jammed)) return { level: "alert", key: "lock_jammed", icon: "mdi:lock-alert", status: this._t("st_lock_jammed") };
+    if (sens?.level === "warn") return { level: "warn", key: "open", icon: "mdi:home-alert-outline", status: sens.status };
+    if (envWarn) return { level: worst.sev, key: rmEnvKey(worst), icon: "mdi:home-alert-outline", status: this._kids.environment._status(x.env, worst) };
     // The room's badge: `icon` from the config (#132), else the area's, else a house.
     const icon = this._config.icon || area?.icon || "mdi:home-outline";
-    if (sens?.occupied) return { level: "info", icon, status: this._t("occupied") };
-    if (lit.length) return { level: "on", icon, status: this._tn("lights_on", lit.length) };
-    return { level: "ok", icon, status: this._t("all_quiet") };
+    if (sens?.occupied) return { level: "info", key: "occupied", icon, status: this._t("occupied") };
+    if (lit.length) return { level: "on", key: "lights_on", icon, status: this._tn("lights_on", lit.length) };
+    return { level: "ok", key: "quiet", icon, status: this._t("all_quiet") };
+  }
+
+  // The status pill, unless its kind is listed in `hide_status` (e.g. `[quiet]`: a quiet room's header stays bare).
+  _statusShown(sum) {
+    const hide = this._config.hide_status;
+    return !(Array.isArray(hide) ? hide : hide ? [hide] : []).includes(sum.key);
   }
 
   // The indicators after the lights, plugs and presence (#114): a lock unlocked or jammed (#127), heating, cooling,
@@ -250,7 +270,7 @@ export class RoomCard extends RcCard {
     if (!card) return;
     card.className = `lvl-${sum.level}`;
     const title = rcEsc(c.title || this._areaName() || this._t("title"));
-    const pill = `<div class="pill" title="${rcEsc(sum.status)}"><span class="pt">${rcEsc(sum.status)}</span></div>`;
+    const pill = this._statusShown(sum) ? `<div class="pill" title="${rcEsc(sum.status)}"><span class="pt">${rcEsc(sum.status)}</span></div>` : "";
     const chips = this._chips(x);
     const hchips = chips ? `<div class="hchips">${chips}</div>` : "";
     if (this._illustrated()) {
