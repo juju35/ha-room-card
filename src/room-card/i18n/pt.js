@@ -74,6 +74,8 @@ export default {
   ed_confirm_unlock_helper: "Fechaduras: destrancar com um segundo toque, como ao abrir a porta",
   ed_hide_status: "Ocultar o estado",
   ed_hide_status_helper: "Estados não mostrados no cabeçalho, p. ex. Tudo calmo: o cabeçalho fica limpo; um alerta é sempre mostrado",
+  ed_illustration_window: "Janela na ilustração",
+  ed_illustration_window_helper: "Desativado para uma divisão sem janela: a ilustração não mostra a janela nem o estore",
   hs_quiet: "Tudo calmo",
   hs_lights_on: "Luzes acesas",
   hs_occupied: "Ocupada",

@@ -74,6 +74,8 @@ export default {
   ed_confirm_unlock_helper: "Locks: unlock on a second tap, like opening the door",
   ed_hide_status: "Hide the status",
   ed_hide_status_helper: "Statuses not shown in the header, e.g. All quiet: the header stays bare; an alert always shows",
+  ed_illustration_window: "Window in the picture",
+  ed_illustration_window_helper: "Off for a room with no window: the picture leaves out the window and its shutter",
   hs_quiet: "All quiet",
   hs_lights_on: "Lights on",
   hs_occupied: "Occupied",

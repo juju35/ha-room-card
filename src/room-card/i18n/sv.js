@@ -74,6 +74,8 @@ export default {
   ed_confirm_unlock_helper: "Lås: lås upp vid andra trycket, som att öppna dörren",
   ed_hide_status: "Dölj status",
   ed_hide_status_helper: "Statusar som inte visas i rubriken, t.ex. Allt lugnt: rubriken förblir tom; en varning visas alltid",
+  ed_illustration_window: "Fönster i bilden",
+  ed_illustration_window_helper: "Av för ett rum utan fönster: bilden visar varken fönstret eller dess rullgardin",
   hs_quiet: "Allt lugnt",
   hs_lights_on: "Lampor tända",
   hs_occupied: "Upptaget",

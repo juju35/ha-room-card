@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.10.0 - 2026-12-05
+
+### Features
+- **Rooms with no window** (`room-card` / `room-mini-card`, [#140](https://github.com/juju35/ha-room-card/issues/140)): the new `illustration_window` option (default `true`) — `illustration_window: false` leaves the window, its contact, its breeze and its roller shutter out of the banner, the lamp, the plug, the heating and the motion detector and their animations unchanged. Also in the visual editor (*Window in the picture*).
+
 ## 2.9.0 - 2026-12-05
 
 ### Features

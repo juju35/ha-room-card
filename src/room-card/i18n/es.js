@@ -74,6 +74,8 @@ export default {
   ed_confirm_unlock_helper: "Cerraduras: desbloquear con un segundo toque, como al abrir la puerta",
   ed_hide_status: "Ocultar el estado",
   ed_hide_status_helper: "Estados que no se muestran en la cabecera, p. ej. Todo tranquilo: la cabecera queda limpia; una alerta se muestra siempre",
+  ed_illustration_window: "Ventana en la ilustración",
+  ed_illustration_window_helper: "Desactivado para una estancia sin ventana: la ilustración no muestra la ventana ni su persiana",
   hs_quiet: "Todo tranquilo",
   hs_lights_on: "Luces encendidas",
   hs_occupied: "Ocupada",

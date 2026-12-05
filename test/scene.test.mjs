@@ -134,3 +134,18 @@ test("Room scene: the roller shutter down to its position, the radiator or split
   assert.match(svg({ climate: { action: "heat", cool: true } }), /<g class="sc-air"[^>]*stroke="#ff8a4c"/);
   assert.match(svg({ climate: { action: "cool", cool: true } }), /<g class="sc-air"[^>]*stroke="#3fa7e8"/);
 });
+
+test("Room scene: a windowless room has no window, contact, breeze nor shutter, the rest unchanged (#140)", () => {
+  const svg = (s) => rc.rcScene("room", "living", s, false).svg;
+  const glass = /<rect width="34" height="36"/;
+  assert.match(svg({}), glass);
+  const busy = { window: true, motion: true, plug: true, lamp: { on: true }, shutter: { pos: 50 }, climate: { action: "heat", cool: false } };
+  const bare = svg({ ...busy, windowless: true });
+  assert.doesNotMatch(bare, glass);
+  assert.doesNotMatch(bare, /sc-shutter/);
+  // The window's contact and breeze go with it; the radiator, the plug's current and the lamp stay.
+  assert.equal(bare.length < svg(busy).length, true);
+  assert.match(bare, /sc-radiator/);
+  assert.match(bare, /sc-heat/);
+  assert.match(bare, /sc-flow/);
+});

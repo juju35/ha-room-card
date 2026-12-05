@@ -74,6 +74,8 @@ export default {
   ed_confirm_unlock_helper: "Låse: lås op ved andet tryk, ligesom at åbne døren",
   ed_hide_status: "Skjul status",
   ed_hide_status_helper: "Statusser, der ikke vises i overskriften, f.eks. Alt er roligt: overskriften forbliver tom; en advarsel vises altid",
+  ed_illustration_window: "Vindue på billedet",
+  ed_illustration_window_helper: "Fra for et rum uden vindue: billedet viser hverken vinduet eller dets rullegardin",
   hs_quiet: "Alt roligt",
   hs_lights_on: "Lys tændt",
   hs_occupied: "Optaget",

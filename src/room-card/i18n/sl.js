@@ -74,6 +74,8 @@ export default {
   ed_confirm_unlock_helper: "Ključavnice: odklepanje ob drugem tapu, kot odpiranje vrat",
   ed_hide_status: "Skrij stanje",
   ed_hide_status_helper: "Stanja, ki niso prikazana v glavi, npr. Vse je mirno: glava ostane prazna; opozorilo je vedno prikazano",
+  ed_illustration_window: "Okno na ilustraciji",
+  ed_illustration_window_helper: "Izklopljeno za prostor brez okna: ilustracija ne prikaže okna in njegove rolete",
   hs_quiet: "Vse mirno",
   hs_lights_on: "Luči prižgane",
   hs_occupied: "Zaseden",

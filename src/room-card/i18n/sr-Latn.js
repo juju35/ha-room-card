@@ -75,6 +75,8 @@ export default {
   ed_confirm_unlock_helper: "Brave: otključavanje na drugi dodir, kao otvaranje vrata",
   ed_hide_status: "Sakrij status",
   ed_hide_status_helper: "Statusi koji se ne prikazuju u zaglavlju, npr. Sve je mirno: zaglavlje ostaje prazno; upozorenje se uvek prikazuje",
+  ed_illustration_window: "Prozor na ilustraciji",
+  ed_illustration_window_helper: "Isključeno za prostoriju bez prozora: ilustracija ne prikazuje prozor ni njegovu roletnu",
   hs_quiet: "Sve je mirno",
   hs_lights_on: "Svetla upaljena",
   hs_occupied: "Zauzeta",

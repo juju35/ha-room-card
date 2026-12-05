@@ -74,6 +74,8 @@ export default {
   ed_confirm_unlock_helper: "Zámky: odomknutie druhým ťuknutím, ako otvorenie dverí",
   ed_hide_status: "Skryť stav",
   ed_hide_status_helper: "Stavy nezobrazené v hlavičke, napr. Všetko je v pokoji: hlavička zostane prázdna; upozornenie sa zobrazí vždy",
+  ed_illustration_window: "Okno na ilustrácii",
+  ed_illustration_window_helper: "Vypnuté pre miestnosť bez okna: ilustrácia nezobrazí okno ani jeho roletu",
   hs_quiet: "Všetko pokojné",
   hs_lights_on: "Svetlá zapnuté",
   hs_occupied: "Obsadená",

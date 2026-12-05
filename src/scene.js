@@ -381,13 +381,17 @@ const rcClimate = (c, n) => (!c ? "" : c.cool ? rcSplit(c.action, n) : rcRadiato
 
 // Room (the Room card): the whole room at once over its furniture — a pendant lamp lit in the colour of the first light on,
 // the window and its contact (open with any opening) behind its roller shutter, a wall plug whose cord carries current
-// when a plug is on, the heating or cooling, and the motion detector with someone walking in on a presence.
+// when a plug is on, the heating or cooling, and the motion detector with someone walking in on a presence. A room with
+// no window (`windowless`, #140) leaves out the window, its contact, its breeze and its shutter, the rest unchanged.
 const rcSceneRoom = (s, n) => {
   const plug = `<g transform="translate(132 60)"><rect x="-6" y="-6" width="12" height="12" rx="3" fill="${rcPick(n, "#fff", "#3d475c")}" stroke="${rcPick(n, "#c9ced6", "#55617a")}"/><circle cx="-2" cy="0" r="1" fill="#5f6b7a"/><circle cx="2" cy="0" r="1" fill="#5f6b7a"/><circle class="${s.plug ? "sc-blink" : ""}" cx="3.4" cy="-3.4" r="1" fill="${s.plug ? "#43c463" : "#9aa3ae"}"/>${
     s.plug ? '<path d="M0 6 V16" stroke="#5f6b7a" stroke-width="1.8"/><path class="sc-flow" d="M0 6 V16" stroke="#f5b400" stroke-width=".9"/>' : ""
   }</g>`;
   const lamp = rcLamp(104, 18, !!s.lamp?.on, s.lamp?.color || RC_LAMP_COLORS[0], 0, n);
-  return `${rcClimate(s.climate, n)}${lamp}${rcWindow(140, 12, 34, 36, n, { open: s.window ? 1 : 0 })}${rcShutter(s.shutter?.pos, !!s.shutter?.moving, n)}<g transform="translate(140 12)">${rcContact(34, 12, s.window)}</g>${s.window ? rcBreeze(n) : ""}${plug}${rcMotion(s.motion, n)}`;
+  const pane = s.windowless
+    ? ""
+    : `${rcWindow(140, 12, 34, 36, n, { open: s.window ? 1 : 0 })}${rcShutter(s.shutter?.pos, !!s.shutter?.moving, n)}<g transform="translate(140 12)">${rcContact(34, 12, s.window)}</g>${s.window ? rcBreeze(n) : ""}`;
+  return `${rcClimate(s.climate, n)}${lamp}${pane}${plug}${rcMotion(s.motion, n)}`;
 };
 
 const RC_THEMES = { lights: rcSceneLights, sensors: rcSceneSensors, environment: rcSceneEnv, plugs: rcScenePlugs, overview: rcSceneHouse, room: rcSceneRoom };
