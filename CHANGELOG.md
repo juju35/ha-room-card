@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.11.0 - 2026-12-06
+
+### Features
+- **Overview** ([#142](https://github.com/juju35/ha-room-card/issues/142)):
+  - `group_by: floor` groups the rooms under a heading per Home Assistant floor (by level, the rooms with no floor last).
+  - Each tile shows the room's mean temperature and humidity under its state (`show_environment`) and the Room card's indicators among its chips — a lock unlocked or jammed, heating, cooling, covers open, playing, an appliance running (`auto_indicators`).
+  - The room's power draw is now the sum of every power sensor of the room, in a chip of its own on the tile and in the header; a sensor nested under an upstream device measured in the same room (Energy dashboard) is not counted twice, others can be left out with `exclude`; `power: plugs` keeps the former plugs-only total.
+  - `names` renames entities in the room details and the plugs confirmation, as on the room cards.
+  - `details: room` unfolds the room's whole Room card instead of its Sensors, Lights and Plugs cards.
+
 ## 2.10.0 - 2026-12-05
 
 ### Features

@@ -12,6 +12,11 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
     all_off_button: true,
     plugs_off_button: false,
     sort: "name",
+    group_by: "none",
+    show_environment: true,
+    auto_indicators: true,
+    power: "all",
+    details: "cards",
     exclude_areas: [],
     exclude: [],
     rooms: [],
@@ -72,9 +77,16 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
     // `include` counts in that room only.
     const included = rcRoomIncludes(h, c);
     this._included = included;
-    for (const [id, aid] of rcByArea(this, (id) => /^(binary_sensor|light|switch)\./.test(id))) {
+    // Power sensors (#142): every one of the room, for its power draw with `power: all`; they make no room by themselves.
+    const powerByArea = {};
+    const isPower = (st) => st?.attributes.device_class === "power";
+    for (const [id, aid] of rcByArea(this, (id) => /^(binary_sensor|light|switch|sensor)\./.test(id))) {
       const st = h.states[id];
       if (!st || included.has(id)) continue;
+      if (id.startsWith("sensor.")) {
+        if (isPower(st)) (powerByArea[aid] ||= []).push(id);
+        continue;
+      }
       const dc = st.attributes.device_class;
       if (rcMatchSensor(h, id, { presence: c.presence, outdoor: outdoor(aid) })) {
         if (RC_OPENING_CLASSES.includes(dc)) room(aid).sensors.push({ id, st });
@@ -97,8 +109,24 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
         room(aid).lights.push({ id, st });
       } else if (domain === "switch") {
         room(aid).plugs.push(plug(id, st));
+      } else if (domain === "sensor" && isPower(st)) {
+        (powerByArea[aid] ||= []).push(id);
       }
     }
+    const allPower = c.power !== "plugs";
+    const upstream = allPower ? this._powerUpstream() : {};
+    // A room's power draw: its power sensors (each once, never below zero), or the plugs on with `power: plugs`. A
+    // sensor whose upstream device (Energy dashboard, "Upstream device") is measured in the same room is already in
+    // that one's figure: left out, so that a circuit and the appliances on it are not counted twice.
+    const roomWatts = (aid, plugsOn) => {
+      if (!allPower) return rcSumWatts(plugsOn);
+      const ids = powerByArea[aid] || [];
+      const here = new Set(ids);
+      const counted = ids.filter((id) => !rcPowerCovered(id, here, upstream));
+      const values = counted.map((id) => rcWattsOf(h, id)).filter((v) => v != null);
+      return values.length ? values.reduce((t, v) => t + Math.max(0, v), 0) : null;
+    };
+    const env = c.show_environment !== false ? this._readings() : {};
 
     const exclude = new Set(c.exclude_areas || []);
 
@@ -122,12 +150,22 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
           lightsOn: x.lights.filter(on).length,
           plugsOn: plugsOn.length,
           plugsLit: plugsOn,
-          watts: rcSumWatts(plugsOn),
+          power: powerByArea[x.id] || [],
+          watts: roomWatts(x.id, plugsOn),
+          floor: area.floor_id || null,
+          readings: env[x.id] || [],
+          indicators: this._indicatorsOf(x.id),
         };
       });
 
     const rank = (x) => (x.open ? 4 : x.unavail ? 3 : x.occupied ? 2 : x.lightsOn || x.plugsOn ? 1 : 0);
     rcSortRooms(list, c, rank);
+    // `group_by: floor` (#142): the rooms of each Home Assistant floor together, by the floors' level, the rooms with
+    // no floor last; the order within a floor stays the sort's.
+    if (c.group_by === "floor") {
+      const order = this._floorOrder();
+      list = list.map((x, i) => [x, i]).sort(([a, i], [b, j]) => (order[a.floor] ?? 1e9) - (order[b.floor] ?? 1e9) || i - j).map(([x]) => x);
+    }
     this._total = list.length;
     this._allRooms = list; // the banner's house shows the rooms needing a look, shown or not
     this._anySensors = list.some((x) => x.sensors.length);
@@ -155,6 +193,96 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
     };
   }
 
+  // The Energy dashboard's nesting of the power sensors: { power sensor: its upstream device's power sensor }, from
+  // each device's "Upstream device" (`included_in_stat`) and "Power" (`stat_rate`). Asked once; empty until it comes,
+  // or without an Energy dashboard.
+  _powerUpstream() {
+    const h = this._hass;
+    if (!this._prefsAsked && h.callWS) {
+      this._prefsAsked = true;
+      Promise.resolve(h.callWS({ type: "energy/get_prefs" }))
+        .then((prefs) => {
+          const devices = prefs?.device_consumption || [];
+          const rateOf = Object.fromEntries(devices.map((d) => [d.stat_consumption, d.stat_rate]));
+          this._upstream = Object.fromEntries(
+            devices.filter((d) => d.stat_rate && rateOf[d.included_in_stat]).map((d) => [d.stat_rate, rateOf[d.included_in_stat]]),
+          );
+          if (Object.keys(this._upstream).length) this._render();
+        })
+        .catch(() => {});
+    }
+    return this._upstream || {};
+  }
+
+  // The floors' order (#142): by their level, then name; a floor with no level after those with one.
+  _floorOrder() {
+    const floors = Object.values(this._hass.floors || {});
+    floors.sort((a, b) => (a.level ?? 1e6) - (b.level ?? 1e6) || String(a.name).localeCompare(String(b.name)));
+    return Object.fromEntries(floors.map((f, i) => [f.floor_id, i]));
+  }
+
+  // The heading of a floor's rooms: its name, "Other rooms" for the rooms with no floor.
+  _floorName(id) {
+    return id ? (this._hass.floors?.[id]?.name ?? id) : this._t("other_rooms");
+  }
+
+  // Each room's temperature and humidity (#142), the mean of its ambient sensors as the Environment overview finds
+  // them (appliance sensors left out): { area: [reading] }.
+  _readings() {
+    const c = this._config;
+    // The cards of the other folders are reached through their elements (each folder keeps its own scope).
+    const Env = customElements.get("room-environment-overview-card");
+    if (!Env) return {};
+    const probe = (this._envProbe ||= rcProbe(Env, this._hass, {}));
+    probe._hass = this._hass;
+    const config = { zoom: false, exclude: c.exclude || [], exclude_areas: c.exclude_areas || [], language: c.language };
+    if (JSON.stringify(config) !== probe._roKey) {
+      probe._roKey = JSON.stringify(config);
+      probe._config = { ...Env.defaults, ...config };
+      probe._memo = {};
+    }
+    this._env = probe;
+    return Object.fromEntries(probe._collect().map((x) => [x.id, ["temperature", "humidity"].map((k) => x.items.find((i) => i.kind === k)).filter(Boolean)]));
+  }
+
+  // A room's indicators (#142), as on the Room card's header: a lock unlocked or jammed, heating, cooling, covers
+  // open, playing, an appliance running. The entities of each kind are found once per registry change.
+  _indicatorsOf(aid) {
+    const c = this._config;
+    const h = this._hass;
+    const Section = customElements.get("room-controls-section");
+    const Room = customElements.get("room-card");
+    if (c.auto_indicators === false || !Section || !Room) return [];
+    const key = [h.entities, h.devices, c.exclude];
+    if (!this._ctlKey || this._ctlKey.some((v, i) => v !== key[i])) {
+      this._ctlKey = key;
+      this._ctl = {};
+    }
+    const probes = (this._ctl[aid] ||= ["locks", "climate", "covers", "media", "appliances"].map((kind) => {
+      const probe = rcProbe(Section, h, { area: aid, kind, exclude: c.exclude || [] });
+      const entries = probe._entries();
+      probe._entries = () => entries;
+      return [kind, probe];
+    }));
+    const controls = {};
+    for (const [kind, probe] of probes) {
+      probe._hass = h;
+      controls[kind] = probe._entries().length ? probe._collect() : [];
+    }
+    // The Room card's own indicators (rmIndicators), from one probe kept for every room (an element made once, not per
+    // room and update), in the card's language.
+    const room = (this._roomProbe ||= rcProbe(Room, h, {}));
+    room._hass = h;
+    room._config = { ...Room.defaults, ...(c.language ? { language: c.language } : {}) };
+    return room._indicators({ controls });
+  }
+
+  // A reading of a tile: its icon and value, coloured when it needs a look.
+  _readingHtml(i) {
+    const cls = i.sev === "warn" || i.sev === "alert" ? ` s-${i.sev}` : i.cold ? " cold" : "";
+    return `<span class="rd${cls}" title="${rcEsc(i.name)} — ${rcEsc(i.state)}"><ha-icon icon="${rcEsc(i.icon)}"></ha-icon>${this._env._chipValue(i)}</span>`;
+  }
+
   _roomState(x) {
     if (x.open || x.unavail) return { lvl: "warn", text: this._openingStatus(x.open, false, "all_quiet", x.unavail) };
     if (x.occupied) return { lvl: "info", text: this._t("presence") };
@@ -169,7 +297,21 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
     this._rooms = rooms;
 
     // The sensor count too: a door added to an idle room turns "All quiet" into "All closed" without any state change.
-    const parts = rooms.map((x) => [x.id, x.name, x.icon, x.open, x.occupied, x.lightsOn, x.plugsOn, x.watts && Math.round(x.watts), x.sensors.length, x.unavail]);
+    const parts = rooms.map((x) => [
+      x.id,
+      x.name,
+      x.icon,
+      x.open,
+      x.occupied,
+      x.lightsOn,
+      x.plugsOn,
+      x.watts && Math.round(x.watts),
+      x.sensors.length,
+      x.unavail,
+      x.floor,
+      x.readings.map((i) => [i.value, i.sev, i.cold]),
+      x.indicators.map((i) => [i.cls, i.icon, i.text, i.style]),
+    ]);
     if (!this._changed([this._openArea, this._zoomed, this._anySensors, parts])) return;
 
     const illus = this._illustrated();
@@ -227,7 +369,11 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
     const unavail = rooms.reduce((t, x) => t + x.unavail, 0);
     const lights = rooms.reduce((t, x) => t + x.lightsOn, 0);
     const plugs = rooms.reduce((t, x) => t + x.plugsOn, 0);
-    const watts = rcSumWatts(rooms.flatMap((x) => x.plugsLit));
+    const allPower = c.power !== "plugs";
+    const watts = allPower ? null : rcSumWatts(rooms.flatMap((x) => x.plugsLit));
+    // `power: all` (#142): the rooms' power draw in a chip of its own; the plugs chip counts the plugs on.
+    const roomsWatts = rooms.map((x) => x.watts).filter((w) => w != null);
+    const total = allPower && roomsWatts.length ? roomsWatts.reduce((t, w) => t + w, 0) : null;
     const occupied = rooms.filter((x) => x.occupied).length;
     const level = open || unavail ? "warn" : "ok";
     const status = this._openingStatus(open, this._anySensors, "all_quiet", unavail);
@@ -253,6 +399,7 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
           ? offChip("plug", "plugs", "mdi:power-socket-fr", this._t("turn_plugs_off"), plugText, "mdi:power-plug-off")
           : chip("plug", "mdi:power-socket-fr", this._t("plugs_on"), plugText)
         : "",
+      total != null && total >= 1 ? chip("power", "mdi:flash", this._t("power_draw"), rcWatts(total, this._lang())) : "",
     ].join("");
 
     const card = this.shadowRoot.querySelector("ha-card");
@@ -275,22 +422,31 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
     );
     this._fitPill();
 
-    this._roomGrid(card.querySelector(".grid"), rooms, (x) => {
+    const grouped = c.group_by === "floor" && rooms.some((x) => x.floor);
+    this._roomGrid(card.querySelector(".grid"), rooms, (x, n) => {
       const s = this._roomState(x);
-      // Chips only add what the state line does not already say.
+      // Chips only add what the state line does not already say. `power: all`: the room's power draw in place of the
+      // plugs chip when it reports one (#142), then the indicators.
+      const draw = allPower && x.watts != null && x.watts >= 1;
       const chips = [
         x.occupied && s.lvl !== "info" ? chip("info", "mdi:account", this._t("presence")) : "",
         x.lightsOn ? chip("light", "mdi:lightbulb", this._t("lights_on"), String(x.lightsOn)) : "",
-        x.plugsOn
-          ? chip("plug", "mdi:power-socket-fr", this._t("plugs_on"), x.watts != null ? rcWatts(x.watts, this._lang()) : String(x.plugsOn))
+        x.plugsOn && !draw
+          ? chip("plug", "mdi:power-socket-fr", this._t("plugs_on"), !allPower && x.watts != null ? rcWatts(x.watts, this._lang()) : String(x.plugsOn))
           : "",
+        ...x.indicators.map((i) => `<span class="chip ${rcEsc(i.cls)}"${i.style ? ` style="${rcEsc(i.style)}"` : ""} title="${rcEsc(i.label)}"><ha-icon icon="${rcEsc(i.icon)}"></ha-icon>${i.text ? `<span>${rcEsc(i.text)}</span>` : ""}</span>`),
+        draw ? chip("power", "mdi:flash", this._t("power_draw"), rcWatts(x.watts, this._lang())) : "",
       ].join("");
-      return `
+      const readings = x.readings.length ? `<span class="rds">${x.readings.map((i) => this._readingHtml(i)).join("")}</span>` : "";
+      // A floor's heading before its first room (`group_by: floor`).
+      const head = grouped && (n === 0 || rooms[n - 1].floor !== x.floor) ? `<div class="floor">${rcEsc(this._floorName(x.floor))}</div>` : "";
+      return `${head}
       <button class="room lvl-${s.lvl}${x.id === this._openArea ? " sel" : ""}" data-area="${rcEsc(x.id)}"
               title="${rcEsc(x.name)} — ${rcEsc(s.text)}">
         ${x.picture ? `<span class="ic photo" style="${rcEsc(`background-image:${rcCssUrl(x.picture)}`)}"></span>` : `<span class="ic"><ha-icon icon="${rcEsc(x.icon)}"></ha-icon></span>`}
         <span class="name">${rcEsc(x.name)}</span>
         <span class="state">${rcEsc(s.text)}</span>
+        ${readings}
         <span class="chips">${chips}</span>
       </button>`;
     });
@@ -327,7 +483,7 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
     const items = plugs
       .map((e) => {
         const extra = [e.room, e.watts != null ? rcWatts(e.watts, this._lang()) : ""].filter(Boolean).join(" · ");
-        return `<div class="modal-item"><span>${rcEsc(e.st.attributes.friendly_name || e.id)}</span><span>${rcEsc(extra)}</span></div>`;
+        return `<div class="modal-item"><span>${rcEsc(this._config.names?.[e.id] || e.st.attributes.friendly_name || e.id)}</span><span>${rcEsc(extra)}</span></div>`;
       })
       .join("");
     const box = this.shadowRoot.querySelector(".confirm");
@@ -396,11 +552,15 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
       const list = rcIncludesOf(this._included || new Map(), x.id, (id) => ids.has(id));
       return list.length ? { include: list } : {};
     };
-    const parts = [
-      ["room-sensors-card", x.sensors.length + x.presence.length, { title: this._t("sensors"), presence: this._config.presence, outdoor: x.outdoor, ...inc("sensors", "presence") }],
-      ["room-lights-card", x.lights.length, { title: this._t("lights"), ...inc("lights") }],
-      ["room-switch-card", x.plugs.length, { title: this._t("plugs"), all_off_button: this._config.plugs_off_button === true, ...inc("plugs") }],
-    ];
+    // `details: room` (#142): the room's Room card instead, every section of it, the room's `include` items with it.
+    const parts =
+      this._config.details === "room" && customElements.get("room-card")
+        ? [["room-card", 1, { illustration: false, presence: this._config.presence, ...inc("sensors", "presence", "lights", "plugs") }]]
+        : [
+            ["room-sensors-card", x.sensors.length + x.presence.length, { title: this._t("sensors"), presence: this._config.presence, outdoor: x.outdoor, ...inc("sensors", "presence") }],
+            ["room-lights-card", x.lights.length, { title: this._t("lights"), ...inc("lights") }],
+            ["room-switch-card", x.plugs.length, { title: this._t("plugs"), all_off_button: this._config.plugs_off_button === true, ...inc("plugs") }],
+          ];
     for (const [tag, count, extra] of parts) {
       if (!count || !customElements.get(tag)) continue;
       const el = document.createElement(tag);
@@ -409,6 +569,7 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
         area: x.id,
         exclude: [...(this._config.exclude || []), ...rcIncludedElsewhere(this._included || new Map(), x.id)],
         illustration: false,
+        ...(this._config.names ? { names: this._config.names } : {}),
         ...(this._config.language ? { language: this._config.language } : {}),
         ...extra,
       });
@@ -422,6 +583,24 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
 
   static styles = `${RC_ZOOM_STYLES}${RC_ROOM_GRID_STYLES}${RC_CHIP_STYLES}
       ha-card { container-type: inline-size; position: relative; }
+      /* #142: the room's readings under its state, the power draw and the indicators among the chips, the floors' headings. */
+      .room { grid-template-areas: "ic name" "ic state" "ic rds" "chips chips"; }
+      .rds { grid-area: rds; display: flex; flex-wrap: wrap; gap: 0 8px; font-size: 11px; line-height: 1.3; color: var(--secondary-text-color); }
+      .rd { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+      .rd ha-icon { --mdc-icon-size: 12px; }
+      .rd small { font-size: 10px; }
+      .rd.s-warn { color: var(--rc-warn); } .rd.s-alert { color: var(--rc-alert); } .rd.cold { color: var(--rc-info); }
+      .chip.power { --k: var(--rc-plug); }
+      .chip.heat, .chip.unlock { --k: var(--rc-warn); }
+      .chip.cool, .chip.cover { --k: var(--rc-info); }
+      .chip.media { --k: var(--rc-media, #9c6ade); }
+      .chip.run { --k: var(--rc-ok); }
+      .chip.alert { --k: var(--rc-alert); }
+      .chip.custom { --k: var(--ind, var(--rc-idle)); }
+      .floor { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 12px; font-weight: 500;
+               color: var(--secondary-text-color); }
+      .floor:first-child { margin-top: 0; }
+      .floor::after { content: ""; flex: 1; border-top: 1px solid var(--divider-color, rgba(127,127,127,.25)); }
       ha-card.lvl-ok    { --c: var(--rc-ok); }
       ha-card.lvl-warn  { --c: var(--rc-warn); }
 

@@ -44,10 +44,12 @@ All the cards share the same look (header with a status pill, compact tiles), a 
 `custom:room-overview-card` — Every room at a glance: one tile per room, tap a room to unfold its sensors, lights and plugs.
 
 - One compact tile per room, coloured by what matters most: *1 open* (orange), *Presence* (blue), otherwise *All closed* / *All quiet*
-- Small chips on each tile for the lights that are on, the plugs that are on with their power draw, and presence when an alert is already shown
-- Header with the home status and totals: occupied rooms, lights on, power drawn by the plugs; on a narrow card (6 columns of a Sections view) the totals move to a line of their own under the title
+- Small chips on each tile for the lights that are on, the room's power draw (every power sensor of the room; `power: plugs` for the plugs on only), presence when an alert is already shown, and the **indicators** of the Room card: a lock unlocked or jammed, heating, cooling, covers open, playing, an appliance running ([#142](https://github.com/juju35/ha-room-card/issues/142))
+- The room's **temperature and humidity** under its state, the mean of its ambient sensors as the Environment cards find them (appliance sensors left out), coloured when they need a look (`show_environment: false` to hide them)
+- **Floors**: `group_by: floor` groups the rooms under a heading per Home Assistant floor, by the floors' level, the rooms with no floor last
+- Header with the home status and totals: occupied rooms, lights on, plugs on, power drawn; on a narrow card (6 columns of a Sections view) the totals move to a line of their own under the title
 - **Tap** the lights chip of the header to turn every light the card counts off (`all_off_button`), and the plugs chip to turn every plug off once confirmed in a popup listing them (`plugs_off_button`, off by default: a plug may feed a camera or a network switch)
-- **Tap** a room to unfold its details at the top of the card: the Sensors, Lights and Plugs cards of that room; tap it again or anywhere else to fold it back
+- **Tap** a room to unfold its details at the top of the card: the Sensors, Lights and Plugs cards of that room — or its whole [Room card](#room) with `details: room`; tap it again or anywhere else to fold it back; `names` renames entities there
 - Automatic discovery: every area with door, window or presence sensors, lights or plugs becomes a room, with an icon picked from its name
 - Same rules as the room cards: hidden entities are skipped, and so are light groups and the configuration and diagnostic entities of lights and plugs (door, window and presence sensors count whatever their category); light switches count as lights
 - Only the rooms with something open, on, detected or unavailable show; the **detail** button (top right) shows every room, and back, as does a click anywhere else (`zoom: false`: every room, always, no button); `sort: state` lists the rooms needing attention first
@@ -278,10 +280,17 @@ type: custom:room-overview-card
 title: Home
 columns: 3
 sort: name
+group_by: floor
 presence: true
 zoom: true
 all_off_button: true
 plugs_off_button: false
+show_environment: true
+auto_indicators: true
+power: all
+details: cards
+names:
+  light.living_room_ceiling: Ceiling
 exclude_areas:
   - garage
 exclude:
@@ -307,6 +316,12 @@ rooms:
 | `show_title` | ❌ | `true` | Show the title in the header (e.g. `false` under a section heading of your own) |
 | `columns` | ❌ | `3` | Number of room columns (1–6); on a card of 340 px or less at most 2, and 1 at 260 px or less (6 columns of a Sections view on a phone) |
 | `sort` | ❌ | `name` | `name`, or `state` to list the rooms needing attention first (open, unavailable sensor, presence, something on) |
+| `group_by` | ❌ | `none` | `floor`: the rooms grouped under a heading per Home Assistant floor (Settings → Areas, labels & zones → Floors), by their level, the rooms with no floor under *Other rooms* |
+| `show_environment` | ❌ | `true` | The room's mean temperature and humidity under its state, coloured when they need a look |
+| `auto_indicators` | ❌ | `true` | The Room card's indicators among the tile's chips: a lock unlocked or jammed, heating, cooling, covers open, playing, an appliance running |
+| `power` | ❌ | `all` | `all`: the room's power draw is the sum of every power sensor of the room, in a chip of its own on the tile and in the header — a sensor whose *Upstream device* in the Energy dashboard is measured in the same room is already in that figure and is not counted twice; leave others out with `exclude`; `plugs`: the plugs on only, as before 2.11 |
+| `details` | ❌ | `cards` | What a tap on a room unfolds: `cards` (its Sensors, Lights and Plugs cards) or `room` (its [Room card](#room), every section) |
+| `names` | ❌ | — | Rename entities in the room details (`names: {light.kitchen: "Ceiling"}`), as on the room cards; also in the plugs confirmation. YAML only |
 | `presence` | ❌ | `true` | Include the presence and motion sensors, camera detections included (pets never, vehicles only in outdoor rooms) |
 | `zoom` | ❌ | `true` | Show only the rooms with something open, on or detected, with a detail button showing every room; `false` shows every room, always |
 | `illustration` | ❌ | `true` | Illustrated header: a cutaway house whose four rooms show the state of the home's rooms needing a look (someone there, light on, open); `false` keeps the classic header |
@@ -314,7 +329,7 @@ rooms:
 | `all_off_button` | ❌ | `true` | Tapping the lights chip of the header turns every light the card counts off |
 | `plugs_off_button` | ❌ | `false` | Tapping the plugs chip of the header opens a confirmation listing every plug the card counts that is on, and turns them off on OK (Cancel, Escape or a tap outside do nothing); the Plugs card of the room details gets its turn-everything-off pill too, behind the same confirmation. Off by default: a plug may feed a camera or a network switch, leave those out with `exclude` |
 | `exclude_areas` | ❌ | — | Rooms left out; the visual editor only offers the rooms the card finds |
-| `exclude` | ❌ | — | Entities left out of the tiles, the totals and the room details; the visual editor only offers the entities the card counts in the rooms it shows |
+| `exclude` | ❌ | — | Entities left out of the tiles, the totals and the room details (power sensors included); the visual editor only offers the entities the card counts in the rooms it shows |
 | `rooms` | ❌ | — | Room order and overrides, see below; the other rooms follow |
 | `language` | ❌ | Auto | Force language: `en`, `fr`, `de`, `es`, `sr`, `sr-Latn`, `it`, `nl`, `pt`, `pl`, `ro`, `da`, `sv`, `bg`, `ru`, `uk`, `hu`, `sk`, `cs`, `sl`, `lv` or `el` (auto-detects from HA settings) |
 
@@ -328,7 +343,7 @@ rooms:
 | `picture` | A photo of the room in the tile's round badge, in place of the icon (ringed in the colour of the room's state): a URL or a `/local/` path, or `area` for the area's own picture ([#131](https://github.com/juju35/ha-room-card/issues/131)) |
 | `navigation_path` | Dashboard opened on tap instead of the details, e.g. `/dashboard-home/office` |
 | `outdoor` | Outdoor room (camera vehicle detections count); defaults to a guess from the area name |
-| `include` | Entities added to the room: from another room, without one, or not recognised (a template gate with no area nor device class, say); each item is an entity ID or `{entity, name, icon}`. They count in this room only, in its tile, the totals and its details, sorted by domain whatever their device class: a `binary_sensor` is an opening (a presence one, with a presence or motion class, unless `presence: false`), a `light` a light, a `switch` a light when named as one and a plug otherwise; other domains are left out. YAML only |
+| `include` | Entities added to the room: from another room, without one, or not recognised (a template gate with no area nor device class, say); each item is an entity ID or `{entity, name, icon}`. They count in this room only, in its tile, the totals and its details, sorted by domain whatever their device class: a `binary_sensor` is an opening (a presence one, with a presence or motion class, unless `presence: false`), a `light` a light, a `switch` a light when named as one and a plug otherwise, a power `sensor` counts in the room's power draw; other domains are left out. YAML only |
 
 ### Room
 
@@ -874,6 +889,12 @@ A climate that can cool (heat pump, A/C) is a split unit high on the wall, blowi
 |---|---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/overview-active.png" alt="Active rooms" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/overview-all.png" alt="Every room" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/overview-details.png" alt="Room details" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/overview-active-dark.png" alt="Active rooms dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/overview-all-dark.png" alt="Every room dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/overview-details-dark.png" alt="Room details dark" width="400"> |
+
+**Grouped by floor** (`group_by: floor`): each room's temperature and humidity, its power draw and its indicators.
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/overview-floors.png" alt="Rooms grouped by floor" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/overview-floors-dark.png" alt="Rooms grouped by floor dark" width="400"> |
 
 ### Room
 
