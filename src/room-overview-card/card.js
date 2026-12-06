@@ -114,10 +114,16 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
       }
     }
     const allPower = c.power !== "plugs";
-    // A room's power draw: its power sensors (each once, never below zero), or the plugs on with `power: plugs`.
+    const upstream = allPower ? this._powerUpstream() : {};
+    // A room's power draw: its power sensors (each once, never below zero), or the plugs on with `power: plugs`. A
+    // sensor whose upstream device (Energy dashboard, "Upstream device") is measured in the same room is already in
+    // that one's figure: left out, so that a circuit and the appliances on it are not counted twice.
     const roomWatts = (aid, plugsOn) => {
       if (!allPower) return rcSumWatts(plugsOn);
-      const values = (powerByArea[aid] || []).map((id) => rcWattsOf(h, id)).filter((v) => v != null);
+      const ids = powerByArea[aid] || [];
+      const here = new Set(ids);
+      const counted = ids.filter((id) => !rcPowerCovered(id, here, upstream));
+      const values = counted.map((id) => rcWattsOf(h, id)).filter((v) => v != null);
       return values.length ? values.reduce((t, v) => t + Math.max(0, v), 0) : null;
     };
     const env = c.show_environment !== false ? this._readings() : {};
@@ -185,6 +191,27 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
     return {
       slots: slots.map((x) => x && { warn: x.open > 0 || x.unavail > 0, presence: x.occupied, light: x.lightsOn > 0 }),
     };
+  }
+
+  // The Energy dashboard's nesting of the power sensors: { power sensor: its upstream device's power sensor }, from
+  // each device's "Upstream device" (`included_in_stat`) and "Power" (`stat_rate`). Asked once; empty until it comes,
+  // or without an Energy dashboard.
+  _powerUpstream() {
+    const h = this._hass;
+    if (!this._prefsAsked && h.callWS) {
+      this._prefsAsked = true;
+      Promise.resolve(h.callWS({ type: "energy/get_prefs" }))
+        .then((prefs) => {
+          const devices = prefs?.device_consumption || [];
+          const rateOf = Object.fromEntries(devices.map((d) => [d.stat_consumption, d.stat_rate]));
+          this._upstream = Object.fromEntries(
+            devices.filter((d) => d.stat_rate && rateOf[d.included_in_stat]).map((d) => [d.stat_rate, rateOf[d.included_in_stat]]),
+          );
+          if (Object.keys(this._upstream).length) this._render();
+        })
+        .catch(() => {});
+    }
+    return this._upstream || {};
   }
 
   // The floors' order (#142): by their level, then name; a floor with no level after those with one.

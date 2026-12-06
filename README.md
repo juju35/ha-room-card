@@ -319,7 +319,7 @@ rooms:
 | `group_by` | ❌ | `none` | `floor`: the rooms grouped under a heading per Home Assistant floor (Settings → Areas, labels & zones → Floors), by their level, the rooms with no floor under *Other rooms* |
 | `show_environment` | ❌ | `true` | The room's mean temperature and humidity under its state, coloured when they need a look |
 | `auto_indicators` | ❌ | `true` | The Room card's indicators among the tile's chips: a lock unlocked or jammed, heating, cooling, covers open, playing, an appliance running |
-| `power` | ❌ | `all` | `all`: the room's power draw is the sum of every power sensor of the room (leave some out with `exclude`), in a chip of its own on the tile and in the header; `plugs`: the plugs on only, as before 2.11 |
+| `power` | ❌ | `all` | `all`: the room's power draw is the sum of every power sensor of the room, in a chip of its own on the tile and in the header — a sensor whose *Upstream device* in the Energy dashboard is measured in the same room is already in that figure and is not counted twice; leave others out with `exclude`; `plugs`: the plugs on only, as before 2.11 |
 | `details` | ❌ | `cards` | What a tap on a room unfolds: `cards` (its Sensors, Lights and Plugs cards) or `room` (its [Room card](#room), every section) |
 | `names` | ❌ | — | Rename entities in the room details (`names: {light.kitchen: "Ceiling"}`), as on the room cards; also in the plugs confirmation. YAML only |
 | `presence` | ❌ | `true` | Include the presence and motion sensors, camera detections included (pets never, vehicles only in outdoor rooms) |

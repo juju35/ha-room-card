@@ -1393,3 +1393,33 @@ test("the Overview (#142): floors, readings, indicators, every power sensor, nam
   overview._fillPanel();
   assert.equal(panel.children.at(-1)._config.type, "custom:room-card");
 });
+
+test("the Overview (#142): a power sensor nested under one of the same room (Energy dashboard) is not counted twice", async () => {
+  const st = (entity_id, state) => ({ entity_id, state, attributes: { device_class: "power", unit_of_measurement: "W" }, last_changed: "2026-01-01T00:00:00Z" });
+  const hass = makeHass();
+  for (const [id, w] of [["sensor.circuit_power", "500"], ["sensor.oven_power", "300"], ["sensor.lamp_power", "40"]]) {
+    hass.entities[id] = { area_id: "kitchen" };
+    hass.states[id] = st(id, w);
+  }
+  // The coffee plug (12 W) and the oven hang under the circuit; the lamp is on its own
+  hass.callWS = async () => ({
+    device_consumption: [
+      { stat_consumption: "sensor.circuit_energy", stat_rate: "sensor.circuit_power" },
+      { stat_consumption: "sensor.oven_energy", stat_rate: "sensor.oven_power", included_in_stat: "sensor.circuit_energy" },
+      { stat_consumption: "sensor.coffee_energy", stat_rate: "sensor.coffee_power", included_in_stat: "sensor.oven_energy" },
+      { stat_consumption: "sensor.lamp_energy", stat_rate: "sensor.lamp_power" },
+    ],
+  });
+  const overview = new cards["room-overview-card"]();
+  overview._config = { ...cards["room-overview-card"].defaults, zoom: false };
+  overview._hass = hass;
+  overview._render = () => {};
+  assert.equal(overview._collect()[0].watts, 500 + 300 + 40 + 12, "before the Energy settings come");
+  await new Promise((r) => setTimeout(r, 0));
+  overview._memo = {};
+  assert.equal(overview._collect()[0].watts, 500 + 40, "the oven and the coffee plug are in the circuit's figure");
+  // The circuit left out: the oven counts again, the plug stays under it
+  overview._config = { ...overview._config, exclude: ["sensor.circuit_power"] };
+  overview._memo = {};
+  assert.equal(overview._collect()[0].watts, 300 + 40);
+});

@@ -140,6 +140,17 @@ export const rcPowerSensors = (hass) => {
   return cache.found;
 };
 
+// Whether power sensor `id` is already counted by an upstream sensor among `here` (`upstream`: { sensor: its
+// upstream device's sensor }, as the Energy dashboard nests them; a loop stops the walk).
+export const rcPowerCovered = (id, here, upstream) => {
+  const seen = new Set([id]);
+  for (let up = upstream[id]; up && !seen.has(up); up = upstream[up]) {
+    if (here.has(up)) return true;
+    seen.add(up);
+  }
+  return false;
+};
+
 export const rcWattsOf = (hass, sensorId) => {
   const st = sensorId && hass.states[sensorId];
   const v = st ? Number.parseFloat(st.state) : Number.NaN;
