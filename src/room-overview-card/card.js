@@ -242,8 +242,11 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
       probe._hass = h;
       controls[kind] = probe._entries().length ? probe._collect() : [];
     }
-    // The Room card's own indicators (rmIndicators), from a probe in the card's language.
-    const room = rcProbe(Room, h, { area: aid, ...(c.language ? { language: c.language } : {}) });
+    // The Room card's own indicators (rmIndicators), from one probe kept for every room (an element made once, not per
+    // room and update), in the card's language.
+    const room = (this._roomProbe ||= rcProbe(Room, h, {}));
+    room._hass = h;
+    room._config = { ...Room.defaults, ...(c.language ? { language: c.language } : {}) };
     return room._indicators({ controls });
   }
 
