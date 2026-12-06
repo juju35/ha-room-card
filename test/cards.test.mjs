@@ -1338,3 +1338,58 @@ test("the mini card is not hidden in the editor preview either", () => {
   assert.equal(card.hidden, false);
   assert.equal(card.getCardSize(), 1);
 });
+
+test("the Overview (#142): floors, readings, indicators, every power sensor, names and the Room card as details", () => {
+  const st = (entity_id, state, attributes = {}) => ({ entity_id, state, attributes, last_changed: "2026-01-01T00:00:00Z" });
+  const hass = makeHass();
+  hass.floors = { up: { floor_id: "up", name: "Upstairs", level: 1 }, down: { floor_id: "down", name: "Downstairs", level: 0 } };
+  hass.areas.kitchen = { ...hass.areas.kitchen, floor_id: "up" };
+  hass.areas.hall = { area_id: "hall", name: "Hall", floor_id: "down" };
+  hass.areas.attic = { area_id: "attic", name: "Attic" };
+  for (const [id, area, state, attributes] of [
+    ["binary_sensor.hall_door", "hall", "off", { device_class: "door" }],
+    ["binary_sensor.attic_window", "attic", "off", { device_class: "window" }],
+    ["sensor.kitchen_temperature", "kitchen", "21.4", { device_class: "temperature", unit_of_measurement: "°C", state_class: "measurement" }],
+    ["sensor.kitchen_humidity", "kitchen", "48", { device_class: "humidity", unit_of_measurement: "%", state_class: "measurement" }],
+    ["sensor.fridge_power", "kitchen", "90", { device_class: "power", unit_of_measurement: "W" }],
+    ["sensor.oven_power", "kitchen", "1.2", { device_class: "power", unit_of_measurement: "kW" }],
+    ["climate.kitchen", "kitchen", "heat", { hvac_action: "heating", current_temperature: 20 }],
+  ]) {
+    hass.entities[id] = { area_id: area };
+    hass.states[id] = st(id, state, attributes);
+  }
+  const overview = new cards["room-overview-card"]();
+  overview._config = { ...cards["room-overview-card"].defaults, zoom: false, group_by: "floor" };
+  overview._hass = hass;
+  const rooms = overview._collect();
+  assert.deepEqual([...rooms.map((x) => x.id)], ["hall", "kitchen", "attic"], "Downstairs, Upstairs, then no floor");
+  const kitchen = rooms.find((x) => x.id === "kitchen");
+  assert.deepEqual([...kitchen.readings.map((i) => i.kind)], ["temperature", "humidity"]);
+  assert.equal(kitchen.watts, 12 + 90 + 1200, "every power sensor of the room");
+  assert.ok(kitchen.indicators.some((i) => i.cls === "heat"), "heating indicator");
+  // The rooms with only a power sensor make no room; `power: plugs` keeps the plugs on only
+  overview._config = { ...overview._config, power: "plugs" };
+  overview._memo = {};
+  assert.equal(overview._collect().find((x) => x.id === "kitchen").watts, 12);
+  // Excluded power sensors are left out
+  overview._config = { ...overview._config, power: "all", exclude: ["sensor.oven_power"] };
+  overview._memo = {};
+  assert.equal(overview._collect().find((x) => x.id === "kitchen").watts, 102);
+  // Without readings nor indicators when turned off
+  overview._config = { ...overview._config, show_environment: false, auto_indicators: false };
+  overview._memo = {};
+  const quiet = overview._collect().find((x) => x.id === "kitchen");
+  assert.deepEqual([quiet.readings.length, quiet.indicators.length], [0, 0]);
+  // names reach the details; details: room unfolds the Room card
+  const panel = fakeNode();
+  overview.shadowRoot = { ...fakeNode(), querySelector: (q) => (q === ".panel" ? panel : null) };
+  overview._config = { ...overview._config, names: { "light.ceiling": "Main light" } };
+  overview._rooms = overview._collect();
+  overview._openArea = "kitchen";
+  overview._fillPanel();
+  assert.ok(panel.children.every((el) => el._config.names?.["light.ceiling"] === "Main light"));
+  overview._config = { ...overview._config, details: "room" };
+  overview._panelArea = null;
+  overview._fillPanel();
+  assert.equal(panel.children.at(-1)._config.type, "custom:room-card");
+});

@@ -152,6 +152,8 @@ test("Overview with nothing on: no empty chips group", () => {
   const h = makeHass();
   h.states["light.ceiling"].state = "off";
   h.states["switch.coffee_plug"].state = "off";
+  // A plug turned off draws nothing: no power chip either (#142)
+  h.states["sensor.coffee_power"].state = "0";
   assert.doesNotMatch(overviewWith({}, h), /hchips/);
 });
 
