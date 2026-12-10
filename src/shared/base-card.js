@@ -90,7 +90,8 @@ export class RcCard extends HTMLElement {
     // new width; the observer is let go while the card is off the page.
     if (typeof ResizeObserver === "function") {
       this._fitObserver = new ResizeObserver((entries) => {
-        const w = Math.round(entries.at(-1).contentRect.width);
+        // The exact width: a CSS breakpoint crossed by a fraction of a pixel changes the header too.
+        const w = entries.at(-1).contentRect.width;
         if (w === this._fitWidth) return;
         this._fitWidth = w;
         this._fitPill();

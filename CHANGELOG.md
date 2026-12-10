@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.11.1 - 2026-12-10
+
+### Fixes
+- Status pill: placed again whenever the card's width changes, even by a fraction of a pixel. The width was rounded, so a card crossing a CSS breakpoint by a fraction of a pixel kept the old placement, the title cut beside the pill.
+
 ## 2.11.0 - 2026-12-06
 
 ### Features
