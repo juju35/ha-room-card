@@ -1,9 +1,14 @@
 # Changelog
 
-## 2.11.3 - 2026-12-12
+## 2.11.4 - 2026-12-12
 
 ### Fixes
 - **Room overview, readability**: on the grey room tiles, the amber texts (*1 open*, a warm reading, the numbers of the light and heating chips) are darkened toward the text colour (lightened in a dark theme), readable on the grey; same sizes, same icons and icon colours (#146).
+
+## 2.11.3 - 2026-12-12
+
+### Fixes
+- **3D printers** ([#153](https://github.com/juju35/ha-room-card/issues/153)): a printer's nozzle, bed, chamber and AMS readings are no longer taken for the room's temperature and humidity (a room "Too hot" at 98 °C). The appliance filter now skips the entities of 3D printer integrations (Bambu Lab, OctoPrint, Moonraker, PrusaLink…), sensors named after a printer part or a target (nozzle, buse, bed, lit chauffant, chamber, AMS, target, cible…), sensors of a device that reports a print status, and any temperature above 50 °C (122 °F), a sauna excepted. A sensor wrongly skipped can still be listed in `entities`.
 
 ## 2.11.2 - 2026-12-12
 
