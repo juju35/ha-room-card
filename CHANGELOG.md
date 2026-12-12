@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.11.4 - 2026-12-12
+
+### Fixes
+- **Room overview, readability**: on the grey room tiles, the amber texts (*1 open*, a warm reading, the numbers of the light and heating chips) are darkened toward the text colour (lightened in a dark theme), readable on the grey; same sizes, same icons and icon colours (#146).
+
 ## 2.11.3 - 2026-12-12
 
 ### Fixes
