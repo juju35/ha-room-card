@@ -1,9 +1,14 @@
 # Changelog
 
-## 2.13.0 - 2026-12-12
+## 2.14.0 - 2026-12-12
 
 ### Features
 - **Room overview, tiles layout** (#146): `layout: tiles` (also in the visual editor) shows the room tiles at the size of Home Assistant's Tile card — 40 px icon, name 14 px, state, readings and chips 12 px — easier to read and tap on a phone. Two rooms per row on a phone or a narrow column (up to 560 px), one on a small phone (up to 340 px), `columns` elsewhere. The compact layout stays the default.
+
+## 2.13.0 - 2026-12-12
+
+### Features
+- **Air pressure** (#149): the Environment card, its mini card, the room card's readings and the environment overview show the room's air pressure — sensors of class `atmospheric_pressure`, and of class `pressure` when the value is in the air's range (800 to 1100 hPa, whatever the unit), so a boiler, water or tyre pressure is left out. Information only, like the light level: a gauge over the usual weather range (970 to 1050 hPa, converted to the sensor's unit), no comfort colour unless you set `thresholds: { pressure: [...] }`; several sensors make one mean, their units (hPa, mbar, inHg…) converted to the first one's.
 
 ## 2.12.0 - 2026-12-12
 

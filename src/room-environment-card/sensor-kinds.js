@@ -77,12 +77,37 @@ export const RE_KINDS = {
     icon: "mdi:brightness-5",
     icons: ["mdi:brightness-3", "mdi:brightness-5", "mdi:brightness-7"],
   },
+  // Air pressure (issue #149): information only, no comfort limit indoors (custom `thresholds` still apply). The gauge
+  // spans the usual weather range in hPa, converted to the sensor's unit (`reScale`).
+  pressure: {
+    dc: ["atmospheric_pressure", "pressure"],
+    unit: "hPa",
+    scale: [null, null, null, null],
+    gauge: [970, 1050],
+    digits: 0,
+    issue: "pressure",
+    unitDigits: { inHg: 2, kPa: 1, psi: 1, bar: 3 },
+    icon: "mdi:gauge",
+  },
 };
 export const RE_ORDER = Object.keys(RE_KINDS);
 export const RE_DC = Object.fromEntries(RE_ORDER.flatMap((k) => RE_KINDS[k].dc.map((dc) => [dc, k])));
 export const RE_RANK = { ok: 0, info: 1, warn: 2, alert: 3 };
 
-export const reKindOf = (st) => RE_DC[st?.attributes.device_class];
+// hPa per unit of a pressure sensor (Home Assistant's pressure units).
+export const RE_HPA = { hPa: 1, mbar: 1, Pa: 0.01, kPa: 10, cbar: 10, bar: 1000, inHg: 33.8639, mmHg: 1.33322, psi: 68.9476 };
+// The generic `pressure` device class also covers a boiler, the water mains or a tyre: only a reading in the air's
+// range (800 to 1100 hPa) is the room's air pressure; `atmospheric_pressure` always is.
+export const reAirPressure = (st) => {
+  const f = RE_HPA[st.attributes.unit_of_measurement];
+  const v = Number.parseFloat(st.state) * f;
+  return Number.isFinite(v) && v >= 800 && v <= 1100;
+};
+export const reKindOf = (st) => {
+  const dc = st?.attributes.device_class;
+  return dc === "pressure" && !reAirPressure(st) ? undefined : RE_DC[dc];
+};
+export const reDigits = (kind, unit) => RE_KINDS[kind]?.unitDigits?.[unit] ?? RE_KINDS[kind]?.digits ?? 1;
 // A sensor that reports a number: unavailable, unknown and other states give no reading.
 export const reValid = (st) => !rcUnavailable(st) && Number.isFinite(Number.parseFloat(st.state));
 
