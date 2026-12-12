@@ -439,7 +439,8 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
     ].join("");
 
     const card = this.shadowRoot.querySelector("ha-card");
-    card.className = `lvl-${level}`;
+    // `layout: tiles` (#146): larger room tiles, the size of Home Assistant's Tile card.
+    card.className = `lvl-${level}${this._tiles() ? " layout-tiles" : ""}`;
     const pill = `<div class="pill" title="${rcEsc(status)}"><span class="pt">${rcEsc(status)}</span></div>`;
     const hchips = headChips ? `<div class="hchips">${headChips}</div>` : "";
     if (illus) this._updateBanner(card.querySelector(".banner"));
@@ -776,6 +777,25 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
       .room.lvl-warn  { --t: var(--rc-warn); }
       .room.lvl-info  { --t: var(--rc-info); }
       .chips { gap: 3px; margin-top: 4px; }
+
+      /* layout: tiles (#146) — the room tiles at the size of Home Assistant's Tile card: 40 px badge, name 14 px, state,
+         readings and chips 12 px. Two rooms per row up to 560 px (a phone, a narrow column), one up to 340 px (a small
+         phone), whatever \`columns\` says: the name, the readings and the chips keep their room. */
+      .layout-tiles .grid { gap: 8px; }
+      .layout-tiles .room { grid-template-columns: 40px minmax(0, 1fr); column-gap: 10px; min-height: 56px; padding: 8px 10px 8px 8px; }
+      .layout-tiles .room .ic { width: 40px; height: 40px; }
+      .layout-tiles .room .ic ha-icon { --mdc-icon-size: 24px; }
+      .layout-tiles .room .name { font-size: 14px; line-height: 1.25; }
+      .layout-tiles .room .state { font-size: 12px; line-height: 1.25; }
+      .layout-tiles .rds { font-size: 12px; line-height: 1.35; gap: 0 10px; }
+      .layout-tiles .rd ha-icon { --mdc-icon-size: 14px; }
+      .layout-tiles .rd small { font-size: 11px; }
+      .layout-tiles .chips { gap: 4px; margin-top: 6px; }
+      .layout-tiles .room .chip { height: 22px; padding: 0 7px; font-size: 12px; }
+      .layout-tiles .room .chip ha-icon { --mdc-icon-size: 14px; }
+      .layout-tiles .room .chip:not(:has(span)) { width: 22px; padding: 0; }
+      @container (max-width: 560px) { .layout-tiles .grid.grid:not(.one) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+      @container (max-width: 340px) { .layout-tiles .grid.grid.grid { grid-template-columns: minmax(0, 1fr); } }
 
       .panel > * + * { border-top: 1px solid var(--divider-color, rgba(127,127,127,.15)); }
 

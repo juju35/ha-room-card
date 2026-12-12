@@ -22,6 +22,7 @@ export default {
   plugs: "Stekkers",
   ed_title_helper: "Leeg laten voor “Thuis”",
   ed_columns_helper: "Leeg: 3, of 2 op smalle schermen",
+  ed_layout_helper: "Tegels: grotere ruimtes, zo groot als de tegelkaart — twee per rij op een telefoon, één op een kleine telefoon",
   ed_presence: "Aanwezigheidssensoren meenemen",
   ed_presence_helper: "Aanwezigheids- en bewegingssensoren",
   ed_zoom: "Detailknop",

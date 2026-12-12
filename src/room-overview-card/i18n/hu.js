@@ -22,6 +22,7 @@ export default {
   plugs: "Aljzatok",
   ed_title_helper: "Hagyd üresen az „Otthon” címhez",
   ed_columns_helper: "Üres: 3, keskeny képernyőn 2",
+  ed_layout_helper: "Csempék: nagyobb helyiségek, a Csempe kártya méretében — soronként kettő telefonon, egy kis telefonon",
   ed_presence: "Jelenlét-érzékelők bevonása",
   ed_presence_helper: "Jelenlét- és mozgásérzékelők",
   ed_zoom: "Részletek gomb",

@@ -292,6 +292,7 @@ export class RcCard extends HTMLElement {
     const cols = Number(this._config.columns);
     // A `columns` of 1 or 2 holds on a narrow card; 3 and more go down to two under 340 px, one under 260 px.
     grid.classList.toggle("fixed", cols >= 1 && cols <= 2);
+    grid.classList.toggle("one", cols === 1);
     grid.style.setProperty("--cols", String(Math.min(6, Math.max(1, cols || 3))));
     // Every room idle with the "hide idle rooms" option: the header alone says it all.
     const idle = !rooms.length && this._total > 0;

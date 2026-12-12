@@ -22,6 +22,7 @@ export default {
   plugs: "Steckdosen",
   ed_title_helper: "Leer lassen für „Zuhause“",
   ed_columns_helper: "Leer: 3, oder 2 auf schmalen Bildschirmen",
+  ed_layout_helper: "Kacheln: größere Räume in der Größe der Kachelkarte — zwei pro Zeile auf dem Handy, eine auf einem kleinen Handy",
   ed_presence: "Anwesenheitssensoren einbeziehen",
   ed_presence_helper: "Anwesenheits- und Bewegungsmelder",
   ed_zoom: "Detail-Schaltfläche",

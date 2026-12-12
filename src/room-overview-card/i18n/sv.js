@@ -22,6 +22,7 @@ export default {
   plugs: "Uttag",
   ed_title_helper: "Lämna tomt för ”Hem”",
   ed_columns_helper: "Tomt: 3, eller 2 på smala skärmar",
+  ed_layout_helper: "Brickor: större rum i brickkortets storlek — två per rad på en telefon, ett på en liten telefon",
   ed_presence: "Inkludera närvarosensorer",
   ed_presence_helper: "Närvaro- och rörelsesensorer",
   ed_zoom: "Detaljknapp",

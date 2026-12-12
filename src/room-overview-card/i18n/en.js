@@ -22,6 +22,7 @@ export default {
   plugs: "Plugs",
   ed_title_helper: "Leave empty for “Home”",
   ed_columns_helper: "Empty: 3, or 2 on narrow screens",
+  ed_layout_helper: "Tiles: larger rooms, the size of the Tile card — two per row on a phone, one on a small phone",
   ed_presence: "Include presence sensors",
   ed_presence_helper: "Presence and motion sensors",
   ed_zoom: "Detail button",

@@ -46,6 +46,7 @@ All the cards share the same look (header with a status pill, compact tiles), a 
 - One compact tile per room, coloured by what matters most: *1 open* (orange), *Presence* (blue), otherwise *All closed* / *All quiet*
 - Small chips on each tile for the lights that are on, the room's power draw (every power sensor of the room; `power: plugs` for the plugs on only), presence when an alert is already shown, and the **indicators** of the Room card: a lock unlocked or jammed, heating, cooling, covers open, playing, an appliance running ([#142](https://github.com/juju35/ha-room-card/issues/142))
 - The room's **temperature and humidity** under its state, the mean of its ambient sensors as the Environment cards find them (appliance sensors left out), coloured when they need a look (`show_environment: false` to hide them)
+- **Tiles layout** (`layout: tiles`): larger room tiles, the size of Home Assistant's Tile card (40 px icon, name 14 px, state, readings and chips 12 px), easier to read and tap on a phone; two rooms per row on a phone or a narrow column (up to 560 px), one on a small phone (up to 340 px), `columns` elsewhere ([#146](https://github.com/juju35/ha-room-card/issues/146))
 - **Floors**: `group_by: floor` groups the rooms under a heading per Home Assistant floor, by the floors' level, the rooms with no floor last
 - Header with the home status and totals: occupied rooms, lights on, plugs on, power drawn; on a narrow card (6 columns of a Sections view) the totals move to a line of their own under the title
 - **Long press** a room's lights chip to set its lights (brightness, white, colours) in a popup at the top of the card
@@ -252,7 +253,7 @@ The Sensors, Lights, Plugs and Environment cards share these options; each card 
 | `title` | ❌ | Area name | Card title |
 | `show_title` | ❌ | `true` | Show the title in the header (e.g. `false` under a section heading of your own) |
 | `columns` | ❌ | `2` | Number of tile columns (1–4) |
-| `layout` | ❌ | `compact` | Sensors, Lights, Plugs and Environment cards: `tiles` for one large tile per entity, the size of Home Assistant's Tile card (56 px high, 40 px icon), easier to tap on a phone; on a mini card it shapes the zoomed-in view |
+| `layout` | ❌ | `compact` | Sensors, Lights, Plugs, Environment and Overview cards: `tiles` for one large tile per entity (per room on the Overview card), the size of Home Assistant's Tile card (56 px high, 40 px icon), easier to tap on a phone; on a mini card it shapes the zoomed-in view |
 | `exclude` | ❌ | — | Entities left out of the automatic discovery; the visual editor only offers the ones the card finds in the chosen room |
 | `names` | ❌ | — | Rename entities on the card: a map of entity ID to the label to show (`names: {binary_sensor.front_door: "Front door"}`). The visual editor lists each entity the card shows with a text field (**Entity names** section); an empty field keeps the entity's own name. An inline `name` on an `include` / `entities` item takes precedence |
 | `navigation_path` | ❌ | — | Dashboard opened when tapping the title, e.g. `/light` |
@@ -280,6 +281,7 @@ Full options:
 type: custom:room-overview-card
 title: Home
 columns: 3
+layout: compact
 sort: name
 group_by: floor
 presence: true
@@ -898,6 +900,12 @@ A climate that can cool (heat pump, A/C) is a split unit high on the wall, blowi
 | Light | Dark |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/overview-floors.png" alt="Rooms grouped by floor" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/overview-floors-dark.png" alt="Rooms grouped by floor dark" width="400"> |
+
+**Tiles layout** (`layout: tiles`): the room tiles at the size of the Tile card, here on a phone — two rooms per row, one on a small phone.
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/overview-tiles.png" alt="Tiles layout" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/overview-tiles-dark.png" alt="Tiles layout dark" width="400"> |
 
 **A room's lights**: a long press on a room's lights chip opens its lights' settings at the top of the card — a switch per light, and what it supports: brightness, white (warm to cold), colours. A tap on a light's name opens its details.
 

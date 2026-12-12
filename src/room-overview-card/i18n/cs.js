@@ -22,6 +22,7 @@ export default {
   plugs: "Zásuvky",
   ed_title_helper: "Ponechte prázdné pro „Domov“",
   ed_columns_helper: "Prázdné: 3, nebo 2 na úzkých obrazovkách",
+  ed_layout_helper: "Dlaždice: větší místnosti ve velikosti karty Dlaždice — dvě v řadě na telefonu, jedna na malém telefonu",
   ed_presence: "Zahrnout senzory přítomnosti",
   ed_presence_helper: "Senzory přítomnosti a pohybu",
   ed_zoom: "Tlačítko podrobností",
