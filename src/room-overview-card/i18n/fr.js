@@ -22,6 +22,7 @@ export default {
   plugs: "Prises",
   ed_title_helper: "Laisser vide pour « Maison »",
   ed_columns_helper: "Vide : 3, ou 2 sur les écrans étroits",
+  ed_layout_helper: "Tuiles : pièces plus grandes, à la taille de la carte Tuile — deux par ligne sur un téléphone, une sur un petit téléphone",
   ed_presence: "Inclure les capteurs de présence",
   ed_presence_helper: "Capteurs de présence et de mouvement",
   ed_zoom: "Bouton détail",

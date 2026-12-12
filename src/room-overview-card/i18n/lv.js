@@ -22,6 +22,7 @@ export default {
   plugs: "Ligzdas",
   ed_title_helper: "Atstājiet tukšu, lai izmantotu “Mājas”",
   ed_columns_helper: "Tukšs: 3 vai 2 šauros ekrānos",
+  ed_layout_helper: "Flīzes: lielākas telpas flīzes kartes izmērā — divas rindā tālrunī, viena mazā tālrunī",
   ed_presence: "Iekļaut klātbūtnes sensorus",
   ed_presence_helper: "Klātbūtnes un kustības sensori",
   ed_zoom: "Detaļu poga",

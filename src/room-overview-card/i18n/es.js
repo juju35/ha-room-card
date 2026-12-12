@@ -22,6 +22,7 @@ export default {
   plugs: "Enchufes",
   ed_title_helper: "Déjalo vacío para «Casa»",
   ed_columns_helper: "Vacío: 3, o 2 en pantallas estrechas",
+  ed_layout_helper: "Mosaicos: habitaciones más grandes, del tamaño de la tarjeta Mosaico — dos por fila en un móvil, una en un móvil pequeño",
   ed_presence: "Incluir los sensores de presencia",
   ed_presence_helper: "Sensores de presencia y movimiento",
   ed_zoom: "Botón de detalle",

@@ -22,6 +22,7 @@ export default {
   plugs: "Gniazdka",
   ed_title_helper: "Pozostaw puste, aby użyć nazwy „Dom”",
   ed_columns_helper: "Puste: 3 lub 2 na wąskich ekranach",
+  ed_layout_helper: "Kafelki: większe pomieszczenia, wielkości karty Kafelek — dwa w rzędzie na telefonie, jedno na małym telefonie",
   ed_presence: "Uwzględnij czujniki obecności",
   ed_presence_helper: "Czujniki obecności i ruchu",
   ed_zoom: "Przycisk szczegółów",

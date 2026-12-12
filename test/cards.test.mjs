@@ -203,6 +203,25 @@ test("the Overview: a room's `picture` takes the place of its icon in the tile (
   assert.equal(overview._collect()[0].picture, null);
 });
 
+test("the Overview: `layout: tiles` marks the card for the Tile-card sizes, compact by default (#146)", () => {
+  const render = (config) => {
+    const overview = new cards["room-overview-card"]();
+    overview.attachShadow();
+    const nodes = {};
+    const node = () => ({ ...fakeNode(), style: { setProperty() {} }, querySelector: (q) => (nodes[q] ||= node()) });
+    overview.shadowRoot.querySelector = (q) => (q === "ha-card" && !overview.shadowRoot.innerHTML ? null : (nodes[q] ||= node()));
+    overview.setConfig({ zoom: false, ...config });
+    overview.hass = makeHass();
+    return nodes["ha-card"].className;
+  };
+  assert.match(render({ layout: "tiles" }), /\blayout-tiles\b/);
+  assert.doesNotMatch(render({}), /layout-tiles/);
+  // Two rooms per row up to 560 px, one up to 340 px, whatever `columns` says (a one-column grid stays one)
+  const css = cards["room-overview-card"].styles;
+  assert.match(css, /@container \(max-width: 560px\) \{ \.layout-tiles \.grid\.grid:not\(\.one\) \{ grid-template-columns: repeat\(2/);
+  assert.match(css, /@container \(max-width: 340px\) \{ \.layout-tiles \.grid\.grid\.grid \{ grid-template-columns: minmax\(0, 1fr\)/);
+});
+
 test("the Overview passes its language to the room details", () => {
   const overview = new cards["room-overview-card"]();
   const panel = fakeNode();

@@ -22,6 +22,7 @@ export default {
   plugs: "Prese",
   ed_title_helper: "Lascia vuoto per «Casa»",
   ed_columns_helper: "Vuoto: 3, o 2 sugli schermi stretti",
+  ed_layout_helper: "Riquadri: stanze più grandi, della dimensione della scheda Riquadro — due per riga su un telefono, una su un telefono piccolo",
   ed_presence: "Includi i sensori di presenza",
   ed_presence_helper: "Sensori di presenza e di movimento",
   ed_zoom: "Pulsante dettagli",

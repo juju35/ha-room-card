@@ -22,6 +22,7 @@ export default {
   plugs: "Stik",
   ed_title_helper: "Lad stå tomt for »Hjem«",
   ed_columns_helper: "Tomt: 3, eller 2 på smalle skærme",
+  ed_layout_helper: "Fliser: større rum i flisekortets størrelse — to pr. række på en telefon, ét på en lille telefon",
   ed_presence: "Medtag tilstedeværelsessensorer",
   ed_presence_helper: "Tilstedeværelses- og bevægelsessensorer",
   ed_zoom: "Detaljeknap",

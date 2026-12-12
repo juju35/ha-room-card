@@ -23,6 +23,7 @@ export default {
   plugs: "Utičnice",
   ed_title_helper: "Ostavi prazno za „Kuća“",
   ed_columns_helper: "Prazno: 3, ili 2 na uskim ekranima",
+  ed_layout_helper: "Pločice: veće prostorije, veličine kartice Pločica — dve po redu na telefonu, jedna na malom telefonu",
   ed_presence: "Uključi senzore prisutnosti",
   ed_presence_helper: "Senzori prisutnosti i pokreta",
   ed_zoom: "Dugme za detalje",

@@ -22,6 +22,7 @@ export default {
   plugs: "Prize",
   ed_title_helper: "Lasă gol pentru „Acasă”",
   ed_columns_helper: "Gol: 3 sau 2 pe ecranele înguste",
+  ed_layout_helper: "Plăci: camere mai mari, de mărimea cardului Placă — două pe rând pe telefon, una pe un telefon mic",
   ed_presence: "Include senzorii de prezență",
   ed_presence_helper: "Senzori de prezență și de mișcare",
   ed_zoom: "Buton de detalii",

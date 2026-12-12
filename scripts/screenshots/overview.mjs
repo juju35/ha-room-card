@@ -88,10 +88,11 @@ await shoot({
   // "all": every room (detail button pressed); "active": the default view; "details": a room unfolded.
   // "floors" (overview-floors): every room grouped by floor, with readings, power and indicators (#142).
   // "lights" (overview-lights): a long press on a room's lights chip, its lights' settings (#147).
-  shots: [...pair("all", { zoom: true }), ...pair("active"), ...pair("details", { open: "living_room" }), ...pair("floors", { zoom: true, group: true }), ...pair("lights", { hold: "living_room" })],
+  // "tiles" (overview-tiles): layout: tiles at a phone's width, two rooms per row (#146).
+  shots: [...pair("all", { zoom: true }), ...pair("active"), ...pair("details", { open: "living_room" }), ...pair("floors", { zoom: true, group: true }), ...pair("lights", { hold: "living_room" }), ...pair("tiles", { zoom: true, group: true, tiles: true, width: 380 })],
   setup: (s, lang) => ({
     hass: mockHass(lang),
-    config: { plugs_off_button: true, ...(s.group ? { group_by: "floor" } : {}) },
+    config: { plugs_off_button: true, ...(s.group ? { group_by: "floor" } : {}), ...(s.tiles ? { layout: "tiles" } : {}) },
     open: s.zoom ? ".zoom" : s.hold ? `hold:.room[data-area="${s.hold}"] .chip.light` : s.open && `.room[data-area="${s.open}"]`,
     wait: s.hold ? 600 : 0,
   }),

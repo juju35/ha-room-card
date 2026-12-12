@@ -22,6 +22,7 @@ export default {
   plugs: "Vtičnice",
   ed_title_helper: "Pustite prazno za »Dom«",
   ed_columns_helper: "Prazno: 3 ali 2 na ozkih zaslonih",
+  ed_layout_helper: "Ploščice: večji prostori v velikosti kartice Ploščica — dva v vrsti na telefonu, eden na majhnem telefonu",
   ed_presence: "Vključi senzorje prisotnosti",
   ed_presence_helper: "Senzorji prisotnosti in gibanja",
   ed_zoom: "Gumb za podrobnosti",

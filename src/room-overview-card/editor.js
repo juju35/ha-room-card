@@ -13,9 +13,10 @@ export const roExcludeField = (hass, config) => {
 
 export const RoomOverviewCardEditor = rcEditor({
   card: RoomOverviewCard,
-  helpers: ["title", "columns", "presence", "zoom", "all_off_button", "plugs_off_button", "show_environment", "auto_indicators", "power", "details", "exclude", ...RC_ADVANCED_HELPERS],
+  helpers: ["title", "columns", "layout", "presence", "zoom", "all_off_button", "plugs_off_button", "show_environment", "auto_indicators", "power", "details", "exclude", ...RC_ADVANCED_HELPERS],
   schema: (lang, hass, config) => [
     ...rcOverviewFields(RO_I18N, lang),
+    rcLayoutField(RO_I18N, lang),
     {
       name: "group_by",
       selector: { select: { mode: "dropdown", options: ["none", "floor"].map((value) => ({ value, label: rcT(RO_I18N, lang, `ed_group_by_${value}`) })) } },

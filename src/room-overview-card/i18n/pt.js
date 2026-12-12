@@ -22,6 +22,7 @@ export default {
   plugs: "Tomadas",
   ed_title_helper: "Deixe vazio para «Casa»",
   ed_columns_helper: "Vazio: 3, ou 2 em ecrãs estreitos",
+  ed_layout_helper: "Mosaicos: divisões maiores, do tamanho do cartão Mosaico — duas por linha num telemóvel, uma num telemóvel pequeno",
   ed_presence: "Incluir os sensores de presença",
   ed_presence_helper: "Sensores de presença e de movimento",
   ed_zoom: "Botão de detalhe",

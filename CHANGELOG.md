@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.14.0 - 2026-12-12
+
+### Features
+- **Room overview, tiles layout** (#146): `layout: tiles` (also in the visual editor) shows the room tiles at the size of Home Assistant's Tile card — 40 px icon, name 14 px, state, readings and chips 12 px — easier to read and tap on a phone. Two rooms per row on a phone or a narrow column (up to 560 px), one on a small phone (up to 340 px), `columns` elsewhere. The compact layout stays the default.
+
 ## 2.13.0 - 2026-12-12
 
 ### Features
