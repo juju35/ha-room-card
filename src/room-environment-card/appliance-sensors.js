@@ -15,7 +15,7 @@ export const reNorm = (s) => (s || "").toString().toLowerCase().replace(/[._-]+/
 // "sonde" / "probe" alone are left out on purpose (a window or outdoor probe is ambient); the oven meat probe is
 // caught by its "sonde à viande" phrase and, failing that, by the companion oven device.
 export const RE_APPLIANCE_WORDS =
-  /\b(oven|four|cavity|cavite|meat probe|food probe|sonde a viande|sonde à viande|fridge|refrigerator|refrigerateur|réfrigérateur|frigo|freezer|congelateur|congélateur|dishwasher|lave vaisselle|washer|washing|lave linge|dryer|seche linge|sèche linge|boiler|water heater|chauffe eau|ballon|cumulus|tank|aquarium|pool|piscine|spa|wine|cave a vin|cave à vin|cellar|kettle|bouilloire|flow|return|depart|départ|retour)\b/;
+  /\b(oven|four|cavity|cavite|meat probe|food probe|sonde a viande|sonde à viande|fridge|refrigerator|refrigerateur|réfrigérateur|frigo|freezer|congelateur|congélateur|dishwasher|lave vaisselle|washer|washing|lave linge|dryer|seche linge|sèche linge|boiler|water heater|chauffe eau|ballon|cumulus|tank|aquarium|pool|piscine|spa|wine|cave a vin|cave à vin|cellar|kettle|bouilloire|flow|return|depart|départ|retour|nozzle|hotend|hot end|extruder|extrudeur|heatbed|heat bed|hot bed|print bed|bed temp|bed temperature|bed target|chamber|tool\d|buse|plateau|lit chauffant|temperature du lit|température du lit|target|cible|setpoint|consigne|printer|imprimante|bambu|bambulab|bambu lab|ams|octoprint|moonraker|klipper|prusa|prusalink)\b/;
 
 // A sibling entity of one of these domains marks the device as an appliance, not a room: a thermostat/heat-pump
 // `climate`, a `water_heater`, a `humidifier`, or a `number` setpoint.
@@ -31,12 +31,35 @@ export const reSensorSetting = (hass, id) => RE_SENSOR_SETTING.test(reNorm(id)) 
 // A `select` / `sensor` for an operation state or a program (Home Connect, Miele, LG ThinQ, SmartThings…).
 export const RE_APPLIANCE_STATE = /\b(program|programme|operation|op state)\b/;
 
+// A `sensor` / `binary_sensor` / `select` for a print job marks a 3D printer (Bambu Lab, OctoPrint, Moonraker, PrusaLink):
+// its nozzle, bed and chamber readings are not the room's air, even under a generic name ("Temperature").
+export const RE_PRINTER_STATE =
+  /\b(print (status|progress|stage|state|job|speed|type)|printing|printer state|current stage|job percentage|job progress)\b/;
+
+// An ambient room reading never goes past 50 °C (122 °F): above, it is a device's inside (a printer bed, an oven, a
+// boiler…). A sauna is the one room this hot, so a sensor named after it is spared.
+export const RE_AMBIENT_MAX_C = 50;
+export const RE_SAUNA = /\b(sauna|hammam)\b/;
+export const reTooHot = (hass, id) => {
+  const a = hass.states?.[id]?.attributes || {};
+  if (a.device_class !== "temperature") return false;
+  const v = Number.parseFloat(hass.states[id].state);
+  if (!Number.isFinite(v)) return false;
+  const c = /F$/.test(a.unit_of_measurement || "") ? ((v - 32) * 5) / 9 : v;
+  return c > RE_AMBIENT_MAX_C && !RE_SAUNA.test(reNorm(id)) && !RE_SAUNA.test(reNorm(a.friendly_name));
+};
+
+// Entities of a 3D printer integration are never the room's air, whatever their name (issue #153).
+export const RE_PRINTER_PLATFORMS = new Set(["bambu_lab", "octoprint", "moonraker", "prusalink", "creality", "elegoo_printer", "anycubic_cloud", "flashforge"]);
+
 export const reDomain = (id) => id.slice(0, id.indexOf("."));
 
 // Is `id` an appliance's own sensor (so, not a room reading)? `devEnts`: device_id → sibling entity ids.
 export const reIsAppliance = (hass, id, devEnts) => {
   const name = hass.states?.[id]?.attributes?.friendly_name;
   if (RE_APPLIANCE_WORDS.test(reNorm(id)) || RE_APPLIANCE_WORDS.test(reNorm(name))) return true;
+  if (reTooHot(hass, id)) return true;
+  if (RE_PRINTER_PLATFORMS.has(hass.entities?.[id]?.platform)) return true;
   const dev = hass.entities?.[id]?.device_id;
   if (!dev || !devEnts) return false;
   for (const sib of devEnts[dev] || []) {
@@ -48,6 +71,7 @@ export const reIsAppliance = (hass, id, devEnts) => {
     // offset or comfort range must not disqualify its temperature).
     if (RE_APPLIANCE_DOMAINS.has(dom) && (dom !== "number" || (!cat && !reSensorSetting(hass, sib)))) return true;
     if ((dom === "select" || dom === "sensor") && !cat && RE_APPLIANCE_STATE.test(reNorm(sib))) return true;
+    if (["select", "sensor", "binary_sensor"].includes(dom) && RE_PRINTER_STATE.test(reNorm(sib))) return true;
   }
   return false;
 };
