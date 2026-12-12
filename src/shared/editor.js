@@ -1,5 +1,6 @@
 // ── Editor ───────────────────────────────────────────────────────────────────
 // Fields shared by the room cards' editors.
+import { RC_I18N } from "./i18n/rc-i18n.js";
 import { rcLang, rcT } from "./helpers.js";
 import { rcMemo } from "./in-place-redraw.js";
 
@@ -184,9 +185,6 @@ export const rcEditor = ({ card, helpers, schema, autos = {} }) => {
       this._lang = lang;
       if (!this._form) {
         this._form = document.createElement("ha-form");
-        this._form.computeLabel = (s) => s.label ?? rcT(i18n, this._lang, `ed_${s.name}`);
-        this._form.computeHelper = (s) =>
-          helpers.includes(s.name) || RC_SCENE_HELPERS.includes(s.name) ? rcT(i18n, this._lang, `ed_${s.name}_helper`) : undefined;
         this._form.addEventListener("value-changed", (ev) => {
           const config = { ...ev.detail.value };
           for (const k of RC_ENTITY_LISTS) if (k in config) config[k] = rcListKeep(config[k], this._config[k]);
@@ -218,9 +216,18 @@ export const rcEditor = ({ card, helpers, schema, autos = {} }) => {
         for (const [k, auto] of Object.entries(autos)) data[k] ??= auto(h, this._config);
         return data;
       });
-      this._form.schema = rcMemo(memo, "schema", [lang, this._config, h.entities, h.devices, h.areas], () =>
+      // The language's own texts count too: once its translations have loaded after a first render in English, the
+      // schema (translated option labels) is built again, with new label functions so the field names follow.
+      const loaded = Object.keys(i18n[lang] ?? {}).length + Object.keys(RC_I18N[lang] ?? {}).length;
+      const built = rcMemo(memo, "schema", [lang, loaded, this._config, h.entities, h.devices, h.areas], () =>
         schema(lang, h, this._config),
       );
+      if (built !== this._form.schema) {
+        this._form.computeLabel = (s) => s.label ?? rcT(i18n, this._lang, `ed_${s.name}`);
+        this._form.computeHelper = (s) =>
+          helpers.includes(s.name) || RC_SCENE_HELPERS.includes(s.name) ? rcT(i18n, this._lang, `ed_${s.name}_helper`) : undefined;
+        this._form.schema = built;
+      }
     }
   };
 };

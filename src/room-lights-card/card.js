@@ -267,12 +267,11 @@ export class RoomLightsCard extends RcToggleCard {
                             background: color-mix(in srgb, var(--rc-light) 14%, transparent); color: var(--rc-light); }
     .scenes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
     .scene { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; max-width: 100%;
-             padding: 4px 10px 4px 6px; border-radius: 999px; font-size: 12px; font-weight: 500; color: var(--primary-text-color);
-             background: color-mix(in srgb, var(--rc-light) 9%, var(--secondary-background-color, transparent));
-             border: 1px solid color-mix(in srgb, var(--rc-light) 22%, transparent); }
+             padding: 4px 10px 4px 6px; border-radius: 18px; font-size: 13px; font-weight: 500; color: var(--primary-text-color);
+             background: transparent; border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent); }
     .scene span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .scene ha-icon { --mdc-icon-size: 16px; color: var(--rc-light); flex: none; }
-    .scene:hover { background: color-mix(in srgb, var(--rc-light) 16%, var(--secondary-background-color, transparent)); }
+    .scene:not(.na):hover { background: color-mix(in srgb, var(--rc-light) 8%, transparent); border-color: color-mix(in srgb, var(--rc-light) 40%, transparent); }
     .scene:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
     .scene.na { opacity: .6; cursor: default; }
   `;

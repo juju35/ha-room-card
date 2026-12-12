@@ -178,3 +178,27 @@ test("Editor help texts name every documented key: rooms[].thresholds, entities[
     assert.doesNotMatch(t(rc.customElements.get("room-overview-card"), "ed_rooms_helper"), /thresholds/, `overview (${lang})`);
   }
 });
+
+test("an editor drawn before its language's translations were in is relabelled once they are (same config)", () => {
+  const Card = rc.cards[Object.keys(rc.cards).find((k) => rc.cards[k].tag === "room-lights-card")] ?? rc.customElements.get("room-lights-card");
+  const fr = Card.i18n.fr;
+  const saved = { ...fr };
+  // The French texts not loaded yet: the table holds none of its own (English shows through).
+  for (const k of Object.keys(fr)) delete fr[k];
+  try {
+    const editor = new (rc.customElements.get("room-lights-card-editor"))();
+    editor.appendChild = () => {};
+    const config = { area: "living_room", language: "fr" };
+    editor.setConfig(config);
+    editor.hass = makeHass();
+    const first = editor._form.schema;
+    const label = editor._form.computeLabel;
+    Object.assign(fr, saved);
+    // The redraw of the split translations: setConfig with the same config object.
+    editor.setConfig(config);
+    assert.notEqual(editor._form.schema, first, "schema rebuilt");
+    assert.notEqual(editor._form.computeLabel, label, "label function set again");
+  } finally {
+    Object.assign(fr, saved);
+  }
+});
