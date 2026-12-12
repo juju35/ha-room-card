@@ -49,7 +49,9 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
   }
 
   getCardSize() {
-    return 1 + Math.ceil((this._rooms?.length || 1) / 3);
+    const rows = Math.ceil((this._rooms?.length || 1) / 3);
+    // A row of large tiles (`layout: tiles`) is about one and a half rows of compact ones.
+    return 1 + (this._tiles() ? Math.ceil(rows * 1.5) : rows);
   }
 
   // ── Data ───────────────────────────────────────────────────────────────────
