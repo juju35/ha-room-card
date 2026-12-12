@@ -14,6 +14,11 @@
 //   a language that is not loaded yet fetches its file, fills the table in place and redraws this bundle's
 //   cards (setConfig with their current config). The page's language is fetched as soon as the bundle runs,
 //   and the elements are defined once it is in (at most 1.5 s), so a first render is already translated.
+// - the redraw reaches every element configured so far, attached or not: Home Assistant builds a view's cards and
+//   gives them `hass` before it attaches them (the masonry view adds them one by one, a cached view keeps them
+//   detached), so a card whose first render read English while its language loaded would otherwise keep it (#43);
+// - a language file that fails to load (a cold start, a network hiccup) is fetched again a few times, with a
+//   growing delay, and the cards are redrawn once it is in.
 // A table whose translations hold code (a function, a variable) or are not dictionaries stays whole in the bundle.
 // The bundle stays a classic script (no import.meta, no top-level await): it also runs injected as content.
 // After splitting, every table is rebuilt from the bundle and the language files and compared with the
@@ -165,24 +170,47 @@ var ${ns} = (() => {
   };
   const own = [];
   const compose = ${COMPOSE};
+  // Every element of this bundle given a config so far, held weakly: the ones to redraw once a language is in,
+  // attached to the page or not (yet, or any more).
+  const live = new Set();
+  const track = (el) => {
+    if (typeof WeakRef !== "function" || el[TRACKED]) return;
+    el[TRACKED] = true;
+    live.add(new WeakRef(el));
+  };
+  const redraw = (el, done) => {
+    if (done.has(el)) return;
+    done.add(el);
+    const config = el[CONFIG] ?? el._config;
+    if (config && typeof el.setConfig === "function") {
+      try {
+        el.setConfig(config);
+      } catch (_err) {
+        /* the card shows its own error */
+      }
+    }
+  };
   const refresh = () => {
-    if (typeof document === "undefined") return;
+    const done = new Set();
+    for (const ref of [...live]) {
+      const el = ref.deref();
+      if (el) redraw(el, done);
+      else live.delete(ref);
+    }
+    // Without WeakRef, the elements in the page.
+    if (typeof WeakRef === "function" || typeof document === "undefined") return;
     const stack = [document.documentElement];
     while (stack.length) {
       const el = stack.pop();
       if (!el) continue;
-      const config = el[CONFIG] ?? el._config;
-      if (tags.has(el.localName) && config && typeof el.setConfig === "function") {
-        try {
-          el.setConfig(config);
-        } catch (_err) {
-          /* the card shows its own error */
-        }
-      }
+      if (tags.has(el.localName)) redraw(el, done);
       if (el.shadowRoot) stack.push(...el.shadowRoot.children);
       stack.push(...el.children);
     }
   };
+  // A file that failed is fetched again after 1, 2, 4, 8 then 16 s.
+  const RETRIES = 5;
+  const fails = {};
   const load = (lang) => {
     if (!LANGS.has(lang) || loads[lang]) return loads[lang];
     const url = baseUrl();
@@ -191,14 +219,26 @@ var ${ns} = (() => {
       loads[lang] = Promise.resolve();
       return undefined;
     }
-    const file = new URL(\`${stem}.i18n.\${lang}.js?v=${version}\`, url).href;
+    // A retry asks for a new URL: a browser may keep a failed module import for its URL.
+    const n = fails[lang] || 0;
+    const file = new URL(\`${stem}.i18n.\${lang}.js?v=${version}\${n ? \`&retry=\${n}\` : ""}\`, url).href;
     loads[lang] = import(file).then(
       (m) => {
         data[lang] = m.default;
-        tables.forEach((_t, n) => compose(tables, own, SPREADS, data, lang, n));
+        tables.forEach((_t, i) => compose(tables, own, SPREADS, data, lang, i));
         refresh();
       },
-      (err) => console.warn(\`${stem}: "\${lang}" translations not loaded (\${err?.message ?? err}), English shown\`),
+      (err) => {
+        fails[lang] = n + 1;
+        const retry = n < RETRIES;
+        console.warn(\`${stem}: "\${lang}" translations not loaded (\${err?.message ?? err}), English shown\${retry ? ", retrying" : ""}\`);
+        if (retry) {
+          setTimeout(() => {
+            delete loads[lang];
+            load(lang);
+          }, 1000 * 2 ** n);
+        }
+      },
     );
     return loads[lang];
   };
@@ -226,6 +266,7 @@ var ${ns} = (() => {
   // the language of the moment), and a redraw from that copy would keep them.
   const CONFIG = Symbol("i18n config");
   const WRAPPED = Symbol("i18n wrapped");
+  const TRACKED = Symbol("i18n tracked");
   const keepConfig = (cls) => {
     for (let p = cls?.prototype; p && p !== Object.prototype; p = Object.getPrototypeOf(p)) {
       const own = Object.getOwnPropertyDescriptor(p, "setConfig");
@@ -233,7 +274,10 @@ var ${ns} = (() => {
       const original = own.value;
       const wrapped = function (config) {
         // The outermost call holds the config as the dashboard gave it (a subclass may pass its parent another).
-        if (!this[WRAPPED]) this[CONFIG] = config;
+        if (!this[WRAPPED]) {
+          this[CONFIG] = config;
+          track(this);
+        }
         this[WRAPPED] = (this[WRAPPED] || 0) + 1;
         try {
           return original.call(this, config);
@@ -245,15 +289,21 @@ var ${ns} = (() => {
       Object.defineProperty(p, "setConfig", { ...own, value: wrapped });
     }
   };
-  // The page's language, fetched at once. Until it is in (at most 1.5 s), the elements are not defined yet:
-  // Home Assistant waits for a custom element and builds the card once it is defined, so the first render is
-  // already in the right language (a card built only once would otherwise keep English texts).
+  // The page's language, and the one the user picked in Home Assistant (kept in the browser; the page's may still be
+  // the default one on a cold start of the app), fetched at once. Until they are in (at most 1.5 s), the elements
+  // are not defined yet: Home Assistant waits for a custom element and builds the card once it is defined, so the
+  // first render is already in the right language. A card drawn meanwhile in English is redrawn once it is in.
   let ready = null;
   try {
-    const page = document.documentElement.lang || "";
-    const pending = load(LANGS.has(page) ? page : page.split("-")[0]);
-    if (pending) {
-      ready = Promise.race([pending, new Promise((resolve) => setTimeout(resolve, 1500))]).then(() => {
+    const wanted = [document.documentElement.lang || ""];
+    try {
+      wanted.push(JSON.parse(localStorage.getItem("selectedLanguage") || "null") || "");
+    } catch (_err) {
+      /* no storage */
+    }
+    const pending = [...new Set(wanted.map((l) => (LANGS.has(l) ? l : String(l).split("-")[0])))].map(load).filter(Boolean);
+    if (pending.length) {
+      ready = Promise.race([Promise.all(pending), new Promise((resolve) => setTimeout(resolve, 1500))]).then(() => {
         ready = null;
       });
     }

@@ -618,11 +618,13 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
       .modal-item span:first-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .modal-item span:last-child { flex: none; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }
       .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 2px; }
-      .modal button.act { border: 0; border-radius: 8px; padding: 8px 14px; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
-      .modal button.cancel { background: var(--secondary-background-color, rgba(127,127,127,.12)); color: var(--primary-text-color); }
-      .modal button.cancel:hover { background: color-mix(in srgb, var(--primary-text-color) 10%, var(--secondary-background-color, transparent)); }
-      .modal button.primary { background: color-mix(in srgb, var(--primary-color, #03a9f4) 16%, transparent); color: var(--primary-color, #03a9f4); }
-      .modal button.primary:hover { background: color-mix(in srgb, var(--primary-color, #03a9f4) 24%, transparent); }
+      /* No filled button (ha-* charter): an outline on a see-through face (1 px less padding, same size); the
+         confirmation's button with an accent outline. */
+      .modal button.act { box-sizing: border-box; border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent); border-radius: 18px;
+                          padding: 7px 13px; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; background: transparent;
+                          color: var(--primary-text-color); }
+      .modal button.act:hover { background: color-mix(in srgb, var(--primary-color, #03a9f4) 8%, transparent); border-color: color-mix(in srgb, var(--primary-color, #03a9f4) 40%, transparent); }
+      .modal button.primary { border-color: color-mix(in srgb, var(--primary-color, #03a9f4) 60%, transparent); color: color-mix(in srgb, var(--primary-color, #03a9f4) 40%, var(--primary-text-color, #212121)); }
       .modal button.act:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
 
       .room { --t: var(--rc-idle); }

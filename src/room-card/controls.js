@@ -109,12 +109,14 @@ export class RoomControlsSection extends RcCard {
     .row .ctl { flex: none; display: flex; align-items: center; gap: 4px; }
     .row .val { min-width: 42px; text-align: center; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
     .cb { all: unset; cursor: pointer; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
-          border: 1px solid var(--divider-color, rgba(127,127,127,.3)); color: var(--primary-text-color); }
+          border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent); color: var(--primary-text-color); }
     .cb ha-icon { --mdc-icon-size: 18px; }
-    .cb:hover { background: color-mix(in srgb, var(--primary-text-color) 8%, transparent); }
+    .cb:hover { background: color-mix(in srgb, var(--k) 8%, transparent); border-color: color-mix(in srgb, var(--k) 40%, transparent); }
     .cb:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }
-    .cb.arm { color: var(--rc-warn); border-color: var(--rc-warn); background: color-mix(in srgb, var(--rc-warn) 14%, transparent); }
-    .cb.on { color: var(--k); border-color: color-mix(in srgb, var(--k) 50%, transparent); background: color-mix(in srgb, var(--k) 14%, transparent); }
+    /* Never filled (ha-* charter): the active control (or the one armed for confirmation) shows by its coloured outline
+       and icon. */
+    .cb.arm { color: var(--rc-warn); border-color: color-mix(in srgb, var(--rc-warn) 60%, transparent); }
+    .cb.on { color: var(--k); border-color: color-mix(in srgb, var(--k) 60%, transparent); }
   `;
 
   _candidate(id) {

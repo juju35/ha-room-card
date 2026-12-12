@@ -1423,3 +1423,18 @@ test("the Overview (#142): a power sensor nested under one of the same room (Ene
   overview._memo = {};
   assert.equal(overview._collect()[0].watts, 300 + 40);
 });
+
+test("charter: no filled button — controls, scenes and the confirmation are outlines on a see-through face", () => {
+  const T18 = "1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent)";
+  const css = ["room-controls-section", "room-lights-card", "room-overview-card"].map((tag) => rc.customElements.get(tag).styles).join("\n");
+  for (const [, sel, body] of css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]*(?:\.cb|\.scene|button\.act|button\.cancel|button\.primary)\b[^{}]*)\{([^}]*)\}/g)) {
+    if (/:hover/.test(sel)) continue;
+    const bg = body.match(/background(?:-color)?:\s*([^;]+)/);
+    if (bg) assert.equal(bg[1].trim(), "transparent", `${sel.trim()} is filled: ${bg[1]}`);
+  }
+  assert.ok(css.includes(`.cb { all: unset;`) && css.includes(T18));
+  assert.match(css, /\.cb\.on \{ color: var\(--k\); border-color: color-mix\(in srgb, var\(--k\) 60%, transparent\); \}/);
+  assert.match(css, /\.scene \{[^}]*border-radius: 18px;[^}]*font-size: 13px;/);
+  assert.match(css, /\.modal button\.act \{[^}]*border-radius: 18px;/);
+  assert.match(css, /\.modal button\.primary \{ border-color: color-mix\(in srgb, var\(--primary-color, #03a9f4\) 60%, transparent\)/);
+});
