@@ -3,7 +3,7 @@
 ## 2.13.0 - 2026-12-12
 
 ### Features
-- **Air pressure** (#149): the Environment card, its mini card, the room card's readings and the environment overview show the room's air pressure — sensors of class `atmospheric_pressure`, and of class `pressure` when the value is in the air's range (800 to 1100 hPa, whatever the unit), so a boiler, water or tyre pressure is left out. Information only, like the light level: a gauge over the usual weather range (970 to 1050 hPa, converted to the sensor's unit), no comfort colour unless you set `thresholds: { pressure: [...] }`; several sensors make one mean per unit.
+- **Air pressure** (#149): the Environment card, its mini card, the room card's readings and the environment overview show the room's air pressure — sensors of class `atmospheric_pressure`, and of class `pressure` when the value is in the air's range (800 to 1100 hPa, whatever the unit), so a boiler, water or tyre pressure is left out. Information only, like the light level: a gauge over the usual weather range (970 to 1050 hPa, converted to the sensor's unit), no comfort colour unless you set `thresholds: { pressure: [...] }`; several sensors make one mean, their units (hPa, mbar, inHg…) converted to the first one's.
 
 ## 2.12.0 - 2026-12-12
 

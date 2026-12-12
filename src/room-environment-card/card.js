@@ -5,7 +5,7 @@
 // With `layout: tiles` and no `color_thresholds`, the temperature is coloured by default (in °C, a °F sensor
 // converted): dark blue under 16, light blue under 19, green under 23, yellow under 26, red above.
 // `color_thresholds: false` turns the colours off.
-import { RE_KINDS, RE_ORDER, RE_RANK, RE_SEV, reDigits, reKindOf, reMatch, reValid } from "./sensor-kinds.js";
+import { RE_HPA, RE_KINDS, RE_ORDER, RE_RANK, RE_SEV, reDigits, reKindOf, reMatch, reValid } from "./sensor-kinds.js";
 import { reBand, reConvert, reCustom, reIsAppliance, reOutdoorInfo, reScale } from "./appliance-sensors.js";
 import { RE_I18N } from "./i18n/re-i18n.js";
 
@@ -177,12 +177,14 @@ export class RoomEnvironmentCard extends RcCard {
       const kind = reKindOf(st);
       if (kind && reValid(st)) (byKind[kind] ||= []).push({ e, st });
     }
-    // A mean only makes sense in one unit: temperatures are converted to the first sensor's unit (°C / °F), other
-    // kinds are split by unit (VOC in µg/m³ and in ppb cannot be converted), one reading per unit.
+    // A mean only makes sense in one unit: temperatures and air pressures are converted to the first sensor's unit
+    // (°C / °F, hPa / mbar / inHg…), other kinds are split by unit (VOC in µg/m³ and in ppb cannot be converted), one
+    // reading per unit.
     return RE_ORDER.filter((kind) => byKind[kind]).flatMap((kind) => {
       const byUnit = new Map();
       for (const m of byKind[kind]) {
-        const unit = kind === "temperature" ? "" : (m.st.attributes.unit_of_measurement ?? "");
+        const u = m.st.attributes.unit_of_measurement ?? "";
+        const unit = kind === "temperature" || (kind === "pressure" && RE_HPA[u]) ? "" : u;
         if (!byUnit.has(unit)) byUnit.set(unit, []);
         byUnit.get(unit).push(m);
       }

@@ -119,10 +119,13 @@ test("air pressure is a reading for information, the generic pressure class only
   };
   const card = render({}, makeHass({}, extra));
   const items = [...card._items].filter((i) => i.kind === "pressure");
-  // hPa and mbar are kept apart (one reading per unit), the boiler and the tyre are left out
-  assert.deepEqual(items.flatMap((i) => i.ids ?? [i.id]).sort(), ["sensor.lr_baro", "sensor.lr_pressure"]);
-  assert.equal(ids(card).at(-2), items[0].id);
-  const hpa = items.find((i) => i.unit === "hPa");
+  // hPa and mbar make one mean (in the first sensor's unit), the boiler and the tyre are left out
+  assert.equal(items.length, 1);
+  assert.deepEqual([...items[0].ids].sort(), ["sensor.lr_baro", "sensor.lr_pressure"]);
+  assert.equal(Math.round(items[0].num * 10), 10141);
+  // A single sensor keeps Home Assistant's formatting
+  const one = render({}, makeHass({}, { "sensor.lr_pressure": extra["sensor.lr_pressure"] }));
+  const hpa = one._items.find((i) => i.kind === "pressure");
   assert.equal(hpa.sev, "ok");
   assert.equal(hpa.word, "");
   assert.equal(hpa.state, "1 013 hPa".replace(" ", "\u202f"));
@@ -133,6 +136,9 @@ test("air pressure is a reading for information, the generic pressure class only
   const inhg = render({}, makeHass({}, { "sensor.lr_inhg": st("sensor.lr_inhg", 29.92, "atmospheric_pressure", "inHg", "Salon Pression") }));
   const i = inhg._items.find((x) => x.kind === "pressure");
   assert.equal(i.pct, Math.round(((29.92 * 33.8639 - 970) / 80) * 100));
+  // …with custom thresholds too (in the sensor's unit)
+  const inhgT = render({ thresholds: { pressure: [30.5, 31] } }, makeHass({}, { "sensor.lr_inhg": st("sensor.lr_inhg", 29.92, "atmospheric_pressure", "inHg", "Salon Pression") }));
+  assert.equal(inhgT._items.find((x) => x.kind === "pressure").pct, i.pct);
   // Custom thresholds still apply
   const low = render({ thresholds: { pressure: [1000, 1030] } }, makeHass({}, { "sensor.lr_pressure": st("sensor.lr_pressure", 1025, "atmospheric_pressure", "hPa") }));
   assert.equal(low._items.find((x) => x.kind === "pressure").sev, "warn");

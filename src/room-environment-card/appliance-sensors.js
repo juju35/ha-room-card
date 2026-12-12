@@ -95,25 +95,28 @@ export const reCustom = (kind, room) =>
 // (`thresholds: { co2: [800, 1200] }`, two values for a one-sided kind, four otherwise) are used as they are.
 export const reScale = (kind, unit, custom) => {
   const k = RE_KINDS[kind];
+  // Air pressure: its gauge (in hPa) in the sensor's unit, with custom thresholds too.
+  const gauge = kind === "pressure" && RE_HPA[unit] ? k.gauge.map((v) => v / RE_HPA[unit]) : k.gauge;
   if (Array.isArray(custom) && custom.length) {
     const scale = custom.length === 2 ? [null, null, ...custom] : custom;
     if (scale.length === 4 && scale.every((v) => v === null || Number.isFinite(Number(v)))) {
-      return { scale: scale.map((v) => (v === null ? null : Number(v))), gauge: k.gauge };
+      return { scale: scale.map((v) => (v === null ? null : Number(v))), gauge };
     }
   }
   if (kind === "temperature" && /F$/.test(unit || "")) {
     const f = (c) => (c === null ? null : (c * 9) / 5 + 32);
     return { scale: k.scale.map(f), gauge: k.gauge.map(f) };
   }
-  if (kind === "pressure" && RE_HPA[unit]) return { scale: k.scale, gauge: k.gauge.map((v) => v / RE_HPA[unit]) };
+  if (kind === "pressure") return { scale: k.scale, gauge };
   const parts = k.units?.[unit];
   if (parts) return { scale: [null, null, parts[0], parts[1]], gauge: [0, parts[2] * 1.5] };
   return { scale: k.scale, gauge: k.gauge };
 };
 
-// `value` of `kind` from unit `from` to unit `to`: only temperatures convert (°C ⇄ °F), other kinds are grouped
-// by unit before any mean.
+// `value` of `kind` from unit `from` to unit `to`: temperatures (°C ⇄ °F) and air pressures (hPa, mbar, inHg…)
+// convert, other kinds are grouped by unit before any mean.
 export const reConvert = (kind, value, from, to) => {
+  if (kind === "pressure") return RE_HPA[from] && RE_HPA[to] ? (value * RE_HPA[from]) / RE_HPA[to] : value;
   if (kind !== "temperature") return value;
   const f = (u) => /F$/.test(u || "");
   if (f(from) === f(to)) return value;
