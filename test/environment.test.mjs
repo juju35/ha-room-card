@@ -110,6 +110,40 @@ test("parts-per-billion VOC sensors use their own scale", () => {
   assert.match(head(card), /Air pollué/);
 });
 
+test("air pressure is a reading for information, the generic pressure class only in the air's range (#149)", () => {
+  const extra = {
+    "sensor.lr_pressure": st("sensor.lr_pressure", 1013.2, "atmospheric_pressure", "hPa", "Salon Pression"),
+    "sensor.lr_baro": st("sensor.lr_baro", 1015, "pressure", "mbar", "Salon Baromètre"),
+    "sensor.lr_boiler": st("sensor.lr_boiler", 1.6, "pressure", "bar", "Chaudière pression"),
+    "sensor.lr_tyre": st("sensor.lr_tyre", 240, "pressure", "kPa", "Pneu avant"),
+  };
+  const card = render({}, makeHass({}, extra));
+  const items = [...card._items].filter((i) => i.kind === "pressure");
+  // hPa and mbar make one mean (in the first sensor's unit), the boiler and the tyre are left out
+  assert.equal(items.length, 1);
+  assert.deepEqual([...items[0].ids].sort(), ["sensor.lr_baro", "sensor.lr_pressure"]);
+  assert.equal(Math.round(items[0].num * 10), 10141);
+  // A single sensor keeps Home Assistant's formatting
+  const one = render({}, makeHass({}, { "sensor.lr_pressure": extra["sensor.lr_pressure"] }));
+  const hpa = one._items.find((i) => i.kind === "pressure");
+  assert.equal(hpa.sev, "ok");
+  assert.equal(hpa.word, "");
+  assert.equal(hpa.state, "1 013 hPa".replace(" ", "\u202f"));
+  assert.equal(hpa.icon, "mdi:gauge");
+  assert.equal(hpa.pct, Math.round(((1013.2 - 970) / 80) * 100));
+  assert.doesNotMatch(head(card), /undefined/);
+  // inHg: two decimals, the gauge converted
+  const inhg = render({}, makeHass({}, { "sensor.lr_inhg": st("sensor.lr_inhg", 29.92, "atmospheric_pressure", "inHg", "Salon Pression") }));
+  const i = inhg._items.find((x) => x.kind === "pressure");
+  assert.equal(i.pct, Math.round(((29.92 * 33.8639 - 970) / 80) * 100));
+  // …with custom thresholds too (in the sensor's unit)
+  const inhgT = render({ thresholds: { pressure: [30.5, 31] } }, makeHass({}, { "sensor.lr_inhg": st("sensor.lr_inhg", 29.92, "atmospheric_pressure", "inHg", "Salon Pression") }));
+  assert.equal(inhgT._items.find((x) => x.kind === "pressure").pct, i.pct);
+  // Custom thresholds still apply
+  const low = render({ thresholds: { pressure: [1000, 1030] } }, makeHass({}, { "sensor.lr_pressure": st("sensor.lr_pressure", 1025, "atmospheric_pressure", "hPa") }));
+  assert.equal(low._items.find((x) => x.kind === "pressure").sev, "warn");
+});
+
 test("several sensors of the same kind make one reading: their mean", () => {
   const second = st("sensor.lr_netatmo_temperature", 22, "temperature", "°C", "Netatmo Salon Température");
   const card = render({}, makeHass({}, { "sensor.lr_netatmo_temperature": second }));

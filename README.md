@@ -27,7 +27,7 @@ Compact Lovelace cards for Home Assistant, **room by room**: sensors, lights, pl
 | [Lights mini](#lights-mini) | `custom:room-lights-mini-card` | The same lights on two lines: how many are on, a button to turn them all off, a zoom to the full card. |
 | [Plugs](#plugs) | `custom:room-switch-card` | Smart plugs of a room with their power draw: what is on comes first, the most power-hungry first. |
 | [Plugs mini](#plugs-mini) | `custom:room-switch-mini-card` | The same plugs on two lines: how many are on and their power draw, with a zoom to the full card. |
-| [Environment](#environment) | `custom:room-environment-card` | Temperature, humidity, air quality, noise and light level of a room, coloured by comfort. |
+| [Environment](#environment) | `custom:room-environment-card` | Temperature, humidity, air quality, noise, light level and air pressure of a room, coloured by comfort. |
 | [Environment mini](#environment-mini) | `custom:room-environment-mini-card` | The same readings on a single line, for a compact dashboard. |
 | [Environment overview](#environment-overview) | `custom:room-environment-overview-card` | The indoor climate of every room at a glance; tap a room to unfold its readings. |
 
@@ -158,12 +158,12 @@ All the cards share the same look (header with a status pill, compact tiles), a 
 
 ### Environment
 
-`custom:room-environment-card` — Temperature, humidity, air quality, noise and light level of a room, coloured by comfort.
+`custom:room-environment-card` — Temperature, humidity, air quality, noise, light level and air pressure of a room, coloured by comfort.
 
 - Header with an icon and a status pill coloured by the reading that needs a look first: *Comfortable* (green), *Cool* (blue), *Ventilate*, *Too humid*, *Noisy* (orange), up to red past the alert thresholds, with `+N` when several readings are off
-- One tile per reading, in a fixed order: temperature, humidity, CO₂, PM2.5, PM10, VOC, air quality index, noise, light level
+- One tile per reading, in a fixed order: temperature, humidity, CO₂, PM2.5, PM10, VOC, air quality index, noise, light level, air pressure
 - Each tile shows the value as Home Assistant formats it, with a thin gauge underneath; a comfort word (*Dry*, *Moderate*, *Noisy*…) is added when the reading is off, and to the light level (*Dark*, *Dim*, *Bright*)
-- Only what is outside the comfort range is tinted; cold readings are blue, the light level is information only and never alerts
+- Only what is outside the comfort range is tinted; cold readings are blue, the light level and the air pressure are information only and never alert
 - Built-in comfort thresholds (WHO and common indoor guidelines), adjustable per kind with `thresholds`; °F and ppb sensors are handled
 - Several sensors of the same kind in a room make **one reading: their mean** (three thermometers, one *Temperature* tile); unavailable and unknown sensors are left out of it and gathered in one muted *2 unavailable* tile (a chip on the mini card) listing them
 - Show only the readings outside the comfort range (`only_alerts`)
@@ -715,6 +715,7 @@ Each kind has four limits — alert low, warning low, warning high, alert high �
 | Air quality index | `aqi` | `aqi` | `[100, 150]` | Good · Moderate · Poor |
 | Noise | `noise` | `sound_pressure` | `[70, 85]` dB | Quiet · Noisy · Very noisy |
 | Light level | — | `illuminance` | 10 and 200 lx | Dark · Dim · Bright (information only) |
+| Air pressure | `pressure` | `atmospheric_pressure`, `pressure` (only between 800 and 1100 hPa) | none | information only, unless you set `thresholds` |
 
 A temperature sensor in °F gets the default limits converted; a cool room (warning low band) is information, not a warning.
 
@@ -739,7 +740,7 @@ entities:
   - sensor.attic_temperature
 ```
 
-By default, temperatures are coloured in °C (a °F sensor is converted): dark blue under 16, light blue under 19, green under 23, yellow under 26, red above. `color_thresholds` sets your own steps, read in order, in the sensor's unit: the first step whose `below` is above the value gives the colour, a last step without `below` takes the rest. A bare list applies to the temperature; a map sets any kind (`temperature`, `humidity`, `co2`, `pm25`, `pm10`, `voc`, `aqi`, `noise`). It works in the compact layout too; `color_thresholds: false` turns the colours off.
+By default, temperatures are coloured in °C (a °F sensor is converted): dark blue under 16, light blue under 19, green under 23, yellow under 26, red above. `color_thresholds` sets your own steps, read in order, in the sensor's unit: the first step whose `below` is above the value gives the colour, a last step without `below` takes the rest. A bare list applies to the temperature; a map sets any kind (`temperature`, `humidity`, `co2`, `pm25`, `pm10`, `voc`, `aqi`, `noise`, `pressure`). It works in the compact layout too; `color_thresholds: false` turns the colours off.
 
 ```yaml
 color_thresholds:
@@ -1045,7 +1046,7 @@ The power draw comes from the first sensor of the same device with the `power` d
 
 ### Environment
 
-The card keeps every `sensor` of the area (the area set on the entity, or on its device) whose device class is `temperature`, `humidity`, `carbon_dioxide`, `pm25`, `pm10`, `volatile_organic_compounds`, `volatile_organic_compounds_parts`, `aqi`, `sound_pressure` or `illuminance`. Hidden entities and configuration or diagnostic entities (a battery or CPU temperature, say) are skipped: list another one in `exclude` if a device reports a reading that does not describe the room.
+The card keeps every `sensor` of the area (the area set on the entity, or on its device) whose device class is `temperature`, `humidity`, `carbon_dioxide`, `pm25`, `pm10`, `volatile_organic_compounds`, `volatile_organic_compounds_parts`, `aqi`, `sound_pressure`, `illuminance`, `atmospheric_pressure` or `pressure` — the generic `pressure` class only for a reading in the air's range (800 to 1100 hPa, whatever the unit), so a boiler, water or tyre pressure is left out. Hidden entities and configuration or diagnostic entities (a battery or CPU temperature, say) are skipped: list another one in `exclude` if a device reports a reading that does not describe the room.
 
 The sensors of a same kind make one reading: the mean of the ones reporting a number (unavailable and unknown sensors are left out, and a kind with none left is not shown; they are counted in a muted *N unavailable* tile, kept with `only_alerts`, whose tap opens the first of them); a single sensor keeps Home Assistant's formatting, a mean is shown with one decimal for temperature and none for the others. A tap opens the details of the first sensor of the reading.
 
