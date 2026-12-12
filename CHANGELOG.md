@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.12.0 - 2026-12-12
+
+### Features
+- **Room overview, a room's lights** — a long press on a room's lights chip opens, at the top of the card, its lights' settings: a switch per light and what it supports — brightness, white (warm to cold) and colours; a tap on a light's name opens its details. A tap on the tile still unfolds the room (#147).
+
 ## 2.11.4 - 2026-12-12
 
 ### Fixes
