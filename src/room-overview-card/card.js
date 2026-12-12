@@ -706,6 +706,12 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
       .chip.run { --k: var(--rc-ok); }
       .chip.alert { --k: var(--rc-alert); }
       .chip.custom { --k: var(--ind, var(--rc-idle)); }
+      /* #146: on the grey tiles, the warm colours' text (amber state, light and heating chips) darkened toward the text
+         colour (lightened in a dark theme): readable, same hue; the icons keep their colour. */
+      .room.lvl-warn .state, .rd.s-warn { color: color-mix(in srgb, var(--rc-warn) 62%, var(--primary-text-color, #212121)); }
+      .room :is(.chip.light, .chip.warn, .chip.heat, .chip.unlock) { color: color-mix(in srgb, var(--k) 62%, var(--primary-text-color, #212121)); }
+      .room :is(.chip.light, .chip.warn, .chip.heat, .chip.unlock) ha-icon { color: var(--k); }
+      .rd.s-warn ha-icon { color: var(--rc-warn); }
       .floor { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 12px; font-weight: 500;
                color: var(--secondary-text-color); }
       .floor:first-child { margin-top: 0; }

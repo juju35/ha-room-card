@@ -49,6 +49,8 @@ const render = (config, hass = makeHass()) => {
   return card;
 };
 const ids = (card) => [...card._items].map((i) => i.id);
+// Every sensor behind the readings, the members of a merged mean included.
+const members = (card) => [...card._items].flatMap((i) => i.ids ?? [i.id]);
 const head = (card) => card.shadowRoot.innerHTML;
 
 test("finds the environment sensors of the area, in kind order, skipping diagnostics and other classes", () => {
@@ -629,6 +631,64 @@ test("a temperature/humidity sensor's own uncategorised settings do not disquali
   hass.states["number.snzb_target_temperature"] = { entity_id: "number.snzb_target_temperature", state: "45", attributes: { friendly_name: "Target temperature" } };
   hass.entities = { ...hass.entities };
   assert.ok(!ids(render({}, hass)).includes("sensor.lr_temperature"));
+});
+
+test("excludes a 3D printer's nozzle / bed / chamber readings caught by the word list", () => {
+  const extra = {
+    "sensor.p1s_nozzle_temperature": st("sensor.p1s_nozzle_temperature", 220, "temperature", "°C", "P1S Nozzle temperature"),
+    "sensor.octoprint_actual_bed_temp": st("sensor.octoprint_actual_bed_temp", 60, "temperature", "°C", "OctoPrint actual bed temp"),
+    "sensor.imprimante_temperature_buse": st("sensor.imprimante_temperature_buse", 28, "temperature", "°C", "Température de la buse"),
+  };
+  const card = render({}, makeHass({}, extra));
+  for (const id of Object.keys(extra)) assert.ok(!members(card).includes(id), id);
+  assert.ok(members(card).includes("sensor.lr_temperature"));
+});
+
+test("Bambu Lab A1 + AMS with French names is left out of the room (issue #153)", () => {
+  const extra = {
+    "sensor.bambulab_a1_ams_temperature": st("sensor.bambulab_a1_ams_temperature", 0, "temperature", "°C", "AMS Température"),
+    "sensor.bambulab_a1_ams_humidity": st("sensor.bambulab_a1_ams_humidity", 0, "humidity", "%", "AMS Humidité"),
+    "sensor.bambulab_a1_printer_temperature_du_lit": st("sensor.bambulab_a1_printer_temperature_du_lit", 65, "temperature", "°C", "Température du lit"),
+    "sensor.bambulab_a1_printer_temperature_cible_du_lit": st("sensor.bambulab_a1_printer_temperature_cible_du_lit", 65, "temperature", "°C", "Température cible du lit"),
+    "sensor.bambulab_a1_printer_temperature_de_la_buse": st("sensor.bambulab_a1_printer_temperature_de_la_buse", 220, "temperature", "°C", "Température de la buse"),
+    "sensor.bambulab_a1_printer_temperature_cible_de_la_buse": st("sensor.bambulab_a1_printer_temperature_cible_de_la_buse", 220, "temperature", "°C", "Température cible de la buse"),
+  };
+  const card = render({}, makeHass({}, extra));
+  for (const id of Object.keys(extra)) assert.ok(!members(card).includes(id), id);
+  assert.ok(members(card).includes("sensor.lr_temperature"));
+  assert.ok(members(card).includes("sensor.lr_humidity"));
+});
+
+test("an entity of a 3D printer integration is left out whatever its name", () => {
+  const hass = makeHass({}, { "sensor.a1_temp": st("sensor.a1_temp", 30, "temperature", "°C", "Temp") });
+  hass.entities["sensor.a1_temp"].platform = "bambu_lab";
+  assert.ok(!members(render({}, hass)).includes("sensor.a1_temp"));
+});
+
+test("a print status on the device marks its generically named temperature as a printer's", () => {
+  // A printer whose temperature reads in the ambient range and carries no printer word: only its device gives it away.
+  for (const sib of ["sensor.x1_print_status", "binary_sensor.x1_printing", "sensor.x1_print_progress"]) {
+    const hass = makeHass({}, { "sensor.x1_temperature": st("sensor.x1_temperature", 36.8, "temperature", "°C", "Temperature") });
+    hass.entities["sensor.x1_temperature"].device_id = "dev_x1";
+    hass.entities[sib] = { area_id: "living_room", device_id: "dev_x1" };
+    hass.states[sib] = { entity_id: sib, state: "idle", attributes: {} };
+    assert.ok(!members(render({}, hass)).includes("sensor.x1_temperature"), sib);
+  }
+});
+
+test("a temperature above 50 °C (122 °F) is not a room reading, except in a sauna", () => {
+  const extra = {
+    "sensor.lr_gadget_c": st("sensor.lr_gadget_c", 98.2, "temperature", "°C", "Gadget"),
+    "sensor.lr_gadget_f": st("sensor.lr_gadget_f", 130, "temperature", "°F", "Gadget F"),
+    "sensor.lr_warm_f": st("sensor.lr_warm_f", 98.2, "temperature", "°F", "Warm F"),
+    "sensor.sauna_temperature": st("sensor.sauna_temperature", 80, "temperature", "°C", "Sauna"),
+  };
+  const card = render({}, makeHass({}, extra));
+  assert.ok(!members(card).includes("sensor.lr_gadget_c"));
+  assert.ok(!members(card).includes("sensor.lr_gadget_f"));
+  // 98.2 °F is 36.8 °C: still under the bound.
+  assert.ok(members(card).includes("sensor.lr_warm_f"));
+  assert.ok(members(card).includes("sensor.sauna_temperature"));
 });
 
 test("an explicit entities list re-includes a sensor the heuristic would drop", () => {
