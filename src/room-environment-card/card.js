@@ -5,7 +5,7 @@
 // With `layout: tiles` and no `color_thresholds`, the temperature is coloured by default (in °C, a °F sensor
 // converted): dark blue under 16, light blue under 19, green under 23, yellow under 26, red above.
 // `color_thresholds: false` turns the colours off.
-import { RE_KINDS, RE_ORDER, RE_RANK, RE_SEV, reKindOf, reMatch, reValid } from "./sensor-kinds.js";
+import { RE_KINDS, RE_ORDER, RE_RANK, RE_SEV, reDigits, reKindOf, reMatch, reValid } from "./sensor-kinds.js";
 import { reBand, reConvert, reCustom, reIsAppliance, reOutdoorInfo, reScale } from "./appliance-sensors.js";
 import { RE_I18N } from "./i18n/re-i18n.js";
 
@@ -91,7 +91,7 @@ export class RoomEnvironmentCard extends RcCard {
   // The value as Home Assistant shows it (number format, display precision), or formatted here for an older HA.
   _format(st, kind) {
     if (typeof this._hass.formatEntityState === "function") return this._hass.formatEntityState(st);
-    const digits = this._hass.entities?.[st.entity_id]?.display_precision ?? RE_KINDS[kind].digits;
+    const digits = this._hass.entities?.[st.entity_id]?.display_precision ?? reDigits(kind, st.attributes.unit_of_measurement);
     return this._formatNumber(Number.parseFloat(st.state), digits, st.attributes.unit_of_measurement);
   }
 
@@ -142,8 +142,8 @@ export class RoomEnvironmentCard extends RcCard {
         item.cold = !!k.cold?.includes(band);
       }
     }
-    const text = single ? this._format(first.st, kind) : this._formatNumber(value, k.digits, unit);
-    const word = this._words(k.words)[band];
+    const text = single ? this._format(first.st, kind) : this._formatNumber(value, reDigits(kind, unit), unit);
+    const word = k.words ? this._words(k.words)[band] : "";
     return {
       ...item,
       band,
@@ -285,7 +285,7 @@ export class RoomEnvironmentCard extends RcCard {
   _rangeTitle(i, hist) {
     const r = hist && reRange(hist.points[i.id]);
     if (!r) return `${i.name} — ${i.state}`;
-    const digits = RE_KINDS[i.kind]?.digits ?? 1;
+    const digits = reDigits(i.kind, i.unit);
     return `${i.name} — ${i.state} · 24 h ${this._formatNumber(r.lo, digits, i.unit)} – ${this._formatNumber(r.hi, digits, i.unit)}`;
   }
 

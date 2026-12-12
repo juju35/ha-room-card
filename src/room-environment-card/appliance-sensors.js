@@ -3,7 +3,7 @@
 // aquarium, pool…) lives in the area through its device, and its own temperature/humidity sensors would otherwise
 // be taken for the air of the room (issue #89). Two heuristics tell them apart, with the explicit `entities` config
 // and `appliance_filter: false` as escape hatches.
-import { RE_KINDS } from "./sensor-kinds.js";
+import { RE_HPA, RE_KINDS } from "./sensor-kinds.js";
 
 // Entity id / friendly name folded for matching: lower case, separators (._-) turned into spaces so the word list
 // below can use word boundaries on both `sensor.four_oven_cavity_temperature` and "Four cavity temperature".
@@ -105,6 +105,7 @@ export const reScale = (kind, unit, custom) => {
     const f = (c) => (c === null ? null : (c * 9) / 5 + 32);
     return { scale: k.scale.map(f), gauge: k.gauge.map(f) };
   }
+  if (kind === "pressure" && RE_HPA[unit]) return { scale: k.scale, gauge: k.gauge.map((v) => v / RE_HPA[unit]) };
   const parts = k.units?.[unit];
   if (parts) return { scale: [null, null, parts[0], parts[1]], gauge: [0, parts[2] * 1.5] };
   return { scale: k.scale, gauge: k.gauge };
