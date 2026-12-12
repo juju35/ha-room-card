@@ -1438,3 +1438,33 @@ test("charter: no filled button — controls, scenes and the confirmation are ou
   assert.match(css, /\.modal button\.act \{[^}]*border-radius: 18px;/);
   assert.match(css, /\.modal button\.primary \{ border-color: color-mix\(in srgb, var\(--primary-color, #03a9f4\) 60%, transparent\)/);
 });
+
+test("overview: a room's lights popup lists its lights with what each supports, and sets them (#147)", () => {
+  const overview = new cards["room-overview-card"]();
+  overview._config = { ...cards["room-overview-card"].defaults };
+  const calls = [];
+  overview._hass = {
+    language: "en",
+    states: {
+      "light.ceiling": { entity_id: "light.ceiling", state: "on", attributes: { friendly_name: "Ceiling", brightness: 153, supported_color_modes: ["color_temp", "xy"], min_color_temp_kelvin: 2200, max_color_temp_kelvin: 6500, color_temp_kelvin: 3000 } },
+      "light.lamp": { entity_id: "light.lamp", state: "off", attributes: { friendly_name: "Lamp", supported_color_modes: ["onoff"] } },
+    },
+    callService: (d, s, data) => calls.push([d, s, data]),
+  };
+  const ceiling = overview._lightRow("light.ceiling");
+  assert.match(ceiling, /Ceiling/);
+  assert.match(ceiling, /aria-checked="true"/);
+  assert.match(ceiling, /data-k="br"[^>]*>|value="60" data-k="br"/);
+  assert.match(ceiling, /min="2200" max="6500" step="50" value="3000" data-k="ct"/);
+  assert.match(ceiling, /data-action="lt-color"/);
+  // An on/off light: its switch only
+  const lamp = overview._lightRow("light.lamp");
+  assert.doesNotMatch(lamp, /data-k=/);
+  assert.doesNotMatch(lamp, /lt-color/);
+  overview._lightInput({ value: "40", dataset: { id: "light.ceiling", k: "br" } });
+  overview._lightInput({ value: "4000", dataset: { id: "light.ceiling", k: "ct" } });
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)), [
+    ["light", "turn_on", { entity_id: "light.ceiling", brightness_pct: 40 }],
+    ["light", "turn_on", { entity_id: "light.ceiling", color_temp_kelvin: 4000 }],
+  ]);
+});

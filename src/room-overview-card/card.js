@@ -1,5 +1,5 @@
 // ── Card ─────────────────────────────────────────────────────────────────────
-import { RO_CLOSED_GUARD_MS } from "./i18n-helpers.js";
+import { RO_CLOSED_GUARD_MS, RO_HOLD_MS } from "./i18n-helpers.js";
 import { RO_I18N } from "./i18n/ro-i18n.js";
 
 export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
@@ -30,7 +30,7 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
     super();
     // Escape closes the confirmation popup (as Cancel), wherever the focus is.
     this._onKey = (ev) => {
-      if (ev.key !== "Escape" || !this._confirm) return;
+      if (ev.key !== "Escape" || (!this._confirm && !this._lightsArea)) return;
       ev.stopPropagation();
       this._closeConfirm();
     };
@@ -43,7 +43,7 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
 
   disconnectedCallback() {
     super.disconnectedCallback();
-    if (this._confirm) this._closeConfirm();
+    if (this._confirm || this._lightsArea) this._closeConfirm();
     // A press cut short by the detach never gets its pointerup: end it, or the header stays frozen.
     if (this._pressing) this._released();
   }
@@ -295,6 +295,7 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
     const c = this._config;
     const rooms = this._collect();
     this._rooms = rooms;
+    if (this._lightsArea) this._syncLights();
 
     // The sensor count too: a door added to an idle room turns "All quiet" into "All closed" without any state change.
     const parts = rooms.map((x) => [
@@ -347,14 +348,49 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
           if (this._pressing) setTimeout(() => this._released());
         });
       }
-      this.shadowRoot.querySelector(".grid").addEventListener("click", (ev) => {
+      const grid = this.shadowRoot.querySelector(".grid");
+      grid.addEventListener("click", (ev) => {
         const tile = ev.target.closest(".room");
+        if (this._heldChip) {
+          // The click that ends a long press on the lights chip: the popup is open, the tile stays as it is.
+          this._heldChip = false;
+          return;
+        }
         if (tile && !this._justClosed()) this._tap(tile.dataset.area);
       });
-      this.shadowRoot.querySelector(".confirm").addEventListener("click", (ev) => {
+      // #147: a long press on a room's lights chip opens its lights' settings, at the top of the card.
+      grid.addEventListener("pointerdown", (ev) => {
+        const chipEl = ev.button === 0 && ev.target.closest(".room .chip.light");
+        if (!chipEl) return;
+        const area = chipEl.closest(".room").dataset.area;
+        const at = { x: ev.clientX, y: ev.clientY };
+        clearTimeout(this._holdTimer);
+        this._holdTimer = setTimeout(() => {
+          this._heldChip = true;
+          this._openLights(area);
+        }, RO_HOLD_MS);
+        const cancel = (e) => {
+          if (e.type === "pointermove" && Math.hypot(e.clientX - at.x, e.clientY - at.y) < 8) return;
+          clearTimeout(this._holdTimer);
+          for (const t of ["pointerup", "pointercancel", "pointermove"]) grid.removeEventListener(t, cancel);
+        };
+        for (const t of ["pointerup", "pointercancel", "pointermove"]) grid.addEventListener(t, cancel);
+      });
+      grid.addEventListener("contextmenu", (ev) => {
+        if (ev.target.closest(".room .chip.light")) ev.preventDefault();
+      });
+      const confirmBox = this.shadowRoot.querySelector(".confirm");
+      // The lights popup: a switch per light, its sliders sent once released (input events only preview)
+      confirmBox.addEventListener("change", (ev) => this._lightInput(ev.target));
+      confirmBox.addEventListener("click", (ev) => {
         ev.stopPropagation();
         const el = ev.target.closest("[data-action]");
         const action = el?.dataset.action;
+        if (action === "lt-toggle") rcCall(this._hass, "light", "toggle", { entity_id: el.dataset.id });
+        else if (action === "lt-color") rcCall(this._hass, "light", "turn_on", { entity_id: el.dataset.id, hs_color: el.dataset.hs.split(",").map(Number) });
+        else if (action === "lt-more") rcMoreInfo(this, el.dataset.id);
+        else if (action === "close") this._closeConfirm();
+        if (action?.startsWith("lt-") || action === "close") return;
         if (action === "ok") {
           const ids = this._confirm.map((e) => e.id);
           this._closeConfirm();
@@ -504,7 +540,80 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
     box.querySelector(".primary")?.focus({ preventScroll: true });
   }
 
+  // #147: the lights of room `area`, each with its switch and what it supports — brightness, white tone (warm to
+  // cold), colours —, in the popup at the top of the card. Drawn once; kept up to date by _syncLights.
+  _openLights(area) {
+    const x = this._rooms?.find((r) => r.id === area);
+    if (!x?.lights.length) return;
+    if (this._confirm) this._closeConfirm();
+    this._lightsArea = area;
+    const box = this.shadowRoot.querySelector(".confirm");
+    const title = this._t("lights_of", { name: x.name });
+    box.innerHTML = `
+      <div class="backdrop" data-action="backdrop">
+        <div class="modal lights" role="dialog" aria-modal="true" aria-label="${rcEsc(title)}">
+          <h3><span>${rcEsc(title)}</span><button type="button" class="x" data-action="close" title="${rcEsc(this._t("close"))}" aria-label="${rcEsc(this._t("close"))}"><ha-icon icon="mdi:close"></ha-icon></button></h3>
+          <div class="modal-list">${x.lights.map((e) => this._lightRow(e.id)).join("")}</div>
+        </div>
+      </div>`;
+    box.hidden = false;
+    window.addEventListener("keydown", this._onKey);
+  }
+
+  _lightRow(id) {
+    const st = this._hass.states[id];
+    if (!st) return "";
+    const a = st.attributes;
+    const on = st.state === "on";
+    const modes = a.supported_color_modes || [];
+    const dim = id.startsWith("light.") && modes.some((m) => m !== "onoff");
+    const ct = modes.includes("color_temp");
+    const color = modes.some((m) => ["hs", "rgb", "rgbw", "rgbww", "xy"].includes(m));
+    const name = this._config.names?.[id] || a.friendly_name || id;
+    const pct = on && a.brightness != null ? Math.round((a.brightness / 255) * 100) : 0;
+    const kMin = Number(a.min_color_temp_kelvin) || 2000;
+    const kMax = Number(a.max_color_temp_kelvin) || 6500;
+    const k = Number(a.color_temp_kelvin) || Math.round((kMin + kMax) / 2);
+    const swatch = ([h, sat]) => `<button type="button" class="sw" data-action="lt-color" data-id="${rcEsc(id)}" data-hs="${h},${sat}" style="background:hsl(${h} ${sat}% ${100 - sat / 2}%)" aria-label="${rcEsc(this._t("color"))} ${h}°"></button>`;
+    return `<div class="lt${on ? " on" : ""}" data-id="${rcEsc(id)}">
+      <div class="lt-top"><button type="button" class="lt-name" data-action="lt-more" data-id="${rcEsc(id)}"><ha-icon icon="mdi:lightbulb${on ? "" : "-outline"}"></ha-icon><span>${rcEsc(name)}</span></button>
+        <button type="button" class="tog" role="switch" aria-checked="${on}" aria-label="${rcEsc(name)}" data-action="lt-toggle" data-id="${rcEsc(id)}"></button></div>
+      ${dim ? `<label class="lt-sl br"><span>${rcEsc(this._t("brightness"))}</span><input type="range" min="1" max="100" value="${pct || 1}" data-k="br" data-id="${rcEsc(id)}"><b>${on ? `${pct} %` : ""}</b></label>` : ""}
+      ${ct ? `<label class="lt-sl ct"><span>${rcEsc(this._t("white_tone"))}</span><input type="range" min="${kMin}" max="${kMax}" step="50" value="${k}" data-k="ct" data-id="${rcEsc(id)}"><b></b></label>` : ""}
+      ${color ? `<div class="sws">${[[30, 60], [0, 0], [0, 75], [120, 65], [210, 75], [280, 65]].map(swatch).join("")}</div>` : ""}
+    </div>`;
+  }
+
+  _lightInput(el) {
+    const id = el?.dataset?.id;
+    if (!id || !el.dataset.k) return;
+    const v = Number(el.value);
+    if (el.dataset.k === "br") rcCall(this._hass, "light", "turn_on", { entity_id: id, brightness_pct: v });
+    else if (el.dataset.k === "ct") rcCall(this._hass, "light", "turn_on", { entity_id: id, color_temp_kelvin: v });
+  }
+
+  // The open lights popup follows the lights' states, but not a slider being dragged.
+  _syncLights() {
+    const box = this.shadowRoot?.querySelector(".confirm");
+    for (const row of box?.querySelectorAll(".lt") || []) {
+      const st = this._hass.states[row.dataset.id];
+      if (!st) continue;
+      const on = st.state === "on";
+      row.classList.toggle("on", on);
+      row.querySelector(".tog")?.setAttribute("aria-checked", String(on));
+      row.querySelector(".lt-name ha-icon")?.setAttribute("icon", `mdi:lightbulb${on ? "" : "-outline"}`);
+      const br = row.querySelector('input[data-k="br"]');
+      const pct = on && st.attributes.brightness != null ? Math.round((st.attributes.brightness / 255) * 100) : 0;
+      if (br && !br.matches(":active, :focus")) br.value = String(pct || 1);
+      const out = row.querySelector(".lt-sl.br b");
+      if (out) out.textContent = on ? `${pct} %` : "";
+      const ct = row.querySelector('input[data-k="ct"]');
+      if (ct && st.attributes.color_temp_kelvin && !ct.matches(":active, :focus")) ct.value = String(st.attributes.color_temp_kelvin);
+    }
+  }
+
   _closeConfirm() {
+    this._lightsArea = null;
     this._confirm = null;
     this._closedAt = Date.now();
     window.removeEventListener("keydown", this._onKey);
@@ -530,7 +639,7 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
   }
 
   _beforeFold() {
-    if (this._confirm) this._closeConfirm();
+    if (this._confirm || this._lightsArea) this._closeConfirm();
   }
 
   // Details of the open room: its room-sensors, room-lights and room-switch cards (same bundle, always defined; a room
@@ -618,6 +727,36 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
       .modal-item span:first-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .modal-item span:last-child { flex: none; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }
       .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 2px; }
+      /* #147: the lights popup: a row per light, its switch, sliders and colours. */
+      .modal.lights { gap: 4px; }
+      .modal.lights h3 { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      .modal.lights h3 span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .modal .x { all: unset; cursor: pointer; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: var(--secondary-text-color); }
+      .modal .x:hover { background: color-mix(in srgb, var(--primary-text-color, #212121) 8%, transparent); }
+      .lt { padding: 8px 0; border-top: 1px solid var(--divider-color, rgba(127,127,127,.2)); display: flex; flex-direction: column; gap: 6px; }
+      .lt-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      .lt-name { all: unset; cursor: pointer; display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 14px; font-weight: 500; }
+      .lt-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .lt-name ha-icon { --mdc-icon-size: 18px; color: var(--rc-idle); flex: none; }
+      .lt.on .lt-name ha-icon { color: var(--rc-light); }
+      .tog { all: unset; cursor: pointer; flex: none; width: 34px; height: 20px; border-radius: 10px; position: relative;
+             background: color-mix(in srgb, var(--rc-idle) 45%, transparent); transition: background .2s; }
+      .tog::after { content: ""; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .2s; }
+      .tog[aria-checked="true"] { background: var(--rc-light); }
+      .tog[aria-checked="true"]::after { left: 16px; }
+      .tog:focus-visible, .lt-name:focus-visible, .modal .x:focus-visible, .sw:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+      .lt-sl { display: grid; grid-template-columns: 74px minmax(0, 1fr) 40px; align-items: center; gap: 8px; font-size: 12px; color: var(--secondary-text-color); }
+      .lt-sl b { font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
+      .lt-sl input { -webkit-appearance: none; appearance: none; width: 100%; height: 8px; margin: 0; border-radius: 4px; cursor: pointer;
+                     background: linear-gradient(90deg, color-mix(in srgb, var(--rc-light) 18%, transparent), var(--rc-light)); }
+      .lt-sl.ct input { background: linear-gradient(90deg, #ffa94d, #fff1dc, #a9d4ff); }
+      .lt-sl input::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #fff;
+                                           box-shadow: 0 0 0 1px rgba(0,0,0,.25), 0 1px 3px rgba(0,0,0,.3); }
+      .lt-sl input::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.25), 0 1px 3px rgba(0,0,0,.3); }
+      .lt-sl input:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 3px; }
+      ha-card:has(> .confirm:not([hidden]) .modal.lights) { min-height: 340px; }
+      .sws { display: flex; gap: 8px; padding-left: 82px; }
+      .sw { all: unset; cursor: pointer; width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.18); }
       /* No filled button (ha-* charter): an outline on a see-through face (1 px less padding, same size); the
          confirmation's button with an accent outline. */
       .modal button.act { box-sizing: border-box; border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent); border-radius: 18px;

@@ -121,8 +121,11 @@ export const mountCard = (page, { tag, hass, config, dark = false, open = null }
         ...(window.__ws ? { callWS: window.__ws } : {}),
       };
       document.getElementById("root").appendChild(el);
-      // A mouse click (detail 1), not a keyboard one: no focus ring left in the shot.
-      if (open) el.shadowRoot.querySelector(open).dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true, detail: 1 }));
+      // A mouse click (detail 1), not a keyboard one: no focus ring left in the shot. "hold:<selector>": a long press
+      // (pointerdown held, the card's own timer opens what it opens).
+      if (open?.startsWith("hold:"))
+        el.shadowRoot.querySelector(open.slice(5)).dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, composed: true, button: 0, clientX: 1, clientY: 1 }));
+      else if (open) el.shadowRoot.querySelector(open).dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true, detail: 1 }));
     },
     { tag, hass, config, dark, open },
   );
@@ -168,10 +171,10 @@ export const shoot = async ({ prefix, tag, shots, setup, icons = [], ws = "" }) 
   for (const s of shots) {
     const lang = "en";
     const width = widthFor(tag, s);
-    const { hass, config, open } = setup(s, lang);
+    const { hass, config, open, wait = 0 } = setup(s, lang);
     const page = await openPage(browser, { theme: s.theme, width, icons: iconMap, label: `${prefix}-${s.file}`, ws });
     await mountCard(page, { tag, hass, config, dark: s.theme === "dark", open });
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(400 + wait);
     const out = `screenshots/${prefix}-${s.file}.png`;
     const png = await page.screenshot({ clip: await cardClip(page, width), animations: "disabled" });
     console.log(`${out}${(await writeIfChanged(page, `${root}${out}`, png)) ? "" : " (unchanged)"}`);
