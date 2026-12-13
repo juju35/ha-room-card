@@ -22,7 +22,19 @@ const RM_LOCK_MOVING = new Set(["locking", "unlocking", "opening"]);
 // An appliance: a machine state / programme sensor of a washing machine, dishwasher, dryer or oven (Home Connect,
 // SmartThings, LG ThinQ, Miele and others name them so), or a sensor of a device with such a word in its name.
 export const RM_APPLIANCE_ID = /(operation_state|run_state|machine_state|job_state|program_progress|programme_progress|washer_state|dryer_state|dishwasher_state|oven_state|current_course|cycle_status)$/;
-export const RM_APPLIANCE_DEVICE = /(wash|dish|dryer|lave|vaisselle|s[eè]che|oven|\bfour\b|geschirr|wasch|trockner|lavadora|lavavajillas|lavatrice|lavastoviglie)/i;
+export const RM_APPLIANCE_DEVICE = /(wash|dish|dryer|lave|vaisselle|s[eè]che|oven|\bfour\b|geschirr|wasch|trockner|lavadora|lavavajillas|lavatrice|lavastoviglie|coffee|kaffee|espresso|\bhood\b|hotte|dunstabzug|cooktop|\bhob\b|kochfeld|backofen|dampfgarer)/i;
+// An appliance's machine state: by its entity ID, by its translation key (the integration's own name for it, which
+// stays when the entity is renamed: Home Connect's `operation_state`), or a state / status / programme sensor of a
+// device named as an appliance. 2 for the first two (the machine state itself), 1 for the last (a guess), 0 otherwise.
+export const rmApplianceMatch = (hass, id) => {
+  const domain = id.split(".")[0];
+  if (domain !== "sensor" && domain !== "select") return 0;
+  const e = hass.entities?.[id];
+  if (RM_APPLIANCE_ID.test(id) || RM_APPLIANCE_ID.test(e?.translation_key || "")) return 2;
+  const dev = e?.device_id && hass.devices?.[e.device_id];
+  const devName = `${dev?.name_by_user || dev?.name || ""} ${dev?.model || ""}`;
+  return domain === "sensor" && RM_APPLIANCE_DEVICE.test(devName) && /(state|status|program|programme)$/.test(id) ? 1 : 0;
+};
 // States of an appliance that is not running.
 export const RM_APPLIANCE_IDLE = /^(off|idle|ready|inactive|standby|stop|stopped|finished|end|done|none|power_off|unavailable|unknown|initial|waiting|pause|paused)$/i;
 // Domains of the custom section that toggle, and those that are pressed.
@@ -126,26 +138,25 @@ export class RoomControlsSection extends RcCard {
     if (c.kind === "custom") return false;
     if (!RM_CONTROL_KINDS[c.kind]?.domains.includes(domain)) return false;
     if (c.kind !== "appliances") return true;
-    // Appliances: the machine state sensor of a washer, dishwasher, dryer or oven, one per device.
-    if (RM_APPLIANCE_ID.test(id)) return true;
-    const e = h.entities?.[id];
-    const dev = e?.device_id && h.devices?.[e.device_id];
-    const devName = `${dev?.name_by_user || dev?.name || ""} ${dev?.model || ""}`;
-    return domain === "sensor" && RM_APPLIANCE_DEVICE.test(devName) && /(state|status|program|programme)$/.test(id);
+    // Appliances: the machine state sensor of a washer, dishwasher, dryer, oven, coffee machine, hood or hob, one per
+    // device.
+    return rmApplianceMatch(h, id) > 0;
   }
 
   // The custom section shows the `entities` the room card hands it; the others what the area holds.
   _entries() {
     const list = super._entries();
     if (this._config.kind !== "appliances") return list;
-    // One machine state per device.
-    const seen = new Set();
-    return list.filter((e) => {
-      const dev = this._hass.entities?.[e.entity]?.device_id || e.entity;
-      if (seen.has(dev)) return false;
-      seen.add(dev);
-      return true;
-    });
+    // One machine state per device: the one found by its ID or translation key over a sensor guessed from the device's
+    // name (a water tank's status must not stand for a coffee machine).
+    const h = this._hass;
+    const devOf = (e) => h.entities?.[e.entity]?.device_id || e.entity;
+    const best = new Map();
+    for (const e of list) {
+      const score = rmApplianceMatch(h, e.entity);
+      if (!best.has(devOf(e)) || score > best.get(devOf(e)).score) best.set(devOf(e), { e, score });
+    }
+    return list.filter((e) => best.get(devOf(e)).e === e);
   }
 
   _collect() {

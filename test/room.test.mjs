@@ -226,6 +226,48 @@ const busyKitchen = () => {
   return h;
 };
 
+test("Room card: an appliance's machine state found by its translation key, a coffee machine by its name, and one included goes to Appliances", () => {
+  const h = busyKitchen();
+  const add = (id, state, attributes, extra = {}) => {
+    h.states[id] = { entity_id: id, state, attributes, last_changed: "2026-01-01T00:00:00Z" };
+    h.entities[id] = { ...extra };
+  };
+  // A renamed Home Connect operation state: only its translation key says what it is.
+  add("sensor.washer_status_now", "run", { friendly_name: "Washer" }, { area_id: "kitchen", device_id: "wm", translation_key: "operation_state" });
+  // A coffee machine whose state sensor ends with `_status`.
+  add("sensor.bean_to_cup_status", "ready", { friendly_name: "Bean to cup" }, { device_id: "cm" });
+  // An appliance of another room, included by hand.
+  add("sensor.cellar_freezer_operation_state", "run", { friendly_name: "Freezer" }, { area_id: "cellar", device_id: "fz" });
+  h.devices = { ...h.devices, wm: { id: "wm", name: "Washer", area_id: "kitchen" }, cm: { id: "cm", name: "Coffee machine", area_id: "kitchen" }, fz: { id: "fz", name: "Freezer", area_id: "cellar" } };
+  const card = room({ include: ["sensor.cellar_freezer_operation_state"] }, h);
+  assert.deepEqual(ids(card._items.controls.appliances).sort(), ["sensor.bean_to_cup_status", "sensor.cellar_freezer_operation_state", "sensor.dishwasher_operation_state", "sensor.washer_status_now"]);
+  assert.equal(card._kids.sensors._config.include.length, 0);
+  assert.equal(rc.cards["room-card"].includeMatch(h, "sensor.cellar_freezer_operation_state"), true);
+});
+
+test("Room card: the machine state wins over a status guessed from the device name, a select only as an appliance state", () => {
+  const h = busyKitchen();
+  const add = (id, state, extra) => {
+    h.states[id] = { entity_id: id, state, attributes: { friendly_name: id }, last_changed: "2026-01-01T00:00:00Z" };
+    h.entities[id] = { area_id: "kitchen", ...extra };
+  };
+  // Listed before the operation state, a water tank status of the same coffee machine.
+  add("sensor.coffee_machine_water_tank_status", "ok", { device_id: "cm" });
+  add("sensor.coffee_machine_operation_state", "ready", { device_id: "cm" });
+  add("select.tv_input", "hdmi1", {});
+  h.devices = { ...h.devices, cm: { id: "cm", name: "Coffee machine", area_id: "kitchen" } };
+  const card = room({ include: ["select.tv_input"] }, h);
+  const apps = ids(card._items.controls.appliances);
+  assert.ok(apps.includes("sensor.coffee_machine_operation_state"));
+  assert.ok(!apps.includes("sensor.coffee_machine_water_tank_status"));
+  assert.equal(rc.cards["room-card"].includeMatch(h, "select.tv_input"), false);
+  // A Steam account is no appliance: its status is no machine state.
+  delete h.states["sensor.coffee_machine_operation_state"];
+  delete h.entities["sensor.coffee_machine_operation_state"];
+  h.devices = { ...h.devices, cm: { ...h.devices.cm, name: "Steam Deck" } };
+  assert.ok(!ids(room({}, h)._items.controls.appliances).includes("sensor.coffee_machine_water_tank_status"));
+});
+
 test("Room card: climate, covers, media and appliances of the area as control sections (#114)", () => {
   const card = room({}, busyKitchen());
   const ctl = card._items.controls;

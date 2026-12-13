@@ -1,7 +1,7 @@
 // ── Card ─────────────────────────────────────────────────────────────────────
 import { RM_CONTROLS, RM_ENV, RM_ORDER, RM_SECTIONS, rmRoute, rmTitle } from "./sections.js";
 import { rmColor, rmIndicatorActive, rmIndicators } from "./indicators.js";
-import { rmSceneClimate, rmSceneShutter } from "./controls.js";
+import { rmApplianceMatch, rmSceneClimate, rmSceneShutter } from "./controls.js";
 import { RM_I18N } from "./i18n/rm-i18n.js";
 
 // The `hide_status` name of an environment reading out of range, by its kind: too_cold / too_hot, too_dry / too_humid,
@@ -23,11 +23,14 @@ export class RoomCard extends RcCard {
   static i18n = RM_I18N;
   static needsArea = true;
   // Sensors offered: the readings (to the environment line) and the text sensors the Sensors section shows (#118).
-  static includeDomains = ["light", "switch", "binary_sensor", "input_boolean", "sensor", "lock", "climate", "cover", "media_player"];
+  static includeDomains = ["light", "switch", "binary_sensor", "input_boolean", "sensor", "lock", "climate", "cover", "media_player", "select"];
+  // A select only as an appliance's machine state (Appliances), the room card has no other section for it.
   static includeMatch = (hass, id) =>
-    !id.startsWith("sensor.") ||
-    !!customElements.get("room-environment-card")?.includeMatch?.(hass, id) ||
-    !!customElements.get("room-sensors-card")?.includeMatch?.(hass, id);
+    rmApplianceMatch(hass, id) > 0 ||
+    (!id.startsWith("select.") &&
+      (!id.startsWith("sensor.") ||
+        !!customElements.get("room-environment-card")?.includeMatch?.(hass, id) ||
+        !!customElements.get("room-sensors-card")?.includeMatch?.(hass, id)));
   static sceneTheme = "room";
   // The indicators' condition and colour rules, for the tests.
   static indicatorActive = rmIndicatorActive;
