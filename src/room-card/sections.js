@@ -3,6 +3,7 @@
 // reuses their discovery, tiles, actions and hold-to-dim as they are. The environment readings sit under the banner,
 // with no header. Default order: lights, plugs, then sensors.
 import { RM_I18N } from "./i18n/rm-i18n.js";
+import { rmApplianceMatch } from "./controls.js";
 
 // Then the control sections (#114, see controls.js): locks (#127), climate, covers, media players, appliances, custom
 // entities.
@@ -22,6 +23,8 @@ export const rmRoute = (hass, id) => {
   if (domain === "light") return "lights";
   if (domain === "switch") return hass.states[id] && rcIsLightSwitch(hass.states[id]) ? "lights" : "plugs";
   if (domain === "binary_sensor" || domain === "input_boolean") return "sensors";
+  // An appliance's machine state goes to Appliances.
+  if (rmApplianceMatch(hass, id)) return "appliances";
   // A sensor of a known reading kind goes to the environment line, any other to Sensors, which shows its state (#118).
   if (domain === "sensor") return customElements.get("room-environment-card")?.includeMatch?.(hass, id) ? "environment" : "sensors";
   if (domain === "lock") return "locks";
