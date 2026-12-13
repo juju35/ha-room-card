@@ -3,7 +3,7 @@
 ## 2.15.1 - 2026-12-13
 
 ### Fixes
-- **Appliances found more reliably**: the Room card's Appliances section (and the overview's "appliance running" chip) also recognises a machine state by its translation key, so a renamed Home Connect `operation_state` sensor is still found, and the state / status sensor of a coffee machine, hood or hob by its device name. An appliance state listed in `include` now goes to Appliances instead of Sensors, and the visual editor offers these sensors and selects.
+- **Appliances found more reliably**: the Room card's Appliances section (and the overview's "appliance running" chip) also recognises a machine state by its translation key, so a renamed Home Connect `operation_state` sensor is still found, and the state / status sensor of a coffee machine, hood or hob by its device name; when a device has both, the machine state wins. An appliance state listed in `include` now goes to Appliances instead of Sensors, and the visual editor offers these sensors and selects (no other select). The Environment cards' appliance filter also spots an appliance by its renamed operation state.
 
 ## 2.15.0 - 2026-12-13
 

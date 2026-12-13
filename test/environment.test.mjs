@@ -710,6 +710,14 @@ test("a print status on the device marks its generically named temperature as a 
   }
 });
 
+test("a renamed operation state (its translation key) marks its device's temperature as an appliance's", () => {
+  const hass = makeHass({}, { "sensor.bosch_temp": st("sensor.bosch_temp", 36.8, "temperature", "°C", "Temperature") });
+  hass.entities["sensor.bosch_temp"].device_id = "dev_bosch";
+  hass.entities["sensor.bosch_now"] = { area_id: "living_room", device_id: "dev_bosch", translation_key: "operation_state" };
+  hass.states["sensor.bosch_now"] = { entity_id: "sensor.bosch_now", state: "ready", attributes: {} };
+  assert.ok(!members(render({}, hass)).includes("sensor.bosch_temp"));
+});
+
 test("a temperature above 50 °C (122 °F) is not a room reading, except in a sauna", () => {
   const extra = {
     "sensor.lr_gadget_c": st("sensor.lr_gadget_c", 98.2, "temperature", "°C", "Gadget"),

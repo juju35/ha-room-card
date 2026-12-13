@@ -70,7 +70,8 @@ export const reIsAppliance = (hass, id, devEnts) => {
     // config/diagnostic entity nor a setting of the sensor itself (a multisensor's LED brightness, a calibration
     // offset or comfort range must not disqualify its temperature).
     if (RE_APPLIANCE_DOMAINS.has(dom) && (dom !== "number" || (!cat && !reSensorSetting(hass, sib)))) return true;
-    if ((dom === "select" || dom === "sensor") && !cat && RE_APPLIANCE_STATE.test(reNorm(sib))) return true;
+    // By its ID or its translation key (the integration's own name, kept when the entity is renamed).
+    if ((dom === "select" || dom === "sensor") && !cat && (RE_APPLIANCE_STATE.test(reNorm(sib)) || RE_APPLIANCE_STATE.test(reNorm(hass.entities?.[sib]?.translation_key)))) return true;
     if (["select", "sensor", "binary_sensor"].includes(dom) && RE_PRINTER_STATE.test(reNorm(sib))) return true;
   }
   return false;

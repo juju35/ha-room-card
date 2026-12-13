@@ -24,7 +24,7 @@ export const rmRoute = (hass, id) => {
   if (domain === "switch") return hass.states[id] && rcIsLightSwitch(hass.states[id]) ? "lights" : "plugs";
   if (domain === "binary_sensor" || domain === "input_boolean") return "sensors";
   // An appliance's machine state goes to Appliances.
-  if (rmApplianceMatch(hass, id)) return "appliances";
+  if (rmApplianceMatch(hass, id) > 0) return "appliances";
   // A sensor of a known reading kind goes to the environment line, any other to Sensors, which shows its state (#118).
   if (domain === "sensor") return customElements.get("room-environment-card")?.includeMatch?.(hass, id) ? "environment" : "sensors";
   if (domain === "lock") return "locks";

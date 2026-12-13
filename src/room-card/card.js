@@ -24,11 +24,13 @@ export class RoomCard extends RcCard {
   static needsArea = true;
   // Sensors offered: the readings (to the environment line) and the text sensors the Sensors section shows (#118).
   static includeDomains = ["light", "switch", "binary_sensor", "input_boolean", "sensor", "lock", "climate", "cover", "media_player", "select"];
+  // A select only as an appliance's machine state (Appliances), the room card has no other section for it.
   static includeMatch = (hass, id) =>
-    rmApplianceMatch(hass, id) ||
-    (!id.startsWith("sensor.") && !id.startsWith("select.")) ||
+    rmApplianceMatch(hass, id) > 0 ||
+    (!id.startsWith("select.") &&
+      (!id.startsWith("sensor.") ||
     !!customElements.get("room-environment-card")?.includeMatch?.(hass, id) ||
-    !!customElements.get("room-sensors-card")?.includeMatch?.(hass, id);
+        !!customElements.get("room-sensors-card")?.includeMatch?.(hass, id)));
   static sceneTheme = "room";
   // The indicators' condition and colour rules, for the tests.
   static indicatorActive = rmIndicatorActive;
