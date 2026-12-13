@@ -29,7 +29,7 @@ export class RoomCard extends RcCard {
     rmApplianceMatch(hass, id) > 0 ||
     (!id.startsWith("select.") &&
       (!id.startsWith("sensor.") ||
-    !!customElements.get("room-environment-card")?.includeMatch?.(hass, id) ||
+        !!customElements.get("room-environment-card")?.includeMatch?.(hass, id) ||
         !!customElements.get("room-sensors-card")?.includeMatch?.(hass, id)));
   static sceneTheme = "room";
   // The indicators' condition and colour rules, for the tests.
