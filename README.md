@@ -47,7 +47,7 @@ All the cards share the same look (header with a status pill, compact tiles), a 
 - Small chips on each tile for the lights that are on, the room's power draw (every power sensor of the room; `power: plugs` for the plugs on only), presence when an alert is already shown, and the **indicators** of the Room card: a lock unlocked or jammed, heating, cooling, covers open, playing, an appliance running ([#142](https://github.com/juju35/ha-room-card/issues/142))
 - The room's **temperature and humidity** under its state, the mean of its ambient sensors as the Environment cards find them (appliance sensors left out), coloured when they need a look (`show_environment: false` to hide them)
 - **Tiles layout** (`layout: tiles`): larger room tiles, the size of Home Assistant's Tile card (40 px icon, name 14 px, state, readings and chips 12 px), easier to read and tap on a phone; two rooms per row on a phone or a narrow column (up to 560 px), one on a small phone (up to 340 px), `columns` elsewhere ([#146](https://github.com/juju35/ha-room-card/issues/146))
-- **Floors**: `group_by: floor` groups the rooms under a heading per Home Assistant floor, by the floors' level, the rooms with no floor last
+- **Floors**: `group_by: floor` groups the rooms under a heading per Home Assistant floor, by the floors' level (in Home Assistant's own order with `sort: ha`), the rooms with no floor last
 - Header with the home status and totals: occupied rooms, lights on, plugs on, power drawn; on a narrow card (6 columns of a Sections view) the totals move to a line of their own under the title
 - **Long press** a room's lights chip to set its lights (brightness, white, colours) in a popup at the top of the card
 - **Tap** the lights chip of the header to turn every light the card counts off (`all_off_button`), and the plugs chip to turn every plug off once confirmed in a popup listing them (`plugs_off_button`, off by default: a plug may feed a camera or a network switch)
@@ -318,8 +318,8 @@ rooms:
 | `title` | ❌ | `Home` | Card title |
 | `show_title` | ❌ | `true` | Show the title in the header (e.g. `false` under a section heading of your own) |
 | `columns` | ❌ | `3` | Number of room columns (1–6); on a card of 340 px or less at most 2, and 1 at 260 px or less (6 columns of a Sections view on a phone) |
-| `sort` | ❌ | `name` | `name`, or `state` to list the rooms needing attention first (open, unavailable sensor, presence, something on) |
-| `group_by` | ❌ | `none` | `floor`: the rooms grouped under a heading per Home Assistant floor (Settings → Areas, labels & zones → Floors), by their level, the rooms with no floor under *Other rooms* |
+| `sort` | ❌ | `name` | `name`, `state` to list the rooms needing attention first (open, unavailable sensor, presence, something on), or `ha` to follow Home Assistant's own order of the areas and, with `group_by: floor`, of the floors (Settings → Areas, labels & zones → Reorder) |
+| `group_by` | ❌ | `none` | `floor`: the rooms grouped under a heading per Home Assistant floor (Settings → Areas, labels & zones → Floors), by their level (in Home Assistant's own order with `sort: ha`), the rooms with no floor under *Other rooms* |
 | `show_environment` | ❌ | `true` | The room's mean temperature and humidity under its state, coloured when they need a look |
 | `auto_indicators` | ❌ | `true` | The Room card's indicators among the tile's chips: a lock unlocked or jammed, heating, cooling, covers open, playing, an appliance running |
 | `power` | ❌ | `all` | `all`: the room's power draw is the sum of every power sensor of the room, in a chip of its own on the tile and in the header — a sensor whose *Upstream device* in the Energy dashboard is measured in the same room is already in that figure and is not counted twice; leave others out with `exclude`; `plugs`: the plugs on only, as before 2.11 |
@@ -848,7 +848,7 @@ rooms:
 | `title` | ❌ | `Indoor climate` | Card title |
 | `show_title` | ❌ | `true` | Show the title in the header (e.g. `false` under a section heading of your own) |
 | `columns` | ❌ | `3` | Number of room columns (1–6); on a card of 340 px or less at most 2, and 1 at 260 px or less (6 columns of a Sections view on a phone) |
-| `sort` | ❌ | `name` | `name`, or `state` to list the rooms needing a look first |
+| `sort` | ❌ | `name` | `name`, `state` to list the rooms needing a look first, or `ha` to follow Home Assistant's own order of the areas (Settings → Areas, labels & zones → Reorder) |
 | `zoom` | ❌ | `true` | Show only the rooms with a reading outside the comfort range, with a detail button showing every room; `false` shows every room, always |
 | `hide_when_clear` | ❌ | `false` | Hide the whole card when no room has a reading to check (every reading in the comfort range or merely cool); it shows again on its own as soon as a room needs a look |
 | `illustration` | ❌ | `true` | Illustrated header: the home's worst reading (else its average temperature and humidity) on a wall sensor; `false` keeps the classic header |

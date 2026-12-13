@@ -65,5 +65,6 @@ export default {
   rooms_check: "Samo prostori, ki potrebujejo pozornost",
   ed_sort: "Razvrščanje",
   ed_sort_name: "Po imenu",
+  ed_sort_ha: "Vrstni red iz Home Assistant",
   ed_exclude_areas: "Izpuščeni prostori",
 };

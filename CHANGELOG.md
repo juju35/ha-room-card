@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.15.0 - 2026-12-13
+
+### Features
+- **Home Assistant's own order** (#157): `sort: ha` on the Overview and the Indoor climate overview lists the rooms in the order set by hand in Home Assistant (Settings → Areas, labels & zones → Reorder); with `group_by: floor`, the floors follow it too instead of their level. A `rooms` list still comes first. Offered in the visual editor's sort menu.
+
 ## 2.14.0 - 2026-12-12
 
 ### Features

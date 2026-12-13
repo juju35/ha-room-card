@@ -65,5 +65,6 @@ export default {
   rooms_check: "Só as divisões que precisam de atenção",
   ed_sort: "Ordenação",
   ed_sort_name: "Por nome",
+  ed_sort_ha: "Ordem do Home Assistant",
   ed_exclude_areas: "Divisões a excluir",
 };

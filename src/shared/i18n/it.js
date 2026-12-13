@@ -65,5 +65,6 @@ export default {
   rooms_check: "Solo le stanze da controllare",
   ed_sort: "Ordinamento",
   ed_sort_name: "Per nome",
+  ed_sort_ha: "Ordine di Home Assistant",
   ed_exclude_areas: "Stanze da escludere",
 };

@@ -65,5 +65,6 @@ export default {
   rooms_check: "Лише кімнати, що потребують уваги",
   ed_sort: "Сортування",
   ed_sort_name: "За назвою",
+  ed_sort_ha: "Порядок Home Assistant",
   ed_exclude_areas: "Виключити кімнати",
 };

@@ -65,5 +65,6 @@ export default {
   rooms_check: "Solo las habitaciones que requieren atención",
   ed_sort: "Orden",
   ed_sort_name: "Por nombre",
+  ed_sort_ha: "Orden de Home Assistant",
   ed_exclude_areas: "Habitaciones a excluir",
 };

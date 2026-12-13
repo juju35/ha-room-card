@@ -39,19 +39,25 @@ export const rcIncludedElsewhere = (included, aid) => [...included].filter(([, x
 export const rcIncludesOf = (included, aid, keep = () => true) =>
   [...included.values()].filter((x) => x.aid === aid && keep(x.entry.entity)).map((x) => x.entry);
 
-// Rooms in the order of the config's `rooms` list, then, with `sort: state`, the highest `rank(room)` first,
+// Rooms in the order of the config's `rooms` list, then, with `sort: state`, the highest `rank(room)` first, with
+// `sort: ha` in Home Assistant's own order of the areas (Settings → Areas, Reorder: the area registry's order, #157),
 // then by name.
-export const rcSortRooms = (list, config, rank) => {
+export const rcSortRooms = (list, config, rank, hass) => {
   const order = (config.rooms || []).map((x) => x.area);
+  const ha = config.sort === "ha" ? rcRegistryOrder(hass?.areas) : null;
   return list.sort((a, b) => {
     if (order.length) {
       const ia = order.indexOf(a.id);
       const ib = order.indexOf(b.id);
       if (ia !== ib) return (ia < 0 ? 1e9 : ia) - (ib < 0 ? 1e9 : ib);
     }
+    if (ha) return (ha[a.id] ?? 1e9) - (ha[b.id] ?? 1e9) || a.name.localeCompare(b.name);
     return (config.sort === "state" ? rank(b) - rank(a) : 0) || a.name.localeCompare(b.name);
   });
 };
+// { id: position } in a registry's order (`hass.areas`, `hass.floors`), the order Home Assistant shows them in once
+// reordered by hand.
+export const rcRegistryOrder = (reg) => Object.fromEntries(Object.keys(reg || {}).map((id, i) => [id, i]));
 
 // The overviews only show the rooms needing a look until their detail button (`zoom`, on by default) is pressed;
 // `zoom: false` shows every room, with no button.
@@ -133,7 +139,7 @@ export const rcOverviewFields = (i18n, lang) => [
     selector: {
       select: {
         mode: "dropdown",
-        options: ["name", "state"].map((value) => ({ value, label: rcT(i18n, lang, `ed_sort_${value}`) })),
+        options: ["name", "state", "ha"].map((value) => ({ value, label: rcT(i18n, lang, `ed_sort_${value}`) })),
       },
     },
   },

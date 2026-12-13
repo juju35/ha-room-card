@@ -65,5 +65,6 @@ export default {
   rooms_check: "Doar camerele care necesită atenție",
   ed_sort: "Sortare",
   ed_sort_name: "După nume",
+  ed_sort_ha: "Ordinea din Home Assistant",
   ed_exclude_areas: "Camere excluse",
 };
