@@ -467,7 +467,7 @@ export class RoomEnvironmentOverviewCard extends rcRoomsPanel(RoomEnvironmentCar
         status: this._status(items, worst),
       });
     }
-    rcSortRooms(rooms, c, (x) => x.rank);
+    rcSortRooms(rooms, c, (x) => x.rank, this._hass);
     this._total = rooms.length;
     this._everyRoom = rooms; // the header averages count every room, shown or not
     return rcCompact(this) ? rooms.filter((x) => x.rank >= RE_RANK.warn || x.id === this._openArea) : rooms;

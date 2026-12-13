@@ -65,5 +65,6 @@ export default {
   rooms_check: "Alleen de ruimtes die aandacht nodig hebben",
   ed_sort: "Sortering",
   ed_sort_name: "Op naam",
+  ed_sort_ha: "Volgorde van Home Assistant",
   ed_exclude_areas: "Uit te sluiten ruimtes",
 };

@@ -65,5 +65,6 @@ export default {
   rooms_check: "Csak a figyelmet igénylő helyiségek",
   ed_sort: "Rendezés",
   ed_sort_name: "Név szerint",
+  ed_sort_ha: "Home Assistant sorrendje",
   ed_exclude_areas: "Kihagyott helyiségek",
 };

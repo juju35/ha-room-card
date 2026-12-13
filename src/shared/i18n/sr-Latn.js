@@ -66,5 +66,6 @@ export default {
   rooms_check: "Samo sobe koje zahtevaju pažnju",
   ed_sort: "Sortiranje",
   ed_sort_name: "Po imenu",
+  ed_sort_ha: "Redosled iz Home Assistant-a",
   ed_exclude_areas: "Izostavi sobe",
 };

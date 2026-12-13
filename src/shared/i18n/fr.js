@@ -65,5 +65,6 @@ export default {
   rooms_check: "Seulement les pièces à surveiller",
   ed_sort: "Tri",
   ed_sort_name: "Par nom",
+  ed_sort_ha: "Ordre de Home Assistant",
   ed_exclude_areas: "Pièces à exclure",
 };

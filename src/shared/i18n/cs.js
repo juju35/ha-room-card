@@ -65,5 +65,6 @@ export default {
   rooms_check: "Jen místnosti vyžadující pozornost",
   ed_sort: "Řazení",
   ed_sort_name: "Podle názvu",
+  ed_sort_ha: "Pořadí z Home Assistant",
   ed_exclude_areas: "Vynechané místnosti",
 };

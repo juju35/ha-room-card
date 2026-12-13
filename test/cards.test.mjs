@@ -1487,3 +1487,27 @@ test("overview: a room's lights popup lists its lights with what each supports, 
     ["light", "turn_on", { entity_id: "light.ceiling", color_temp_kelvin: 4000 }],
   ]);
 });
+
+test("the Overviews follow Home Assistant's own order of the areas and the floors with `sort: ha` (#157)", () => {
+  const st = (entity_id, state, attributes = {}) => ({ entity_id, state, attributes, last_changed: "2026-01-01T00:00:00Z" });
+  const hass = makeHass();
+  // Reordered by hand: the registry's order, not by name nor level.
+  hass.floors = { up: { floor_id: "up", name: "Upstairs", level: 1 }, down: { floor_id: "down", name: "Downstairs", level: 0 } };
+  hass.areas = { zen: { area_id: "zen", name: "Zen room", floor_id: "down" }, attic: { area_id: "attic", name: "Attic", floor_id: "up" }, bath: { area_id: "bath", name: "Bathroom", floor_id: "down" } };
+  for (const [id, area] of [["binary_sensor.zen_door", "zen"], ["binary_sensor.attic_window", "attic"], ["binary_sensor.bath_door", "bath"]]) {
+    hass.entities[id] = { area_id: area };
+    hass.states[id] = st(id, "off", { device_class: "door" });
+  }
+  const overview = new cards["room-overview-card"]();
+  overview._hass = hass;
+  const order = (config) => {
+    overview._config = { ...cards["room-overview-card"].defaults, zoom: false, ...config };
+    overview._memo = {};
+    return [...overview._collect().map((x) => x.id)];
+  };
+  assert.deepEqual(order({}), ["attic", "bath", "zen"], "by name by default");
+  assert.deepEqual(order({ sort: "ha" }), ["zen", "attic", "bath"], "Home Assistant's order");
+  assert.deepEqual(order({ group_by: "floor" }), ["bath", "zen", "attic"], "floors by level by default");
+  assert.deepEqual(order({ sort: "ha", group_by: "floor" }), ["attic", "zen", "bath"], "floors and rooms in Home Assistant's order");
+  assert.deepEqual(order({ sort: "ha", rooms: [{ area: "bath" }] }), ["bath", "zen", "attic"], "the `rooms` list still comes first");
+});

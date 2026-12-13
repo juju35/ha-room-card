@@ -65,5 +65,6 @@ export default {
   rooms_check: "Μόνο τα δωμάτια που χρειάζονται έλεγχο",
   ed_sort: "Ταξινόμηση",
   ed_sort_name: "Κατά όνομα",
+  ed_sort_ha: "Σειρά του Home Assistant",
   ed_exclude_areas: "Δωμάτια προς εξαίρεση",
 };

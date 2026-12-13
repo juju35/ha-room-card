@@ -65,5 +65,6 @@ export default {
   rooms_check: "Tikai telpas, kurām jāpievērš uzmanība",
   ed_sort: "Kārtošana",
   ed_sort_name: "Pēc nosaukuma",
+  ed_sort_ha: "Home Assistant secība",
   ed_exclude_areas: "Izslēdzamās telpas",
 };

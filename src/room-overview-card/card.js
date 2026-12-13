@@ -161,7 +161,7 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
       });
 
     const rank = (x) => (x.open ? 4 : x.unavail ? 3 : x.occupied ? 2 : x.lightsOn || x.plugsOn ? 1 : 0);
-    rcSortRooms(list, c, rank);
+    rcSortRooms(list, c, rank, this._hass);
     // `group_by: floor` (#142): the rooms of each Home Assistant floor together, by the floors' level, the rooms with
     // no floor last; the order within a floor stays the sort's.
     if (c.group_by === "floor") {
@@ -216,8 +216,10 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
     return this._upstream || {};
   }
 
-  // The floors' order (#142): by their level, then name; a floor with no level after those with one.
+  // The floors' order (#142): by their level, then name; a floor with no level after those with one. With `sort: ha`,
+  // Home Assistant's own order of the floors (reordered by hand, #157).
   _floorOrder() {
+    if (this._config.sort === "ha") return rcRegistryOrder(this._hass.floors);
     const floors = Object.values(this._hass.floors || {});
     floors.sort((a, b) => (a.level ?? 1e6) - (b.level ?? 1e6) || String(a.name).localeCompare(String(b.name)));
     return Object.fromEntries(floors.map((f, i) => [f.floor_id, i]));

@@ -65,5 +65,6 @@ export default {
   rooms_check: "Only the rooms needing a look",
   ed_sort: "Sort",
   ed_sort_name: "By name",
+  ed_sort_ha: "Home Assistant order",
   ed_exclude_areas: "Rooms to exclude",
 };

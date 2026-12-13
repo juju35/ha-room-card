@@ -65,5 +65,6 @@ export default {
   rooms_check: "Kun rum, der kræver opmærksomhed",
   ed_sort: "Sortering",
   ed_sort_name: "Efter navn",
+  ed_sort_ha: "Rækkefølge fra Home Assistant",
   ed_exclude_areas: "Rum, der udelades",
 };

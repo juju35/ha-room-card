@@ -65,5 +65,6 @@ export default {
   rooms_check: "Tylko pomieszczenia wymagające uwagi",
   ed_sort: "Sortowanie",
   ed_sort_name: "Według nazwy",
+  ed_sort_ha: "Kolejność z Home Assistant",
   ed_exclude_areas: "Pomieszczenia do wykluczenia",
 };

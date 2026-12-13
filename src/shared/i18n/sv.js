@@ -65,5 +65,6 @@ export default {
   rooms_check: "Bara rum som behöver ses över",
   ed_sort: "Sortering",
   ed_sort_name: "Efter namn",
+  ed_sort_ha: "Ordning från Home Assistant",
   ed_exclude_areas: "Rum att utesluta",
 };

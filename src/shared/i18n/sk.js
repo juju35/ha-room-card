@@ -65,5 +65,6 @@ export default {
   rooms_check: "Len miestnosti vyžadujúce pozornosť",
   ed_sort: "Zoradenie",
   ed_sort_name: "Podľa názvu",
+  ed_sort_ha: "Poradie z Home Assistant",
   ed_exclude_areas: "Vynechané miestnosti",
 };
