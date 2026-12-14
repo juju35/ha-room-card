@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.15.2 - 2026-12-14
+
+### Fixes
+- **Same gap under every section header** (#161): in the Room card, the rows of the Appliances section (and of the other control sections: Locks, Climate, Covers, Media, Custom) no longer sit flush against their header; they leave the same 8 px gap as the Lights, Plugs and Sensors tiles.
+
 ## 2.15.1 - 2026-12-13
 
 ### Fixes

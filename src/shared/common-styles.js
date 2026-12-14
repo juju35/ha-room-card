@@ -86,7 +86,10 @@ export const RC_BASE_STYLES = `
   .pill.action:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
   .pill ha-icon { --mdc-icon-size: 12px; margin-left: -2px; }
 
-  .grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 6px; }
+  /* The gap under the header, the same for every section of the Room card: the tiles' grid (lights, plugs, sensors)
+     or the rows of a control section (locks, climate, covers, media, appliances, custom; #161). */
+  .grid, .rows { margin-top: 8px; }
   .tile { all: unset; position: relative; overflow: hidden; box-sizing: border-box; cursor: pointer; min-width: 0;
           display: flex; align-items: center; gap: 8px; padding: 5px 8px 5px 5px; border-radius: 10px;
           touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
