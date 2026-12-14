@@ -173,6 +173,15 @@ test("Tiles: a reading is never cut, it wraps; one tile per row on a card under 
   assert.match(container(BASE, 260, ".grid"), /\.grid \{ grid-template-columns: minmax\(0, 1fr\); \}/);
 });
 
+// #161: every section of the Room card leaves the same gap under its header — the tiles' grid (lights, plugs,
+// sensors) and the rows of a control section (locks, climate, covers, media, appliances, custom) share one rule.
+test("Room card sections: the same gap under every header, tiles or rows", () => {
+  assert.equal(decls(BASE, ".grid, .rows")["margin-top"], "8px");
+  assert.equal(decls(BASE, ".grid")["margin-top"], undefined, "the grid takes its gap from the shared rule only");
+  const rows = decls(`${BASE}${rc.customElements.get("room-controls-section").styles}`, ".rows");
+  assert.equal(rows["margin-top"], undefined, "no gap of its own on a control section's rows");
+});
+
 test("Mini cards: 6 columns at least (at 4, ~104-121 px on a phone, the zoom button left the card)", () => {
   for (const tag of ["room-sensors-mini-card", "room-environment-mini-card", "room-lights-mini-card", "room-switch-mini-card"]) {
     assert.equal(new cards[tag]().getGridOptions().min_columns, 6, tag);
