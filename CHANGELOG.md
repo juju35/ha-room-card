@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.15.3 - 2026-12-16
+
+### Fixes
+- Correct the Overview navigation setup with a complete dashboard and Room subview example (#163).
+
 ## 2.15.2 - 2026-12-14
 
 ### Fixes

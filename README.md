@@ -56,6 +56,34 @@ All the cards share the same look (header with a status pill, compact tiles), a 
 - Same rules as the room cards: hidden entities are skipped, and so are light groups and the configuration and diagnostic entities of lights and plugs (door, window and presence sensors count whatever their category); light switches count as lights
 - Only the rooms with something open, on, detected or unavailable show; the **detail** button (top right) shows every room, and back, as does a click anywhere else (`zoom: false`: every room, always, no button); `sort: state` lists the rooms needing attention first
 
+#### Open a Room card in a subview
+
+Set `navigation_path` directly on the room in the Overview card. Match the room by its Home Assistant **area ID** (`wohnzimmer` here). The optional `name` only changes the label. The Overview tile does not read `navigate`, `tap_action` or `action`. Without `navigation_path`, tapping the tile expands it in place.
+
+Example for the **raw dashboard configuration** of a dashboard whose URL starts with `/dashboard-ubersicht`. If you already have a `views` list, add the subview to that list and put the Overview card in your existing main view.
+
+```yaml
+views:
+  - title: Übersicht
+    path: home
+    cards:
+      - type: custom:room-overview-card
+        zoom: false
+        rooms:
+          - area: wohnzimmer
+            name: Wohnzimmer
+            icon: mdi:sofa
+            navigation_path: /dashboard-ubersicht/wohnzimmer
+  - title: Wohnzimmer
+    path: wohnzimmer
+    subview: true
+    cards:
+      - type: custom:room-card
+        area: wohnzimmer
+```
+
+Replace the dashboard URL prefix with yours (for example `/lovelace`). The last part of the link must match the subview's `path`. In the visual editor, create a view, enable **Subview**, add the Room card there and copy the view's path from the address bar into the Overview room's `navigation_path`. Make sure the area has a supported entity so that its tile appears.
+
 ### Room
 
 `custom:room-card` — A whole room in one card: its lights, plugs, door, window and presence sensors and environment readings, from its area ([#106](https://github.com/juju35/ha-room-card/issues/106)).
