@@ -461,7 +461,7 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
           : chip("light", "mdi:lightbulb", this._t("lights_on"), String(lights))
         : "",
       plugs
-        ? c.plugs_off_button
+        ? c.plugs_off_button && this._switchablePlugs(rooms)
           ? offChip("plug", "plugs", "mdi:power-socket-fr", this._t("turn_plugs_off"), plugText, "mdi:power-plug-off")
           : chip("plug", "mdi:power-socket-fr", this._t("plugs_on"), plugText)
         : "",
@@ -519,10 +519,20 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
     });
   }
 
+  // Whether a plug that is on in `rooms` may be turned off from the header: one not in `locked` (#170).
+  _switchablePlugs(rooms) {
+    const locked = new Set(Array.isArray(this._config.locked) ? this._config.locked : []);
+    return rooms.some((x) => x.plugsLit.some((e) => !locked.has(e.id)));
+  }
+
   // What a header chip turns off: every light, or every plug, that is on in the rooms shown. Lights go off at once;
   // plugs only once the list is confirmed, since one of them may feed a fridge, a camera or the network.
   _headAction(kind) {
-    const on = this._rooms.flatMap((x) => x[kind].filter((e) => e.st.state === "on").map((e) => ({ ...e, room: x.name })));
+    // A plug listed in `locked` (#170) stays on: the router, a fridge, a camera.
+    const locked = new Set(kind === "plugs" && Array.isArray(this._config.locked) ? this._config.locked : []);
+    const on = this._rooms.flatMap((x) =>
+      x[kind].filter((e) => e.st.state === "on" && !locked.has(e.id)).map((e) => ({ ...e, room: x.name })),
+    );
     if (!on.length) return;
     if (kind === "plugs") this._openConfirm(on);
     else rcCall(this._hass, "homeassistant", "turn_off", { entity_id: on.map((e) => e.id) });
@@ -716,6 +726,7 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
         illustration: false,
         ...(this._config.names ? { names: this._config.names } : {}),
         ...(this._config.language ? { language: this._config.language } : {}),
+        ...(Array.isArray(this._config.locked) && /^room-(switch-)?card$/.test(tag) ? { locked: this._config.locked } : {}),
         ...extra,
       });
       // The Plugs card's all-off pill goes through the same confirmation as the header's plugs chip.

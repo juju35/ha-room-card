@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.16.0 - 2026-12-20
+
+### Features
+- **Protected plugs** (#170): the new `locked` option lists plugs that cannot be switched from the card — the router, a fridge, a camera — and `read_only: true` locks every plug of the card. They keep their state and power draw and show a small lock; a tap opens their details instead of toggling them, and the turn-everything-off pill leaves them on. On the Plugs and Plugs mini cards (visual editor included), the Room card's Plugs section and the Overview, whose plugs chip and room details leave them on too.
+
 ## 2.15.5 - 2026-12-19
 
 ### Fixes

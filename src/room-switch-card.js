@@ -25,6 +25,11 @@ const RW_I18N = {
     ed_include: "Plugs and switches to add",
     ed_include_helper: "From another room or without one, or a switch not recognised as a plug",
     ed_exclude: "Plugs to exclude",
+    locked: "Locked: cannot be switched from the card",
+    ed_read_only: "Read only",
+    ed_read_only_helper: "Plugs show their state and power draw, but cannot be switched from the card",
+    ed_locked: "Plugs that cannot be switched",
+    ed_locked_helper: "Their state and power draw stay; a tap opens their details and “Turn everything off” leaves them on (a router, a fridge)",
     ed_entities_helper: "Replaces the automatic discovery: entity IDs, or {entity, name, icon, power}, power being the entity of its power sensor",
   },
   fr: {
@@ -47,6 +52,11 @@ const RW_I18N = {
     ed_include: "Prises et interrupteurs à ajouter",
     ed_include_helper: "D'une autre pièce ou sans pièce, ou un interrupteur non reconnu comme prise",
     ed_exclude: "Prises à exclure",
+    locked: "Protégée : ne peut pas être commutée depuis la carte",
+    ed_read_only: "Lecture seule",
+    ed_read_only_helper: "Les prises affichent leur état et leur consommation, sans pouvoir être allumées ou éteintes depuis la carte",
+    ed_locked: "Prises protégées",
+    ed_locked_helper: "Leur état et leur consommation restent affichés ; un tap ouvre leurs détails et « Tout éteindre » les laisse allumées (box internet, frigo)",
     ed_entities_helper: "Remplace la découverte automatique : des identifiants d'entités, ou {entity, name, icon, power}, power étant l'entité de son capteur de puissance",
   },
   de: {
@@ -69,6 +79,11 @@ const RW_I18N = {
     ed_include: "Hinzuzufügende Steckdosen und Schalter",
     ed_include_helper: "Aus einem anderen Raum oder ohne Raum, oder ein Schalter, der nicht als Steckdose erkannt wird",
     ed_exclude: "Auszuschließende Steckdosen",
+    locked: "Gesperrt: kann nicht über die Karte geschaltet werden",
+    ed_read_only: "Nur lesen",
+    ed_read_only_helper: "Die Steckdosen zeigen Zustand und Verbrauch, lassen sich aber nicht über die Karte schalten",
+    ed_locked: "Gesperrte Steckdosen",
+    ed_locked_helper: "Zustand und Verbrauch bleiben sichtbar; ein Tippen öffnet die Details, „Alles ausschalten“ lässt sie an (Router, Kühlschrank)",
     ed_entities_helper: "Ersetzt die automatische Erkennung: Entitäts-IDs oder {entity, name, icon, power}, wobei power die Entität ihres Leistungssensors ist",
   },
   es: {
@@ -91,6 +106,11 @@ const RW_I18N = {
     ed_include: "Enchufes e interruptores a añadir",
     ed_include_helper: "De otra habitación o sin habitación, o un interruptor no reconocido como enchufe",
     ed_exclude: "Enchufes a excluir",
+    locked: "Bloqueado: no se puede conmutar desde la tarjeta",
+    ed_read_only: "Solo lectura",
+    ed_read_only_helper: "Los enchufes muestran su estado y consumo, pero no se pueden encender ni apagar desde la tarjeta",
+    ed_locked: "Enchufes bloqueados",
+    ed_locked_helper: "Su estado y consumo siguen visibles; un toque abre sus detalles y «Apagar todo» los deja encendidos (router, nevera)",
     ed_entities_helper: "Sustituye la detección automática: IDs de entidad, o {entity, name, icon, power}, siendo power la entidad de su sensor de potencia",
   },
   sr: {
@@ -114,6 +134,11 @@ const RW_I18N = {
     ed_include: "Утичнице и прекидачи за додавање",
     ed_include_helper: "Из друге просторије или без ње, или прекидач који није препознат као утичница",
     ed_exclude: "Изостави утичнице",
+    locked: "Закључано: не може се укључити ни искључити са картице",
+    ed_read_only: "Само читање",
+    ed_read_only_helper: "Утичнице приказују стање и потрошњу, али се не могу укључити ни искључити са картице",
+    ed_locked: "Закључане утичнице",
+    ed_locked_helper: "Стање и потрошња остају видљиви; додир отвара детаље, а „Искључи све“ их оставља укљученима (рутер, фрижидер)",
     ed_entities_helper:
       "Замењује аутоматско проналажење: ID-ови ентитета или {entity, name, icon, power}, где је power ентитет сензора снаге утичнице",
   },
@@ -138,6 +163,11 @@ const RW_I18N = {
     ed_include: "Utičnice i prekidači za dodavanje",
     ed_include_helper: "Iz druge prostorije ili bez nje, ili prekidač koji nije prepoznat kao utičnica",
     ed_exclude: "Izostavi utičnice",
+    locked: "Zaključano: ne može se uključiti ni isključiti sa kartice",
+    ed_read_only: "Samo čitanje",
+    ed_read_only_helper: "Utičnice prikazuju stanje i potrošnju, ali se ne mogu uključiti ni isključiti sa kartice",
+    ed_locked: "Zaključane utičnice",
+    ed_locked_helper: "Stanje i potrošnja ostaju vidljivi; dodir otvara detalje, a „Isključi sve“ ih ostavlja uključenima (ruter, frižider)",
     ed_entities_helper:
       "Zamenjuje automatsko pronalaženje: ID-ovi entiteta ili {entity, name, icon, power}, gde je power entitet senzora snage utičnice",
   },
@@ -161,6 +191,11 @@ const RW_I18N = {
     ed_include: "Prese e interruttori da aggiungere",
     ed_include_helper: "Da un'altra stanza o senza stanza, oppure un interruttore non riconosciuto come presa",
     ed_exclude: "Prese da escludere",
+    locked: "Bloccata: non può essere commutata dalla scheda",
+    ed_read_only: "Sola lettura",
+    ed_read_only_helper: "Le prese mostrano stato e consumo, ma non possono essere accese o spente dalla scheda",
+    ed_locked: "Prese bloccate",
+    ed_locked_helper: "Stato e consumo restano visibili; un tocco apre i dettagli e «Spegni tutto» le lascia accese (router, frigorifero)",
     ed_entities_helper: "Sostituisce il rilevamento automatico: ID entità o {entity, name, icon, power}, dove power è l'entità del suo sensore di potenza",
   },
   nl: {
@@ -183,6 +218,11 @@ const RW_I18N = {
     ed_include: "Toe te voegen stekkers en schakelaars",
     ed_include_helper: "Uit een andere ruimte of zonder ruimte, of een schakelaar die niet als stekker wordt herkend",
     ed_exclude: "Uit te sluiten stekkers",
+    locked: "Vergrendeld: kan niet vanaf de kaart worden geschakeld",
+    ed_read_only: "Alleen-lezen",
+    ed_read_only_helper: "De stekkers tonen hun status en verbruik, maar kunnen niet vanaf de kaart worden geschakeld",
+    ed_locked: "Vergrendelde stekkers",
+    ed_locked_helper: "Status en verbruik blijven zichtbaar; een tik opent de details en ‘Alles uit’ laat ze aan (router, koelkast)",
     ed_entities_helper: "Vervangt de automatische detectie: entiteit-ID's of {entity, name, icon, power}, waarbij power de entiteit van de vermogenssensor is",
   },
   pt: {
@@ -205,6 +245,11 @@ const RW_I18N = {
     ed_include: "Tomadas e interruptores a adicionar",
     ed_include_helper: "De outra divisão ou sem divisão, ou um interruptor não reconhecido como tomada",
     ed_exclude: "Tomadas a excluir",
+    locked: "Bloqueada: não pode ser comutada a partir do cartão",
+    ed_read_only: "Só de leitura",
+    ed_read_only_helper: "As tomadas mostram o estado e o consumo, mas não podem ser ligadas ou desligadas a partir do cartão",
+    ed_locked: "Tomadas bloqueadas",
+    ed_locked_helper: "O estado e o consumo continuam visíveis; um toque abre os detalhes e «Desligar tudo» deixa-as ligadas (router, frigorífico)",
     ed_entities_helper: "Substitui a deteção automática: IDs de entidade, ou {entity, name, icon, power}, sendo power a entidade do seu sensor de potência",
   },
   pl: {
@@ -227,6 +272,11 @@ const RW_I18N = {
     ed_include: "Gniazdka i przełączniki do dodania",
     ed_include_helper: "Z innego pomieszczenia lub bez pomieszczenia albo przełącznik nierozpoznany jako gniazdko",
     ed_exclude: "Gniazdka do wykluczenia",
+    locked: "Zablokowane: nie można przełączyć z karty",
+    ed_read_only: "Tylko odczyt",
+    ed_read_only_helper: "Gniazdka pokazują stan i pobór mocy, ale nie można ich włączyć ani wyłączyć z karty",
+    ed_locked: "Zablokowane gniazdka",
+    ed_locked_helper: "Stan i pobór mocy pozostają widoczne; dotknięcie otwiera szczegóły, a „Wyłącz wszystko” zostawia je włączone (router, lodówka)",
     ed_entities_helper: "Zastępuje automatyczne wykrywanie: identyfikatory encji lub {entity, name, icon, power}, gdzie power to encja czujnika mocy gniazdka",
   },
   ro: {
@@ -249,6 +299,11 @@ const RW_I18N = {
     ed_include: "Prize și întrerupătoare de adăugat",
     ed_include_helper: "Din altă cameră sau fără cameră, ori un întrerupător nerecunoscut ca priză",
     ed_exclude: "Prize excluse",
+    locked: "Blocată: nu poate fi comutată din card",
+    ed_read_only: "Doar citire",
+    ed_read_only_helper: "Prizele își arată starea și consumul, dar nu pot fi pornite sau oprite din card",
+    ed_locked: "Prize blocate",
+    ed_locked_helper: "Starea și consumul rămân vizibile; o atingere deschide detaliile, iar „Oprește tot” le lasă pornite (router, frigider)",
     ed_entities_helper: "Înlocuiește detectarea automată: ID-uri de entitate sau {entity, name, icon, power}, power fiind entitatea senzorului său de putere",
   },
   da: {
@@ -271,6 +326,11 @@ const RW_I18N = {
     ed_include: "Stikkontakter og kontakter, der tilføjes",
     ed_include_helper: "Fra et andet rum eller uden rum, eller en kontakt, der ikke genkendes som stikkontakt",
     ed_exclude: "Stikkontakter, der udelades",
+    locked: "Låst: kan ikke slås til eller fra fra kortet",
+    ed_read_only: "Skrivebeskyttet",
+    ed_read_only_helper: "Stikkontakterne viser tilstand og forbrug, men kan ikke slås til eller fra fra kortet",
+    ed_locked: "Låste stikkontakter",
+    ed_locked_helper: "Tilstand og forbrug vises stadig; et tryk åbner detaljerne, og “Sluk alt” lader dem være tændt (router, køleskab)",
     ed_entities_helper: "Erstatter den automatiske registrering: enheds-id'er eller {entity, name, icon, power}, hvor power er enheden for dens effektsensor",
   },
   sv: {
@@ -293,6 +353,11 @@ const RW_I18N = {
     ed_include: "Uttag och brytare att lägga till",
     ed_include_helper: "Från ett annat rum eller utan rum, eller en brytare som inte känns igen som uttag",
     ed_exclude: "Uttag att utesluta",
+    locked: "Låst: kan inte slås på eller av från kortet",
+    ed_read_only: "Skrivskyddad",
+    ed_read_only_helper: "Uttagen visar tillstånd och förbrukning men kan inte slås på eller av från kortet",
+    ed_locked: "Låsta uttag",
+    ed_locked_helper: "Tillstånd och förbrukning visas fortfarande; ett tryck öppnar detaljerna och ”Stäng av allt” låter dem vara på (router, kylskåp)",
     ed_entities_helper: "Ersätter den automatiska identifieringen: entitets-ID:n eller {entity, name, icon, power}, där power är entiteten för dess effektsensor",
   },
   bg: {
@@ -315,6 +380,11 @@ const RW_I18N = {
     ed_include: "Контакти и ключове за добавяне",
     ed_include_helper: "От друга стая или без стая, или ключ, който не е разпознат като контакт",
     ed_exclude: "Контакти за пропускане",
+    locked: "Заключен: не може да се превключва от картата",
+    ed_read_only: "Само за четене",
+    ed_read_only_helper: "Контактите показват състоянието и консумацията си, но не могат да се включват или изключват от картата",
+    ed_locked: "Заключени контакти",
+    ed_locked_helper: "Състоянието и консумацията остават видими; докосване отваря детайлите, а „Изключи всичко“ ги оставя включени (рутер, хладилник)",
     ed_entities_helper: "Заменя автоматичното откриване: ID на обекти или {entity, name, icon, power}, където power е обектът на сензора му за мощност",
   },
   ru: {
@@ -337,6 +407,11 @@ const RW_I18N = {
     ed_include: "Добавить розетки и выключатели",
     ed_include_helper: "Из другой комнаты или без комнаты, либо выключатель, не распознанный как розетка",
     ed_exclude: "Исключить розетки",
+    locked: "Заблокировано: нельзя переключить с карточки",
+    ed_read_only: "Только чтение",
+    ed_read_only_helper: "Розетки показывают состояние и потребление, но их нельзя включить или выключить с карточки",
+    ed_locked: "Заблокированные розетки",
+    ed_locked_helper: "Состояние и потребление остаются видны; нажатие открывает подробности, а «Выключить всё» их не выключает (роутер, холодильник)",
     ed_entities_helper: "Заменяет автоматическое обнаружение: ID объектов или {entity, name, icon, power}, где power — объект её датчика мощности",
   },
   uk: {
@@ -359,6 +434,11 @@ const RW_I18N = {
     ed_include: "Додати розетки й вимикачі",
     ed_include_helper: "З іншої кімнати або без кімнати, або вимикач, не розпізнаний як розетка",
     ed_exclude: "Виключити розетки",
+    locked: "Заблоковано: не можна перемкнути з картки",
+    ed_read_only: "Лише читання",
+    ed_read_only_helper: "Розетки показують стан і споживання, але їх не можна ввімкнути чи вимкнути з картки",
+    ed_locked: "Заблоковані розетки",
+    ed_locked_helper: "Стан і споживання лишаються видимими; натискання відкриває подробиці, а «Вимкнути все» їх не вимикає (роутер, холодильник)",
     ed_entities_helper: "Замінює автоматичне виявлення: ID сутностей або {entity, name, icon, power}, де power — сутність її датчика потужності",
   },
   hu: {
@@ -381,6 +461,11 @@ const RW_I18N = {
     ed_include: "Hozzáadandó konnektorok és kapcsolók",
     ed_include_helper: "Másik helyiségből vagy helyiség nélkül, illetve konnektorként fel nem ismert kapcsoló",
     ed_exclude: "Kihagyott konnektorok",
+    locked: "Zárolva: a kártyáról nem kapcsolható",
+    ed_read_only: "Csak olvasható",
+    ed_read_only_helper: "A konnektorok mutatják állapotukat és fogyasztásukat, de a kártyáról nem kapcsolhatók",
+    ed_locked: "Zárolt konnektorok",
+    ed_locked_helper: "Állapotuk és fogyasztásuk látható marad; egy koppintás megnyitja a részleteket, a „Minden kikapcsolása” bekapcsolva hagyja őket (router, hűtő)",
     ed_entities_helper: "Felülírja az automatikus felismerést: entitásazonosítók vagy {entity, name, icon, power}, ahol power a konnektor teljesítményérzékelőjének entitása",
   },
   sk: {
@@ -403,6 +488,11 @@ const RW_I18N = {
     ed_include: "Zásuvky a vypínače na pridanie",
     ed_include_helper: "Z inej miestnosti alebo bez miestnosti, alebo vypínač nerozpoznaný ako zásuvka",
     ed_exclude: "Vynechané zásuvky",
+    locked: "Zamknutá: z karty sa nedá prepnúť",
+    ed_read_only: "Iba na čítanie",
+    ed_read_only_helper: "Zásuvky zobrazujú stav a spotrebu, ale z karty sa nedajú zapnúť ani vypnúť",
+    ed_locked: "Zamknuté zásuvky",
+    ed_locked_helper: "Stav a spotreba zostávajú viditeľné; ťuknutie otvorí podrobnosti a „Vypnúť všetko“ ich nechá zapnuté (router, chladnička)",
     ed_entities_helper: "Nahrádza automatické vyhľadávanie: ID entít alebo {entity, name, icon, power}, kde power je entita jej senzora výkonu",
   },
   cs: {
@@ -425,6 +515,11 @@ const RW_I18N = {
     ed_include: "Zásuvky a vypínače k přidání",
     ed_include_helper: "Z jiné místnosti nebo bez místnosti, nebo vypínač nerozpoznaný jako zásuvka",
     ed_exclude: "Vynechané zásuvky",
+    locked: "Zamčená: z karty ji nelze přepnout",
+    ed_read_only: "Jen pro čtení",
+    ed_read_only_helper: "Zásuvky zobrazují stav a spotřebu, ale z karty je nelze zapnout ani vypnout",
+    ed_locked: "Zamčené zásuvky",
+    ed_locked_helper: "Stav a spotřeba zůstávají vidět; klepnutí otevře podrobnosti a „Vypnout vše“ je nechá zapnuté (router, lednice)",
     ed_entities_helper: "Nahrazuje automatické vyhledávání: ID entit nebo {entity, name, icon, power}, kde power je entita jejího senzoru výkonu",
   },
   sl: {
@@ -447,6 +542,11 @@ const RW_I18N = {
     ed_include: "Vtičnice in stikala za dodajanje",
     ed_include_helper: "Iz drugega prostora ali brez prostora ali stikalo, ki ni prepoznano kot vtičnica",
     ed_exclude: "Izpuščene vtičnice",
+    locked: "Zaklenjena: ni je mogoče preklopiti s kartice",
+    ed_read_only: "Samo za branje",
+    ed_read_only_helper: "Vtičnice prikazujejo stanje in porabo, vendar jih s kartice ni mogoče vklopiti ali izklopiti",
+    ed_locked: "Zaklenjene vtičnice",
+    ed_locked_helper: "Stanje in poraba ostaneta vidna; dotik odpre podrobnosti, »Izklopi vse« pa jih pusti vklopljene (usmerjevalnik, hladilnik)",
     ed_entities_helper: "Nadomesti samodejno zaznavanje: ID-ji entitet ali {entity, name, icon, power}, kjer je power entiteta njenega senzorja moči",
   },
   lv: {
@@ -469,6 +569,11 @@ const RW_I18N = {
     ed_include: "Pievienojamās kontaktligzdas un slēdži",
     ed_include_helper: "No citas telpas vai bez telpas, vai slēdzis, kas nav atpazīts kā kontaktligzda",
     ed_exclude: "Izslēdzamās kontaktligzdas",
+    locked: "Bloķēta: no kartītes to nevar pārslēgt",
+    ed_read_only: "Tikai lasīšanai",
+    ed_read_only_helper: "Kontaktligzdas rāda stāvokli un patēriņu, bet no kartītes tās nevar ieslēgt vai izslēgt",
+    ed_locked: "Bloķētās kontaktligzdas",
+    ed_locked_helper: "Stāvoklis un patēriņš paliek redzami; pieskāriens atver detaļas, un “Izslēgt visu” tās atstāj ieslēgtas (maršrutētājs, ledusskapis)",
     ed_entities_helper: "Aizstāj automātisko noteikšanu: vienību ID vai {entity, name, icon, power}, kur power ir tās jaudas sensora vienība",
   },
   el: {
@@ -491,6 +596,11 @@ const RW_I18N = {
     ed_include: "Πρίζες και διακόπτες προς προσθήκη",
     ed_include_helper: "Από άλλο δωμάτιο ή χωρίς δωμάτιο, ή διακόπτης που δεν αναγνωρίζεται ως πρίζα",
     ed_exclude: "Πρίζες προς εξαίρεση",
+    locked: "Κλειδωμένη: δεν αλλάζει κατάσταση από την κάρτα",
+    ed_read_only: "Μόνο ανάγνωση",
+    ed_read_only_helper: "Οι πρίζες δείχνουν κατάσταση και κατανάλωση, αλλά δεν ανάβουν ούτε σβήνουν από την κάρτα",
+    ed_locked: "Κλειδωμένες πρίζες",
+    ed_locked_helper: "Η κατάσταση και η κατανάλωση παραμένουν ορατές· ένα πάτημα ανοίγει τις λεπτομέρειες και το «Απενεργοποίηση όλων» τις αφήνει αναμμένες (router, ψυγείο)",
     ed_entities_helper: "Αντικαθιστά τον αυτόματο εντοπισμό: αναγνωριστικά οντοτήτων ή {entity, name, icon, power}, όπου power η οντότητα του αισθητήρα ισχύος της",
   },
 };
@@ -520,8 +630,18 @@ class RoomSwitchCard extends RcToggleCard {
     show_power: true,
     overload_power: RW_OVERLOAD_W,
     all_off_button: false,
+    read_only: false,
+    locked: [],
     exclude: [],
   };
+
+  // A plug that cannot be switched from the card (#170): every plug with `read_only`, or one listed in `locked` (the
+  // router, a fridge, a camera). It keeps its state and power draw; a tap opens its details, and the
+  // turn-everything-off pill leaves it on.
+  _isLocked(id) {
+    const c = this._config || {};
+    return c.read_only === true || (Array.isArray(c.locked) && c.locked.includes(id));
+  }
 
   _candidate(id) {
     return rcMatchPlug(this._hass, id);
@@ -542,6 +662,7 @@ class RoomSwitchCard extends RcToggleCard {
           id: e.entity,
           on,
           unavailable,
+          locked: this._isLocked(e.entity),
           watts,
           sensor,
           name: e.name ?? rcCleanName(st.attributes.friendly_name, areaName, RW_PREFIX, RW_SUFFIX),
@@ -560,11 +681,21 @@ class RoomSwitchCard extends RcToggleCard {
   }
 
   _sigOf(i) {
-    return [i.id, i.on, i.unavailable, i.watts == null ? null : Math.round(i.watts), i.name, i.icon];
+    return [i.id, i.on, i.unavailable, i.locked, i.watts == null ? null : Math.round(i.watts), i.name, i.icon];
   }
 
   _tileOf(i) {
-    return this._tile(i, { state: rcEsc(i.state) });
+    return this._tile(i, {
+      cls: i.locked ? " locked" : "",
+      extra: i.locked ? `<ha-icon class="lock" icon="mdi:lock" title="${rcEsc(this._t("locked"))}"></ha-icon>` : "",
+      state: rcEsc(i.state),
+    });
+  }
+
+  // Tap toggles, unless the plug is locked: then, like a hold, it opens the details.
+  _bindTile(el, item) {
+    if (!item?.locked) return super._bindTile(el, item);
+    this._bindPress(el, { onTap: () => rcMoreInfo(this, el.dataset.id), onHold: () => rcMoreInfo(this, el.dataset.id) });
   }
 
   // Total power of the plugs that are on (null when none reports it).
@@ -609,21 +740,34 @@ class RoomSwitchCard extends RcToggleCard {
     .tile { --t: var(--rc-plug); }
     .tile.off { --t: var(--rc-idle); }
     .tile.off .ic { background: color-mix(in srgb, var(--t) 12%, transparent); }
+    .tile .lock { position: absolute; top: 4px; right: 4px; --mdc-icon-size: 14px; color: var(--secondary-text-color); opacity: .8; }
   `;
 }
 
 // ── Editor ───────────────────────────────────────────────────────────────────
+// The plugs that cannot be switched (`locked`), picked among those the card shows.
+const rwLockedField = (card, hass, config) => {
+  const ids =
+    hass && (config?.area || config?.include?.length || config?.entities?.length)
+      ? rcProbe(card, hass, { ...config, locked: [] })
+          ._entries()
+          .map((e) => e.entity)
+      : [];
+  return rcEntitiesField("locked", ids);
+};
+
 const RoomSwitchCardEditor = rcEditor({
   card: RoomSwitchCard,
-  helpers: ["title", "navigation_path", "layout", "only_on", "hide_when_off", "show_power", "overload_power", "all_off_button", "include", "names", ...RC_ADVANCED_HELPERS],
+  helpers: ["title", "navigation_path", "layout", "only_on", "hide_when_off", "show_power", "overload_power", "all_off_button", "read_only", "include", "locked", "names", ...RC_ADVANCED_HELPERS],
   schema: (lang, hass, config) => [
     ...rcAreaFields(true),
     rcLayoutField(RW_I18N, lang),
-    ...rcBooleans("show_title", "only_on", "hide_when_off", "show_power", "all_off_button"),
+    ...rcBooleans("show_title", "only_on", "hide_when_off", "show_power", "all_off_button", "read_only"),
     { name: "overload_power", selector: { number: { min: 0, step: 100, mode: "box", unit_of_measurement: "W" } } },
     ...rcIllustrationFields(RW_I18N, lang, true),
     ...rcIncludeField(RoomSwitchCard, hass, config),
     ...rcExcludeField(RoomSwitchCard, hass, config),
+    ...rwLockedField(RoomSwitchCard, hass, config),
     ...rcRenameField(RoomSwitchCard, hass, config),
     ...rcAdvanced(RW_I18N, lang, "entities", "language"),
   ],
@@ -648,15 +792,16 @@ class RoomSwitchMiniCard extends rcToggleMini(RoomSwitchCard, "room-switch-mini-
 
 const RoomSwitchMiniCardEditor = rcEditor({
   card: RoomSwitchMiniCard,
-  helpers: ["title", "navigation_path", "layout", "columns", "only_on", "hide_when_off", "show_power", "overload_power", "all_off_button", "zoom", "include", "names", ...RC_ADVANCED_HELPERS],
+  helpers: ["title", "navigation_path", "layout", "columns", "only_on", "hide_when_off", "show_power", "overload_power", "all_off_button", "read_only", "zoom", "include", "locked", "names", ...RC_ADVANCED_HELPERS],
   schema: (lang, hass, config) => [
     ...rcAreaFields(true),
     rcLayoutField(RW_I18N, lang),
-    ...rcBooleans("show_title", "only_on", "hide_when_off", "show_power", "all_off_button", "zoom"),
+    ...rcBooleans("show_title", "only_on", "hide_when_off", "show_power", "all_off_button", "read_only", "zoom"),
     { name: "overload_power", selector: { number: { min: 0, step: 100, mode: "box", unit_of_measurement: "W" } } },
     ...rcIllustrationFields(RW_I18N, lang, true),
     ...rcIncludeField(RoomSwitchMiniCard, hass, config),
     ...rcExcludeField(RoomSwitchMiniCard, hass, config),
+    ...rwLockedField(RoomSwitchMiniCard, hass, config),
     ...rcRenameField(RoomSwitchMiniCard, hass, config),
     ...rcAdvanced(RW_I18N, lang, "entities", "language"),
   ],

@@ -466,7 +466,7 @@ export class RcCard extends HTMLElement {
   // The "turn everything off" button of the header (full card) or of the status (mini card).
   _allOff(ev) {
     ev.stopPropagation();
-    const ids = (this._items || []).filter((i) => i.on).map((i) => i.id);
+    const ids = (this._items || []).filter((i) => i.on && !i.locked).map((i) => i.id);
     if (!ids.length) return;
     // A host card may ask first (the Overview confirms before turning plugs off); otherwise off at once.
     if (this._confirmOff) this._confirmOff(ids);
@@ -611,7 +611,7 @@ export class RcToggleCard extends RcCard {
       shown,
       icon: lit.length ? onIcon : offIcon,
       status: status + this._statusExtra(lit),
-      allOff: c.all_off_button && lit.length > 0,
+      allOff: c.all_off_button && lit.some((i) => !i.locked),
     };
   }
 

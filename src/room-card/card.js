@@ -88,6 +88,9 @@ export class RoomCard extends RcCard {
         title: titleOf(key),
         include: inc[key] || [],
         ...(key === "sensors" && c.presence !== undefined ? { presence: c.presence } : {}),
+        // Plugs that cannot be switched (#170): `locked` ones, or all of them with `read_only`.
+        ...(key === "plugs" && Array.isArray(c.locked) ? { locked: c.locked } : {}),
+        ...(key === "plugs" && c.read_only === true ? { read_only: true } : {}),
       };
     }
     if (c.show_environment !== false) {
