@@ -168,6 +168,7 @@ Replace the dashboard URL prefix with yours (for example `/lovelace`). The last 
 - Plugs that are on listed first, the most power-hungry first
 - **Tap** a plug to toggle it, **hold** it to open its details and history (the Home Assistant more-info dialog, its *History* tab included — no need to go through settings or the entity list; keyboard: Enter or Space, Shift+Enter or the context-menu key)
 - Optional power button on the status pill to turn every plug of the room off (`all_off_button`, off by default: a plug may feed a camera or a network switch)
+- Protect critical plugs (the router, a fridge): `locked` plugs, or every plug with `read_only`, keep their state and power draw but cannot be switched from the card — a tap opens their details, and the power button leaves them on (`locked` takes entity IDs, `{entity}` items or a single ID)
 - Plugs found by device class `outlet`, or by a name that says so (*Prise Terrasse*, *Desk Plug*); switches driving a light are left to [room-lights-card](#lights)
 - Clean names: the `Prise` / `Plug` prefix or suffix and the area name are removed (*Prise Machine à café* → *Machine à café*)
 - Show only the plugs that are on (`only_on`), or hide the whole card when everything is off (`hide_when_off`)
@@ -182,7 +183,7 @@ Replace the dashboard URL prefix with yours (for example `/lovelace`). The last 
 - With `all_off_button: true`, the status doubles as a power button turning every plug of the room off (off by default, like the Plugs card)
 - On the second line, a pill with its name and power draw for each plug that is on (*Coffee Machine 1.2 kW*), the icon alone for the others (`only_on` hides them)
 - **Zoom** button (top right) switches the card to the full [Plugs card](#plugs) and back, as does a click anywhere else (`zoom: false` removes it)
-- Same discovery and options as the Plugs card: `only_on`, `hide_when_off`, `show_power`, `overload_power`, `include` / `exclude`, `navigation_path`
+- Same discovery and options as the Plugs card: `only_on`, `hide_when_off`, `show_power`, `overload_power`, `include` / `exclude`, `locked` / `read_only`, `navigation_path`
 - Tap a plug to open its details and history
 
 ### Environment
@@ -359,6 +360,7 @@ rooms:
 | `illustration_theme` | ❌ | `auto` | `auto` (follows the Home Assistant theme: night with a dark theme, day with a light theme), `day` or `night` |
 | `all_off_button` | ❌ | `true` | Tapping the lights chip of the header turns every light the card counts off |
 | `plugs_off_button` | ❌ | `false` | Tapping the plugs chip of the header opens a confirmation listing every plug the card counts that is on, and turns them off on OK (Cancel, Escape or a tap outside do nothing); the Plugs card of the room details gets its turn-everything-off pill too, behind the same confirmation. Off by default: a plug may feed a camera or a network switch, leave those out with `exclude` |
+| `locked` | ❌ | — | Plugs the plugs chip of the header never turns off (the router, a fridge), also `locked` in the Plugs card of the room details: their state and power draw still count. YAML only ([#170](https://github.com/juju35/ha-room-card/issues/170)) |
 | `exclude_areas` | ❌ | — | Rooms left out; the visual editor only offers the rooms the card finds |
 | `exclude` | ❌ | — | Entities left out of the tiles, the totals and the room details (power sensors included); the visual editor only offers the entities the card counts in the rooms it shows |
 | `rooms` | ❌ | — | Room order and overrides, see below; the other rooms follow |
@@ -440,6 +442,8 @@ In addition to the [common options](#common-options) (`area`, `include`, `title`
 | `hide_status` | ❌ | — | Statuses left out of the header, the pill showing only for the others: `quiet` (*All quiet*), `lights_on`, `occupied`, `open` (a door or window open, a sensor unavailable), `too_cold`, `too_hot`, `too_dry`, `too_humid`, `high_co2` (*Ventilate*), `poor_air`, `noisy`; e.g. `hide_status: [quiet]`. An alert (a jammed lock, a reading at alert level) always shows; the badge's colour and tooltip still follow the status |
 | `auto_indicators` | ❌ | `true` | Indicators found in the room: a lock unlocked or jammed, heating, cooling, covers open, playing, an appliance running |
 | `confirm_unlock` | ❌ | `false` | Locks section: unlock on a second tap within 3 s, as opening the latch always does |
+| `locked` | ❌ | — | Plugs that cannot be switched from the card, their state and power draw still shown, as on the [Plugs card](#plugs); one listed in `custom_entities` shows its state in the More section, with no toggle (YAML only, [#170](https://github.com/juju35/ha-room-card/issues/170)) |
+| `read_only` | ❌ | `false` | Plugs section: no plug can be switched from the card (YAML only) |
 | `indicators` | ❌ | — | Your own indicators, each `{entity, icon, color, label, state, state_not, above, below, show_state}`: shown while the entity is active (on, open, playing, heat… — or while `state` / `state_not` / `above` / `below` say so), coloured `red`, `orange`, `yellow`, `green`, `blue`, `purple`, `grey` or any CSS colour, with its state as text when `show_state: true` (YAML only) |
 
 `include` items go to the section of their kind: a `light`, or a `switch` named like a light, to Lights; any other `switch` to Plugs; a `binary_sensor` or an `input_boolean` to Sensors; a `sensor` reading (temperature, humidity…) to the environment line, any other `sensor` (a template's text state, say) to Sensors, which shows its state as it is (the visual editor offers the readings and the sensors with no unit); a `lock` to Locks, a `climate` to Climate, a `cover` to Covers, a `media_player` to Media. Each section follows the options of its own card at their defaults (the Lights pill turns the lights off, the Plugs pill does not).
@@ -655,8 +659,11 @@ only_on: false
 hide_when_off: false
 show_power: true
 all_off_button: false
-exclude:
+read_only: false
+locked:
   - switch.living_room_router
+exclude:
+  - switch.living_room_fan
 ```
 
 #### Explicit plugs
@@ -681,6 +688,8 @@ In addition to the [common options](#common-options):
 |---|---|---|---|
 | `show_power` | ❌ | `true` | Power draw of each plug and total in the header |
 | `overload_power` | ❌ | `3000` | Total power of the plugs (W) from which the header warns of an overload; `0` never warns |
+| `locked` | ❌ | — | Plugs that cannot be switched from the card (the router, a fridge, a camera): they keep their state and power draw, show a lock, a tap opens their details like a hold, and the `all_off_button` pill leaves them on ([#170](https://github.com/juju35/ha-room-card/issues/170)) |
+| `read_only` | ❌ | `false` | Every plug of the card is `locked`: the card only shows their state and power draw |
 
 From `overload_power` (3 kW by default) drawn by the plugs together, the header icon turns amber and the illustration's electrical panel shows an overload.
 

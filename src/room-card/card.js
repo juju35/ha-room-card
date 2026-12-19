@@ -78,6 +78,8 @@ export class RoomCard extends RcCard {
           ...(key === "locks" && c.confirm_unlock === true ? { confirm_unlock: true } : {}),
           include: inc[key] || [],
           ...(key === "custom" ? { entities: c.custom_entities } : {}),
+          // A locked plug listed in the More section shows its state, no toggle (#170).
+          ...(key === "custom" && rcLockedIds(c.locked).length ? { locked: rcLockedIds(c.locked) } : {}),
         };
         continue;
       }
@@ -88,6 +90,9 @@ export class RoomCard extends RcCard {
         title: titleOf(key),
         include: inc[key] || [],
         ...(key === "sensors" && c.presence !== undefined ? { presence: c.presence } : {}),
+        // Plugs that cannot be switched (#170): `locked` ones, or all of them with `read_only`.
+        ...(key === "plugs" && rcLockedIds(c.locked).length ? { locked: rcLockedIds(c.locked) } : {}),
+        ...(key === "plugs" && c.read_only === true ? { read_only: true } : {}),
       };
     }
     if (c.show_environment !== false) {

@@ -121,3 +121,7 @@ export const rcBindFold = (card, head, opts) => {
     opts,
   );
 };
+
+// The entity IDs of a `locked` option (#170): a list of IDs or `{entity}` items, or a single ID; anything else, none.
+export const rcLockedIds = (v) =>
+  (Array.isArray(v) ? v : v == null ? [] : [v]).map((e) => (typeof e === "string" ? e : e?.entity)).filter((id) => typeof id === "string" && id);
