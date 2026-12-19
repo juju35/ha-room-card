@@ -52,7 +52,7 @@ All the cards share the same look (header with a status pill, compact tiles), a 
 - **Long press** a room's lights chip to set its lights (brightness, white, colours) in a popup at the top of the card
 - **Tap** the lights chip of the header to turn every light the card counts off (`all_off_button`), and the plugs chip to turn every plug off once confirmed in a popup listing them (`plugs_off_button`, off by default: a plug may feed a camera or a network switch)
 - **Tap** a room to unfold its details at the top of the card: the Sensors, Lights and Plugs cards of that room — or its whole [Room card](#room) with `details: room`; tap it again or anywhere else to fold it back; `names` renames entities there
-- Automatic discovery: every area with door, window or presence sensors, lights or plugs becomes a room, with an icon picked from its name
+- Automatic discovery: every area with door, window or presence sensors, lights, plugs, covers, climate entities or temperature / humidity readings becomes a room, with an icon picked from its name; so does every area listed under `rooms` ([#168](https://github.com/juju35/ha-room-card/issues/168))
 - Same rules as the room cards: hidden entities are skipped, and so are light groups and the configuration and diagnostic entities of lights and plugs (door, window and presence sensors count whatever their category); light switches count as lights
 - Only the rooms with something open, on, detected or unavailable show; the **detail** button (top right) shows every room, and back, as does a click anywhere else (`zoom: false`: every room, always, no button); `sort: state` lists the rooms needing attention first
 
@@ -351,7 +351,7 @@ rooms:
 | `show_environment` | ❌ | `true` | The room's mean temperature and humidity under its state, coloured when they need a look |
 | `auto_indicators` | ❌ | `true` | The Room card's indicators among the tile's chips: a lock unlocked or jammed, heating, cooling, covers open, playing, an appliance running |
 | `power` | ❌ | `all` | `all`: the room's power draw is the sum of every power sensor of the room, in a chip of its own on the tile and in the header — a sensor whose *Upstream device* in the Energy dashboard is measured in the same room is already in that figure and is not counted twice; leave others out with `exclude`; `plugs`: the plugs on only, as before 2.11 |
-| `details` | ❌ | `cards` | What a tap on a room unfolds: `cards` (its Sensors, Lights and Plugs cards) or `room` (its [Room card](#room), every section) |
+| `details` | ❌ | `cards` | What a tap on a room unfolds: `cards` (its Sensors, Lights and Plugs cards) or `room` (its [Room card](#room), every section); a room with none of the three (covers, climate or readings only) always unfolds its Room card |
 | `names` | ❌ | — | Rename entities in the room details (`names: {light.kitchen: "Ceiling"}`), as on the room cards; also in the plugs confirmation. YAML only |
 | `presence` | ❌ | `true` | Include the presence and motion sensors, camera detections included (pets never, vehicles only in outdoor rooms) |
 | `zoom` | ❌ | `true` | Show only the rooms with something open, on or detected, with a detail button showing every room; `false` shows every room, always |
@@ -374,7 +374,7 @@ rooms:
 | `picture` | A photo of the room in the tile's round badge, in place of the icon (ringed in the colour of the room's state): a URL or a `/local/` path, or `area` for the area's own picture ([#131](https://github.com/juju35/ha-room-card/issues/131)) |
 | `navigation_path` | Dashboard opened on tap instead of the details, e.g. `/dashboard-home/office` |
 | `outdoor` | Outdoor room (camera vehicle detections count); defaults to a guess from the area name |
-| `include` | Entities added to the room: from another room, without one, or not recognised (a template gate with no area nor device class, say); each item is an entity ID or `{entity, name, icon}`. They count in this room only, in its tile, the totals and its details, sorted by domain whatever their device class: a `binary_sensor` is an opening (a presence one, with a presence or motion class, unless `presence: false`), a `light` a light, a `switch` a light when named as one and a plug otherwise, a power `sensor` counts in the room's power draw; other domains are left out. YAML only |
+| `include` | Entities added to the room: from another room, without one, or not recognised (a template gate with no area nor device class, say); each item is an entity ID or `{entity, name, icon}`. They count in this room only, in its tile, the totals and its details, sorted by domain whatever their device class: a `binary_sensor` is an opening (a presence one, with a presence or motion class, unless `presence: false`), a `light` a light, a `switch` a light when named as one and a plug otherwise, a power `sensor` counts in the room's power draw; other domains (a `cover`, a temperature `sensor`…) are not counted, but still make the room show. YAML only |
 
 ### Room
 
@@ -1054,7 +1054,7 @@ The card goes through every entity with an area (set on the entity or on its dev
 - **Lights**: every `light` except light groups, and every `switch` whose name contains *lumière*, *lampe*, *lamp*, *light*, *veilleuse* or *guirlande*
 - **Plugs**: every other `switch` with device class `outlet`, or whose name contains *prise*, *multiprise*, *plug*, *outlet* or *socket*, with the power sensor of the same device
 
-Hidden entities are skipped, and so are the configuration and diagnostic entities of lights and plugs (an indicator LED, say); door, window and presence sensors count whatever their entity category, like on the Sensors card. A room is shown when it has at least one of them. A room's `include` adds entities the discovery misses (no area, no recognised device class), counted in that room only.
+Hidden entities are skipped, and so are the configuration and diagnostic entities of lights and plugs (an indicator LED, say); door, window and presence sensors count whatever their entity category, like on the Sensors card. A room is shown when it has at least one of them, a cover, a climate entity (both shown as indicators) or a temperature / humidity reading — or when it is listed under `rooms` ([#168](https://github.com/juju35/ha-room-card/issues/168)). A room's `include` adds entities the discovery misses (no area, no recognised device class), counted in that room only.
 
 A tile shows the most important state of the room: open doors and windows, then presence, otherwise *All closed* (or *All quiet* for a room without door or window sensors). The details of a room are the Sensors, Lights and Plugs cards of that area, for the kinds of entities the room has.
 

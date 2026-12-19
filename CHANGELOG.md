@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.15.5 - 2026-12-19
+
+### Fixes
+- Overview: a room with only covers, climate entities or temperature / humidity readings now gets its tile, and so does any room listed under `rooms`; tapping a room with no sensors, lights nor plugs unfolds its Room card (#168).
+
 ## 2.15.4 - 2026-12-19
 
 ### Fixes

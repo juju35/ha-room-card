@@ -187,6 +187,47 @@ test("the Overview counts a room's `include` there only, sorted by domain whatev
   assert.ok(byTag("kitchen", "room-sensors-card").exclude.includes("binary_sensor.motion"));
 });
 
+test("the Overview gives a tile to a room with only covers, climate, readings or a listed area, its Room card as details (#168)", () => {
+  const hass = makeHass();
+  const st = (entity_id, state, attributes = {}) => ({ entity_id, state, attributes, last_changed: "2026-01-01T00:00:00Z" });
+  for (const [id, name] of [["bedroom", "Bedroom"], ["office", "Office"], ["attic", "Attic"], ["loft", "Loft"], ["empty", "Empty"]]) {
+    hass.areas[id] = { area_id: id, name };
+  }
+  hass.entities["cover.bedroom_shutter"] = { area_id: "bedroom" };
+  hass.states["cover.bedroom_shutter"] = st("cover.bedroom_shutter", "open", { friendly_name: "Shutter" });
+  hass.entities["climate.office"] = { area_id: "office" };
+  hass.states["climate.office"] = st("climate.office", "heat", { friendly_name: "Office" });
+  hass.entities["cover.hidden"] = { area_id: "empty", hidden: true };
+  hass.states["cover.hidden"] = st("cover.hidden", "open", {});
+  hass.entities["sensor.loft_temperature"] = { area_id: "loft" };
+  hass.states["sensor.loft_temperature"] = st("sensor.loft_temperature", "12", { device_class: "temperature", unit_of_measurement: "°C", state_class: "measurement" });
+  const overview = new cards["room-overview-card"]();
+  overview._config = {
+    ...cards["room-overview-card"].defaults,
+    zoom: false,
+    rooms: [{ area: "attic" }],
+  };
+  overview._hass = hass;
+  const found = ids(overview._collect());
+  for (const id of ["kitchen", "bedroom", "office", "attic", "loft"]) assert.ok(found.includes(id), `${id} has no tile`);
+  // A hidden cover makes no room.
+  assert.ok(!found.includes("empty"));
+  // `exclude` and `exclude_areas` still leave them out.
+  overview._config = { ...overview._config, exclude: ["cover.bedroom_shutter"], exclude_areas: ["office"] };
+  overview._memo = {};
+  const left = ids(overview._collect());
+  assert.ok(!left.includes("bedroom") && !left.includes("office"));
+  // The details of a room with nothing but a cover: its Room card, which shows the covers.
+  overview._config = { ...cards["room-overview-card"].defaults, zoom: false };
+  overview._memo = {};
+  const panel = fakeNode();
+  overview.shadowRoot = { ...fakeNode(), querySelector: (q) => (q === ".panel" ? panel : null) };
+  overview._rooms = overview._collect();
+  overview._openArea = "bedroom";
+  overview._fillPanel();
+  assert.deepEqual([...panel.children].map((el) => el._config.type), ["custom:room-card"]);
+});
+
 test("the Overview: a room's `picture` takes the place of its icon in the tile (#131)", () => {
   const hass = makeHass();
   hass.areas.kitchen = { ...hass.areas.kitchen, picture: "/api/image/serve/k/512x512" };
