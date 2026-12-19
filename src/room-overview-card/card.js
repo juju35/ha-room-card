@@ -241,16 +241,19 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
   _controlAreas() {
     const h = this._hass;
     const c = this._config;
-    return rcMemo((this._memo ||= {}), "controlAreas", [c, h.entities, h.devices], () => {
+    // The registries give each entity's area (scanned again only when they change); whether it has a state is checked
+    // on every update, so an entity whose state comes after the registry still makes its room.
+    const found = rcMemo((this._memo ||= {}), "controlAreas", [c, h.entities, h.devices], () => {
       const excluded = new Set(c.exclude || []);
-      const out = new Set();
+      const out = [];
       for (const [id, r] of Object.entries(h.entities || {})) {
-        if (r.hidden || excluded.has(id) || !/^(cover|climate)\./.test(id) || !h.states[id]) continue;
+        if (r.hidden || excluded.has(id) || !/^(cover|climate)\./.test(id)) continue;
         const aid = this._areaOf(id);
-        if (aid) out.add(aid);
+        if (aid) out.push([id, aid]);
       }
-      return [...out];
+      return out;
     });
+    return [...new Set(found.filter(([id]) => h.states[id]).map(([, aid]) => aid))];
   }
 
   // Each room's temperature and humidity (#142), the mean of its ambient sensors as the Environment overview finds
@@ -689,13 +692,15 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
       const list = rcIncludesOf(this._included || new Map(), x.id, (id) => ids.has(id));
       return list.length ? { include: list } : {};
     };
-    // `details: room` (#142): the room's Room card instead, every section of it, the room's `include` items with it.
+    // `details: room` (#142): the room's Room card instead, every section of it, with every `include` item of the room
+    // (a cover, a climate or a reading included from elsewhere too, #168: the Room card sorts them into its sections).
     // A room with no sensors, lights nor plugs (covers, climate or readings only, #168) gets its Room card too, which
     // shows them.
     const bare = !x.sensors.length && !x.presence.length && !x.lights.length && !x.plugs.length;
+    const all = rcIncludesOf(this._included || new Map(), x.id);
     const parts =
       (this._config.details === "room" || bare) && customElements.get("room-card")
-        ? [["room-card", 1, { illustration: false, presence: this._config.presence, ...inc("sensors", "presence", "lights", "plugs") }]]
+        ? [["room-card", 1, { illustration: false, presence: this._config.presence, ...(all.length ? { include: all } : {}) }]]
         : [
             ["room-sensors-card", x.sensors.length + x.presence.length, { title: this._t("sensors"), presence: this._config.presence, outdoor: x.outdoor, ...inc("sensors", "presence") }],
             ["room-lights-card", x.lights.length, { title: this._t("lights"), ...inc("lights") }],

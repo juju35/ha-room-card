@@ -187,10 +187,10 @@ test("the Overview counts a room's `include` there only, sorted by domain whatev
   assert.ok(byTag("kitchen", "room-sensors-card").exclude.includes("binary_sensor.motion"));
 });
 
-test("the Overview gives a tile to a room with only covers, climate, readings or a listed area, its Room card as details (#168)", () => {
+test("the Overview gives a tile to a room with only covers, climate, readings, an include or a listed area, its Room card as details (#168)", () => {
   const hass = makeHass();
   const st = (entity_id, state, attributes = {}) => ({ entity_id, state, attributes, last_changed: "2026-01-01T00:00:00Z" });
-  for (const [id, name] of [["bedroom", "Bedroom"], ["office", "Office"], ["attic", "Attic"], ["loft", "Loft"], ["empty", "Empty"]]) {
+  for (const [id, name] of [["bedroom", "Bedroom"], ["office", "Office"], ["attic", "Attic"], ["loft", "Loft"], ["porch", "Porch"], ["empty", "Empty"]]) {
     hass.areas[id] = { area_id: id, name };
   }
   hass.entities["cover.bedroom_shutter"] = { area_id: "bedroom" };
@@ -201,31 +201,48 @@ test("the Overview gives a tile to a room with only covers, climate, readings or
   hass.states["cover.hidden"] = st("cover.hidden", "open", {});
   hass.entities["sensor.loft_temperature"] = { area_id: "loft" };
   hass.states["sensor.loft_temperature"] = st("sensor.loft_temperature", "12", { device_class: "temperature", unit_of_measurement: "°C", state_class: "measurement" });
+  // A cover with no area, included in the porch, which holds nothing else.
+  hass.states["cover.porch_awning"] = st("cover.porch_awning", "closed", { friendly_name: "Awning" });
   const overview = new cards["room-overview-card"]();
   overview._config = {
     ...cards["room-overview-card"].defaults,
     zoom: false,
-    rooms: [{ area: "attic" }],
+    rooms: [{ area: "attic" }, { area: "porch", include: ["cover.porch_awning"] }],
   };
   overview._hass = hass;
   const found = ids(overview._collect());
-  for (const id of ["kitchen", "bedroom", "office", "attic", "loft"]) assert.ok(found.includes(id), `${id} has no tile`);
+  for (const id of ["bedroom", "office", "attic", "loft", "porch"]) assert.ok(found.includes(id), `${id} has no tile`);
   // A hidden cover makes no room.
   assert.ok(!found.includes("empty"));
+  // A cover whose state comes after the registry still makes its room, the registry unchanged.
+  hass.entities["cover.study_blind"] = { area_id: "empty" };
+  overview._memo = {};
+  assert.ok(!ids(overview._collect()).includes("empty"));
+  hass.states["cover.study_blind"] = st("cover.study_blind", "closed", {});
+  assert.ok(ids(overview._collect()).includes("empty"));
   // `exclude` and `exclude_areas` still leave them out.
   overview._config = { ...overview._config, exclude: ["cover.bedroom_shutter"], exclude_areas: ["office"] };
   overview._memo = {};
   const left = ids(overview._collect());
   assert.ok(!left.includes("bedroom") && !left.includes("office"));
-  // The details of a room with nothing but a cover: its Room card, which shows the covers.
-  overview._config = { ...cards["room-overview-card"].defaults, zoom: false };
+  // The details of a room with nothing but covers: its Room card, with the room's include items whatever their domain.
+  overview._config = { ...overview._config, exclude: [], exclude_areas: [] };
   overview._memo = {};
   const panel = fakeNode();
   overview.shadowRoot = { ...fakeNode(), querySelector: (q) => (q === ".panel" ? panel : null) };
   overview._rooms = overview._collect();
-  overview._openArea = "bedroom";
-  overview._fillPanel();
-  assert.deepEqual([...panel.children].map((el) => el._config.type), ["custom:room-card"]);
+  const details = (area) => {
+    panel.children.length = 0; // the mock node keeps its children when innerHTML is emptied
+    overview._openArea = area;
+    overview._fillPanel();
+    return [...panel.children].map((el) => JSON.parse(JSON.stringify(el._config)));
+  };
+  const bedroom = details("bedroom");
+  assert.deepEqual(bedroom.map((c) => c.type), ["custom:room-card"]);
+  assert.equal(bedroom[0].include, undefined);
+  const porch = details("porch");
+  assert.deepEqual(porch.map((c) => c.type), ["custom:room-card"]);
+  assert.deepEqual(porch[0].include, [{ entity: "cover.porch_awning" }]);
 });
 
 test("the Overview: a room's `picture` takes the place of its icon in the tile (#131)", () => {
