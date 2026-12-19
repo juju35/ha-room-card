@@ -451,6 +451,10 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
     const offChip = (cls, kind, icon, label, text, offIcon) =>
       `<button class="chip ${cls} action" data-kind="${kind}" title="${rcEsc(label)}"><ha-icon icon="${icon}"></ha-icon><span>${rcEsc(text)}</span><ha-icon class="off" icon="${offIcon}"></ha-icon></button>`;
     const plugText = watts != null ? rcWatts(watts, this._lang()) : String(plugs);
+    // The turn-off chip counts only the plugs it turns off: the `locked` ones stay on (#170).
+    const switchable = c.plugs_off_button ? this._switchablePlugs(rooms) : [];
+    const switchWatts = watts != null ? rcSumWatts(switchable) : null;
+    const switchText = switchWatts != null ? rcWatts(switchWatts, this._lang()) : String(switchable.length);
 
     // The header chips, in one group: on a narrow card it goes to its own line under the title.
     const headChips = [
@@ -461,8 +465,8 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
           : chip("light", "mdi:lightbulb", this._t("lights_on"), String(lights))
         : "",
       plugs
-        ? c.plugs_off_button && this._switchablePlugs(rooms)
-          ? offChip("plug", "plugs", "mdi:power-socket-fr", this._t("turn_plugs_off"), plugText, "mdi:power-plug-off")
+        ? switchable.length
+          ? offChip("plug", "plugs", "mdi:power-socket-fr", this._t("turn_plugs_off"), switchText, "mdi:power-plug-off")
           : chip("plug", "mdi:power-socket-fr", this._t("plugs_on"), plugText)
         : "",
       total != null && total >= 1 ? chip("power", "mdi:flash", this._t("power_draw"), rcWatts(total, this._lang())) : "",
@@ -519,17 +523,17 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
     });
   }
 
-  // Whether a plug that is on in `rooms` may be turned off from the header: one not in `locked` (#170).
+  // The plugs on in `rooms` that the header may turn off: those not in `locked` (#170).
   _switchablePlugs(rooms) {
-    const locked = new Set(Array.isArray(this._config.locked) ? this._config.locked : []);
-    return rooms.some((x) => x.plugsLit.some((e) => !locked.has(e.id)));
+    const locked = new Set(rcLockedIds(this._config.locked));
+    return rooms.flatMap((x) => x.plugsLit.filter((e) => !locked.has(e.id)));
   }
 
   // What a header chip turns off: every light, or every plug, that is on in the rooms shown. Lights go off at once;
   // plugs only once the list is confirmed, since one of them may feed a fridge, a camera or the network.
   _headAction(kind) {
     // A plug listed in `locked` (#170) stays on: the router, a fridge, a camera.
-    const locked = new Set(kind === "plugs" && Array.isArray(this._config.locked) ? this._config.locked : []);
+    const locked = new Set(kind === "plugs" ? rcLockedIds(this._config.locked) : []);
     const on = this._rooms.flatMap((x) =>
       x[kind].filter((e) => e.st.state === "on" && !locked.has(e.id)).map((e) => ({ ...e, room: x.name })),
     );
@@ -726,7 +730,7 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
         illustration: false,
         ...(this._config.names ? { names: this._config.names } : {}),
         ...(this._config.language ? { language: this._config.language } : {}),
-        ...(Array.isArray(this._config.locked) && /^room-(switch-)?card$/.test(tag) ? { locked: this._config.locked } : {}),
+        ...(rcLockedIds(this._config.locked).length && /^room-(switch-)?card$/.test(tag) ? { locked: rcLockedIds(this._config.locked) } : {}),
         ...extra,
       });
       // The Plugs card's all-off pill goes through the same confirmation as the header's plugs chip.

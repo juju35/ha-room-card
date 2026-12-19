@@ -210,7 +210,10 @@ export class RoomControlsSection extends RcCard {
         Object.assign(item, { kind: "appliance", cls: running ? "run" : "", icon: icon || "mdi:washing-machine", on: running, remaining: this._remaining(e.entity) });
       } else {
         const on = st.state === "on" || st.state === "open" || st.state === "playing";
-        Object.assign(item, { kind: RM_TOGGLE.has(domain) ? "toggle" : RM_PRESS[domain] ? "press" : "value", cls: on ? "on" : "", icon: icon || "mdi:checkbox-blank-circle-outline", on });
+        // A `locked` entity (#170) shows its state, with no toggle.
+        const locked = rcLockedIds(this._config.locked).includes(e.entity);
+        const kind = locked ? "value" : RM_TOGGLE.has(domain) ? "toggle" : RM_PRESS[domain] ? "press" : "value";
+        Object.assign(item, { kind, cls: on ? "on" : "", icon: icon || "mdi:checkbox-blank-circle-outline", on });
       }
       if (unavailable) item.cls = "na";
       item.state = this._stateText(item);

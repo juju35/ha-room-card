@@ -3,7 +3,7 @@
 ## 2.16.0 - 2026-12-20
 
 ### Features
-- **Protected plugs** (#170): the new `locked` option lists plugs that cannot be switched from the card — the router, a fridge, a camera — and `read_only: true` locks every plug of the card. They keep their state and power draw and show a small lock; a tap opens their details instead of toggling them, and the turn-everything-off pill leaves them on. On the Plugs and Plugs mini cards (visual editor included), the Room card's Plugs section and the Overview, whose plugs chip and room details leave them on too.
+- **Protected plugs** (#170): the new `locked` option lists plugs that cannot be switched from the card — the router, a fridge, a camera — and `read_only: true` locks every plug of the card. They keep their state and power draw and show a small lock; a tap opens their details instead of toggling them, and the turn-everything-off pill leaves them on. `locked` takes entity IDs, `{entity}` items or a single ID. On the Plugs and Plugs mini cards (visual editor included, the mini card's pills show the lock too), the Room card (its Plugs section, and its More section, where a locked switch shows its state with no toggle) and the Overview, whose plugs chip counts and turns off only the other plugs, its room details leaving them on too.
 
 ## 2.15.5 - 2026-12-19
 

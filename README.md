@@ -168,7 +168,7 @@ Replace the dashboard URL prefix with yours (for example `/lovelace`). The last 
 - Plugs that are on listed first, the most power-hungry first
 - **Tap** a plug to toggle it, **hold** it to open its details and history (the Home Assistant more-info dialog, its *History* tab included — no need to go through settings or the entity list; keyboard: Enter or Space, Shift+Enter or the context-menu key)
 - Optional power button on the status pill to turn every plug of the room off (`all_off_button`, off by default: a plug may feed a camera or a network switch)
-- Protect critical plugs (the router, a fridge): `locked` plugs, or every plug with `read_only`, keep their state and power draw but cannot be switched from the card — a tap opens their details, and the power button leaves them on
+- Protect critical plugs (the router, a fridge): `locked` plugs, or every plug with `read_only`, keep their state and power draw but cannot be switched from the card — a tap opens their details, and the power button leaves them on (`locked` takes entity IDs, `{entity}` items or a single ID)
 - Plugs found by device class `outlet`, or by a name that says so (*Prise Terrasse*, *Desk Plug*); switches driving a light are left to [room-lights-card](#lights)
 - Clean names: the `Prise` / `Plug` prefix or suffix and the area name are removed (*Prise Machine à café* → *Machine à café*)
 - Show only the plugs that are on (`only_on`), or hide the whole card when everything is off (`hide_when_off`)
@@ -442,7 +442,7 @@ In addition to the [common options](#common-options) (`area`, `include`, `title`
 | `hide_status` | ❌ | — | Statuses left out of the header, the pill showing only for the others: `quiet` (*All quiet*), `lights_on`, `occupied`, `open` (a door or window open, a sensor unavailable), `too_cold`, `too_hot`, `too_dry`, `too_humid`, `high_co2` (*Ventilate*), `poor_air`, `noisy`; e.g. `hide_status: [quiet]`. An alert (a jammed lock, a reading at alert level) always shows; the badge's colour and tooltip still follow the status |
 | `auto_indicators` | ❌ | `true` | Indicators found in the room: a lock unlocked or jammed, heating, cooling, covers open, playing, an appliance running |
 | `confirm_unlock` | ❌ | `false` | Locks section: unlock on a second tap within 3 s, as opening the latch always does |
-| `locked` | ❌ | — | Plugs section: plugs that cannot be switched from the card, their state and power draw still shown, as on the [Plugs card](#plugs) (YAML only, [#170](https://github.com/juju35/ha-room-card/issues/170)) |
+| `locked` | ❌ | — | Plugs that cannot be switched from the card, their state and power draw still shown, as on the [Plugs card](#plugs); one listed in `custom_entities` shows its state in the More section, with no toggle (YAML only, [#170](https://github.com/juju35/ha-room-card/issues/170)) |
 | `read_only` | ❌ | `false` | Plugs section: no plug can be switched from the card (YAML only) |
 | `indicators` | ❌ | — | Your own indicators, each `{entity, icon, color, label, state, state_not, above, below, show_state}`: shown while the entity is active (on, open, playing, heat… — or while `state` / `state_not` / `above` / `below` say so), coloured `red`, `orange`, `yellow`, `green`, `blue`, `purple`, `grey` or any CSS colour, with its state as text when `show_state: true` (YAML only) |
 

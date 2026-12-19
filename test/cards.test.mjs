@@ -1642,9 +1642,27 @@ test("locked plugs (#170) reach the Room card's Plugs section and the Overview's
   overview._fillPanel();
   const details = panel.children.find((el) => el._config.type === "custom:room-switch-card");
   assert.deepEqual([...details._config.locked], ["switch.coffee_plug"]);
-  assert.equal(overview._switchablePlugs(overview._rooms), false);
+  assert.equal(overview._switchablePlugs(overview._rooms).length, 0);
   const asked = [];
   overview._openConfirm = (p) => asked.push(p);
   overview._headAction("plugs");
   assert.equal(asked.length, 0, "the header chip does not turn the locked plug off");
+});
+
+test("locked (#170): a single ID or {entity} items, the More section shows a locked switch with no toggle", () => {
+  assert.deepEqual([...rc.rcLockedIds("switch.a")], ["switch.a"]);
+  assert.deepEqual([...rc.rcLockedIds(["switch.a", { entity: "switch.b" }, 3, null])], ["switch.a", "switch.b"]);
+  assert.deepEqual([...rc.rcLockedIds(undefined)], []);
+  const card = new cards["room-switch-card"]();
+  card.setConfig({ area: "kitchen", language: "en", locked: "switch.coffee_plug" });
+  card.hass = makeHass();
+  assert.match(card.shadowRoot.innerHTML, /class="tile on locked"[^>]*title="Coffee — On · 12 W · Locked: cannot be switched from the card"/);
+  const mini = new cards["room-switch-mini-card"]();
+  mini.setConfig({ area: "kitchen", language: "en", locked: ["switch.coffee_plug"] });
+  mini.hass = makeHass();
+  assert.match(mini.shadowRoot.innerHTML, /<small>12 W<\/small><ha-icon class="lock"/);
+  const room = new cards["room-card"]();
+  room.setConfig({ area: "kitchen", locked: "switch.coffee_plug", custom_entities: ["switch.coffee_plug"] });
+  room._hass = makeHass();
+  assert.deepEqual([...room._kidConfigs().custom.locked], ["switch.coffee_plug"]);
 });

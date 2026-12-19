@@ -640,7 +640,7 @@ class RoomSwitchCard extends RcToggleCard {
   // turn-everything-off pill leaves it on.
   _isLocked(id) {
     const c = this._config || {};
-    return c.read_only === true || (Array.isArray(c.locked) && c.locked.includes(id));
+    return c.read_only === true || rcLockedIds(c.locked).includes(id);
   }
 
   _candidate(id) {
@@ -687,6 +687,7 @@ class RoomSwitchCard extends RcToggleCard {
   _tileOf(i) {
     return this._tile(i, {
       cls: i.locked ? " locked" : "",
+      ...(i.locked ? { title: `${i.name} — ${i.state} · ${this._t("locked")}` } : {}),
       extra: i.locked ? `<ha-icon class="lock" icon="mdi:lock" title="${rcEsc(this._t("locked"))}"></ha-icon>` : "",
       state: rcEsc(i.state),
     });
@@ -740,6 +741,7 @@ class RoomSwitchCard extends RcToggleCard {
     .tile { --t: var(--rc-plug); }
     .tile.off { --t: var(--rc-idle); }
     .tile.off .ic { background: color-mix(in srgb, var(--t) 12%, transparent); }
+    .tile.locked { padding-right: 22px; }
     .tile .lock { position: absolute; top: 4px; right: 4px; --mdc-icon-size: 14px; color: var(--secondary-text-color); opacity: .8; }
   `;
 }
@@ -753,7 +755,8 @@ const rwLockedField = (card, hass, config) => {
           ._entries()
           .map((e) => e.entity)
       : [];
-  return rcEntitiesField("locked", ids);
+  // Plugs already locked stay in the list, even when the card no longer finds them.
+  return rcEntitiesField("locked", [...new Set([...ids, ...rcLockedIds(config?.locked)])]);
 };
 
 const RoomSwitchCardEditor = rcEditor({
@@ -784,9 +787,15 @@ rcRegister(
 // The room on two lines: the badge, title and status (*2/4 on · 1.2 kW*, with the button turning every plug off
 // when `all_off_button` is set), then a pill with its name and power draw for each plug that is on, the icon alone
 // for the others. The zoom button switches to the full Plugs card and back. `columns` only shapes the zoomed-in view.
-class RoomSwitchMiniCard extends rcToggleMini(RoomSwitchCard, "room-switch-mini-card", ".r.on { --t: var(--rc-plug); }") {
+class RoomSwitchMiniCard extends rcToggleMini(
+  RoomSwitchCard,
+  "room-switch-mini-card",
+  ".r.on { --t: var(--rc-plug); } .r .lock { --mdc-icon-size: 11px; opacity: .7; }",
+) {
+  // A plug that is on: its power draw, and a lock when it cannot be switched (#170).
   _chipExtra(i) {
-    return i.watts != null ? `<small>${rcEsc(rcWatts(i.watts, this._lang()))}</small>` : "";
+    const watts = i.watts != null ? `<small>${rcEsc(rcWatts(i.watts, this._lang()))}</small>` : "";
+    return `${watts}${i.locked ? `<ha-icon class="lock" icon="mdi:lock" title="${rcEsc(this._t("locked"))}"></ha-icon>` : ""}`;
   }
 }
 
