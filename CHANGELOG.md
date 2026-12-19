@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.15.4 - 2026-12-19
+
+### Fixes
+- Scenes and buttons never used yet (state `unknown`, e.g. Philips Hue scenes) are no longer greyed out: they can be tapped again. Only an `unavailable` one stays disabled.
+
 ## 2.15.3 - 2026-12-16
 
 ### Fixes

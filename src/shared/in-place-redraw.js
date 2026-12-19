@@ -66,7 +66,9 @@ export const rcMorph = (el, html) => {
   rcMorphChildren(el, t.content);
 };
 
-export const rcUnavailable = (st) => ["unavailable", "unknown"].includes(st.state);
+// Entities whose state is the time they were last used: "unknown" only means never used yet, they still work.
+const RC_STATELESS = /^(scene|button|input_button)\./;
+export const rcUnavailable = (st) => st.state === "unavailable" || (st.state === "unknown" && !RC_STATELESS.test(st.entity_id || ""));
 
 // HA's callService already shows a toast when the call fails, then rejects: the rejection is only swallowed here
 // so that it does not end up as "Uncaught (in promise)".
