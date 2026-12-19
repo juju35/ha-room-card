@@ -115,6 +115,13 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
         (powerByArea[aid] ||= []).push(id);
       }
     }
+    // A room with nothing of the above (#168) still gets its tile when it is listed under `rooms:`, includes an entity
+    // by hand, has covers or climate entities (shown as indicators) or ambient readings (shown under its state).
+    const env = c.show_environment !== false ? this._readings() : {};
+    for (const r of c.rooms || []) if (r?.area) room(r.area);
+    for (const { aid } of included.values()) room(aid);
+    for (const aid of this._controlAreas()) room(aid);
+    for (const [aid, readings] of Object.entries(env)) if (readings.length) room(aid);
     const allPower = c.power !== "plugs";
     const upstream = allPower ? this._powerUpstream() : {};
     // A room's power draw: its power sensors (each once, never below zero), or the plugs on with `power: plugs`. A
@@ -128,7 +135,6 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
       const values = counted.map((id) => rcWattsOf(h, id)).filter((v) => v != null);
       return values.length ? values.reduce((t, v) => t + Math.max(0, v), 0) : null;
     };
-    const env = c.show_environment !== false ? this._readings() : {};
 
     const exclude = new Set(c.exclude_areas || []);
 
@@ -228,6 +234,26 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
   // The heading of a floor's rooms: its name, "Other rooms" for the rooms with no floor.
   _floorName(id) {
     return id ? (this._hass.floors?.[id]?.name ?? id) : this._t("other_rooms");
+  }
+
+  // The areas with a cover or a climate entity (#168), not hidden nor excluded: they make a room by themselves, shown
+  // through its indicators. Found once per registry change.
+  _controlAreas() {
+    const h = this._hass;
+    const c = this._config;
+    // The registries give each entity's area (scanned again only when they change); whether it has a state is checked
+    // on every update, so an entity whose state comes after the registry still makes its room.
+    const found = rcMemo((this._memo ||= {}), "controlAreas", [c, h.entities, h.devices], () => {
+      const excluded = new Set(c.exclude || []);
+      const out = [];
+      for (const [id, r] of Object.entries(h.entities || {})) {
+        if (r.hidden || excluded.has(id) || !/^(cover|climate)\./.test(id)) continue;
+        const aid = this._areaOf(id);
+        if (aid) out.push([id, aid]);
+      }
+      return out;
+    });
+    return [...new Set(found.filter(([id]) => h.states[id]).map(([, aid]) => aid))];
   }
 
   // Each room's temperature and humidity (#142), the mean of its ambient sensors as the Environment overview finds
@@ -666,10 +692,15 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
       const list = rcIncludesOf(this._included || new Map(), x.id, (id) => ids.has(id));
       return list.length ? { include: list } : {};
     };
-    // `details: room` (#142): the room's Room card instead, every section of it, the room's `include` items with it.
+    // `details: room` (#142): the room's Room card instead, every section of it, with every `include` item of the room
+    // (a cover, a climate or a reading included from elsewhere too, #168: the Room card sorts them into its sections).
+    // A room with no sensors, lights nor plugs (covers, climate or readings only, #168) gets its Room card too, which
+    // shows them.
+    const bare = !x.sensors.length && !x.presence.length && !x.lights.length && !x.plugs.length;
+    const all = rcIncludesOf(this._included || new Map(), x.id);
     const parts =
-      this._config.details === "room" && customElements.get("room-card")
-        ? [["room-card", 1, { illustration: false, presence: this._config.presence, ...inc("sensors", "presence", "lights", "plugs") }]]
+      (this._config.details === "room" || bare) && customElements.get("room-card")
+        ? [["room-card", 1, { illustration: false, presence: this._config.presence, ...(all.length ? { include: all } : {}) }]]
         : [
             ["room-sensors-card", x.sensors.length + x.presence.length, { title: this._t("sensors"), presence: this._config.presence, outdoor: x.outdoor, ...inc("sensors", "presence") }],
             ["room-lights-card", x.lights.length, { title: this._t("lights"), ...inc("lights") }],
