@@ -1202,6 +1202,26 @@ test("the lights card: a tap on a scene activates it, a dynamic Hue scene throug
   ]);
 });
 
+test("the lights card: a scene never activated (state unknown) can be tapped, an unavailable one cannot", () => {
+  const calls = [];
+  const h = scenesHass(calls);
+  h.states["scene.kitchen_dinner"] = { ...h.states["scene.kitchen_dinner"], state: "unknown" };
+  h.states["scene.kitchen_relax"] = { ...h.states["scene.kitchen_relax"], state: "unavailable" };
+  const card = new cards["room-lights-card"]();
+  card.setConfig({ area: "kitchen", language: "en" });
+  card.hass = h;
+  assert.deepEqual(
+    [...card._scenes()].map((x) => [x.id, x.unavailable]),
+    [
+      ["scene.kitchen_dinner", false],
+      ["scene.kitchen_relax", true],
+    ],
+  );
+  card._activateScene(null, "scene.kitchen_dinner");
+  card._activateScene(null, "scene.kitchen_relax");
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)), [["scene", "turn_on", { entity_id: "scene.kitchen_dinner" }]]);
+});
+
 test("the lights card: show_scenes: false hides the scenes, `scenes` lists them, a click elsewhere folds them", () => {
   const card = new cards["room-lights-card"]();
   card.setConfig({ area: "kitchen", language: "en", show_scenes: false });
