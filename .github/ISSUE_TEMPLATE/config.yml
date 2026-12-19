@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Question or help with the setup
+    url: https://github.com/juju35/homeassistant-projects/discussions/categories/q-a
+    about: Ask in the discussions of the Home Assistant projects (bugs stay here, as issues).
+  - name: Idea or new card / integration
+    url: https://github.com/juju35/homeassistant-projects/discussions/categories/ideas
+    about: Share it in the discussions; ideas kept go to the roadmap.
