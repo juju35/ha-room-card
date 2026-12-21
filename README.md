@@ -1161,3 +1161,5 @@ Contributions for additional languages are welcome!
 If you find this project useful, you can support its development:
 
 <a href="https://buymeacoffee.com/julienstep9"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="50"></a>
+
+Room Card and Room Mini Card use `power: all` by default, including standalone area power sensors and respecting Energy upstream meters. Use `exclude` to omit meters or `power: plugs` for active plugs only.

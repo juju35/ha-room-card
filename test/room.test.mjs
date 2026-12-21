@@ -437,7 +437,8 @@ test("the editors offer helpers and text sensors in `include`, not measured valu
   for (const id of ["sensor.hall_temp", "sensor.tv_power", "sensor.hidden_status"]) assert.ok(!sensors.includes(id), id);
   const roomOffer = offered("room-card", h);
   for (const id of ["input_boolean.entrydoor_hook", "sensor.gate_status", "sensor.hall_temp"]) assert.ok(roomOffer.includes(id), id);
-  for (const id of ["sensor.tv_power", "sensor.hidden_status"]) assert.ok(!roomOffer.includes(id), id);
+  assert.ok(roomOffer.includes("sensor.tv_power"));
+  assert.ok(!roomOffer.includes("sensor.hidden_status"));
 });
 
 test("Room cards: the editors offer `hide_status` as a list of the card's statuses, in the card's language", () => {
@@ -615,4 +616,14 @@ test("Room card: `illustration_window: false` leaves the window and its shutter 
   // The heating stays.
   assert.deepEqual(bare.climate, { action: "heat", cool: false });
   assert.doesNotMatch(room({ illustration_window: false }, h).shadowRoot.innerHTML, /sc-shutter/);
+});
+
+test("Room power includes standalone meters with no active plug", () => {
+  const h = kitchen();
+  h.states["switch.coffee_plug"].state = "off";
+  h.entities["sensor.oven"] = { area_id: "kitchen" };
+  h.states["sensor.oven"] = { ...h.states["sensor.coffee_power"], state: "80" };
+  assert.equal(room({}, h)._items.watts, 92);
+  assert.equal(room({ exclude: ["sensor.oven"] }, h)._items.watts, 12);
+  assert.equal(room({ power: "plugs" }, h)._items.watts, null);
 });

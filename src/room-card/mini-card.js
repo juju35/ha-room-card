@@ -46,7 +46,7 @@ export class RoomMiniCard extends rcMini(
     const present = x.sensors.find((i) => i.info && i.on);
     const pills = [
       x.lit.length ? pill("light", x.lit[0].id, "mdi:lightbulb", this._t("chip_lights"), String(x.lit.length)) : "",
-      top ? pill("plug", top.id, "mdi:power-socket-fr", this._t("chip_plugs"), x.watts != null ? rcWatts(x.watts, this._lang()) : String(x.plugsOn.length)) : "",
+      top || x.meter ? pill("plug", top?.id ?? x.meter, "mdi:power-socket-fr", this._t("chip_plugs"), x.watts != null ? rcWatts(x.watts, this._lang()) : String(x.plugsOn.length)) : "",
       present ? pill("info", present.id, "mdi:account", this._t("occupied"), "") : "",
       // Then the indicators (#114): a lock unlocked or jammed (#127), heating, covers open, playing, an appliance
       // running, the configured ones.

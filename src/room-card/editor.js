@@ -25,6 +25,10 @@ export const rmSchema = (card, booleans) => (lang, hass, config) => [
   rmSectionsField("sections", lang),
   rmSectionsField("collapsed", lang),
   rmStatusField(lang),
+    {
+      name: "power",
+      selector: { select: { mode: "dropdown", options: ["all", "plugs"].map((value) => ({ value, label: rcT(RM_I18N, lang, `ed_power_${value}`) })) } },
+    },
   ...rcIllustrationFields(RM_I18N, lang, true),
   { name: "illustration_window", selector: { boolean: {} } },
   { name: "picture", selector: { text: {} } },

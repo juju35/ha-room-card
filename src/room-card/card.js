@@ -26,6 +26,7 @@ export class RoomCard extends RcCard {
   static includeDomains = ["light", "switch", "binary_sensor", "input_boolean", "sensor", "lock", "climate", "cover", "media_player", "select"];
   // A select only as an appliance's machine state (Appliances), the room card has no other section for it.
   static includeMatch = (hass, id) =>
+    hass.states[id]?.attributes.device_class === "power" ||
     rmApplianceMatch(hass, id) > 0 ||
     (!id.startsWith("select.") &&
       (!id.startsWith("sensor.") ||
@@ -35,7 +36,7 @@ export class RoomCard extends RcCard {
   // The indicators' condition and colour rules, for the tests.
   static indicatorActive = rmIndicatorActive;
   static indicatorColor = rmColor;
-  static defaults = { columns: 2, layout: "compact", show_environment: true, auto_indicators: true, illustration_window: true, exclude: [] };
+  static defaults = { power: "all", columns: 2, layout: "compact", show_environment: true, auto_indicators: true, illustration_window: true, exclude: [] };
 
   // The sections shown, in their order (`sections`, all of them by default).
   _sections() {
@@ -162,6 +163,14 @@ export class RoomCard extends RcCard {
     const env = items("environment");
     const lit = lights.filter((i) => i.on);
     const plugsOn = plugs.filter((i) => i.on);
+    const c = this._config;
+    const ids = new Set();
+    if (c.power !== "plugs") {
+      for (const [id, area] of rcByArea(this, (id) => id.startsWith("sensor."))) if (area === c.area) ids.add(id);
+      for (const e of c.include || []) ids.add(typeof e === "string" ? e : e.entity);
+    }
+    const meters = [...ids].filter((id) => id.startsWith("sensor.") && this._hass.states[id]?.attributes.device_class === "power" && !c.exclude?.includes(id));
+    const power = meters.length ? this._areaPower(meters) : null;
     const controls = Object.fromEntries(RM_CONTROLS.map((k) => [k, items(k)]));
     return {
       controls,
@@ -171,7 +180,8 @@ export class RoomCard extends RcCard {
       env,
       lit,
       plugsOn,
-      watts: rcSumWatts(plugsOn),
+      watts: power ? power.watts : c.power === "plugs" ? rcSumWatts(plugsOn) : null,
+      meter: power?.id,
       sens: sensors.length ? this._kids.sensors._summary(sensors) : null,
       worst: env.length ? this._kids.environment._worst(env) : null,
     };
@@ -215,7 +225,7 @@ export class RoomCard extends RcCard {
     return [
       x.sens?.occupied ? chip("info", "mdi:account", this._t("occupied"), "") : "",
       x.lit.length ? chip("light", "mdi:lightbulb", this._t("chip_lights"), String(x.lit.length)) : "",
-      x.plugsOn.length
+      x.plugsOn.length || x.watts != null
         ? chip("plug", "mdi:power-socket-fr", this._t("chip_plugs"), x.watts != null ? rcWatts(x.watts, this._lang()) : String(x.plugsOn.length))
         : "",
       ...this._indicators(x).map((i) => chip(i.cls, i.icon, i.label, i.text, i.style)),
