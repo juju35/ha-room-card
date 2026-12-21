@@ -442,6 +442,7 @@ const RC_BANNER_STYLES = `
   .titles { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .banner .title { flex: none; min-width: 0; color: inherit; font-size: 16px; font-weight: 500; line-height: 1.25; }
   :host([hide-title]) .banner .title { display: none; }
+  :host([hide-title]) .banner .trow:not(:has(> .pill, > .st)) { display: none; }
   .sub { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 6px; min-width: 0; font-size: 13px; line-height: 18px; color: var(--rc-sub); }
   /* The status pill right after the title (8 px), centred on it, in the badge's colour on a frosted tint, while the
      whole title and the pill's whole label fit on that row; otherwise (measured by the card, see _fitPill) it goes on a

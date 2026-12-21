@@ -34,8 +34,8 @@ export const RC_BASE_STYLES = `
      (zoom, power) never shrink; under 200 px the pill is only its coloured dot, its text kept for screen readers. */
   .title { flex: 1 1 0; min-width: 5ch; font-size: 16px; font-weight: 500; color: var(--primary-text-color);
            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-           /* show_title: false keeps the title's room (the pill and buttons stay in place) */
-  :host([hide-title]) .head > .title { visibility: hidden; }
+  /* show_title: false: no gap in its place, the pill and the chips come right after the badge, as on the banner (#181). */
+  :host([hide-title]) .head > .title { display: none; }
   .pill { all: unset; flex: 0 1 auto; min-width: 0; box-sizing: border-box; position: relative;
           display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 500;
           padding: 1px 8px; border-radius: 999px; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); }
@@ -176,12 +176,28 @@ export const RC_CHIP_STYLES = `
       .head button.chip { position: relative; }
       .head button.chip::before { content: ""; position: absolute; inset: -6px -3px; }
       .hchips { flex: none; display: flex; align-items: center; gap: inherit; }
-      /* Narrow card: the chips go to a line of their own under the title, which keeps the first line (title, status,
-         detail button) readable; they wrap there if they still do not fit. */
+      /* Narrow card: laid out as on the banner (#181), the chips on a line of their own under the title and the status
+         pill, beside the badge centred on both lines; they wrap there if they still do not fit. */
       @container (max-width: 420px) {
         .head { gap: 6px; flex-wrap: wrap; }
-        .hchips { order: 2; flex: 1 0 100%; flex-wrap: wrap; box-sizing: border-box; padding-left: 46px; }
         .head > .zoom { order: 1; }
+        .head:has(> .hchips) { display: grid; grid-template-columns: auto minmax(0, max-content) auto minmax(0, 1fr) auto; gap: 2px 6px; }
+        .head:has(> .hchips)::after { content: none; }
+        .head > .hchips { grid-area: 2 / 2 / auto / -1; flex-wrap: wrap; gap: 4px 6px; }
+        .head:has(> .hchips) > .badge { grid-area: 1 / 1 / span 2; }
+        .head:has(> .hchips) > .title { grid-area: 1 / 2; }
+        .head:has(> .hchips) > .pill { grid-area: 1 / 3; justify-self: start; }
+        .head:has(> .hchips) > .zoom { grid-area: 1 / 5; }
+        /* The pill on a line of its own (data-wrap, see _fitPill): under the chips, the title up to the detail button. */
+        .head[data-wrap]:has(> .hchips) > .title { grid-column: 2 / 5; }
+        .head[data-wrap]:has(> .hchips) > .pill { grid-area: 3 / 2 / auto / -1; margin-left: 0; max-width: 100%; }
+        /* No title: the pill in its place; with no pill there either, the chips move up beside the badge. */
+        :host([hide-title]) .head:has(> .hchips) { grid-template-columns: auto minmax(0, max-content) minmax(0, 1fr) auto; }
+        :host([hide-title]) .head:has(> .hchips) > .pill { grid-column: 2; }
+        :host([hide-title]) .head:has(> .hchips) > .zoom { grid-column: 4; }
+        :host([hide-title]) .head[data-wrap]:has(> .hchips) > .pill { grid-area: 2 / 2 / auto / -1; }
+        :host([hide-title]) .head[data-wrap] > .hchips, :host([hide-title]) .head:not(:has(> .pill)) > .hchips { grid-area: 1 / 2 / auto / 4; }
+        :host([hide-title]) .head:not(:has(> .pill)):has(> .hchips) > .badge { grid-row: 1; }
       }
 `;
 
