@@ -5,6 +5,39 @@ import { rcCall, rcMemo, rcMorph } from "./in-place-redraw.js";
 import { RC_BASE_STYLES } from "./common-styles.js";
 
 export class RcCard extends HTMLElement {
+  // The Energy dashboard's nesting of the power sensors: { power sensor: its upstream device's power sensor }, from
+  // each device's "Upstream device" (`included_in_stat`) and "Power" (`stat_rate`). Asked once; empty until it comes,
+  // or without an Energy dashboard.
+  _powerUpstream() {
+    const h = this._hass;
+    if (!this._prefsAsked && h.callWS) {
+      this._prefsAsked = true;
+      Promise.resolve(h.callWS({ type: "energy/get_prefs" }))
+        .then((prefs) => {
+          const devices = prefs?.device_consumption || [];
+          const rateOf = Object.fromEntries(devices.map((d) => [d.stat_consumption, d.stat_rate]));
+          this._upstream = Object.fromEntries(
+            devices.filter((d) => d.stat_rate && rateOf[d.included_in_stat]).map((d) => [d.stat_rate, rateOf[d.included_in_stat]]),
+          );
+          if (Object.keys(this._upstream).length) this._render();
+        })
+        .catch(() => {});
+    }
+    return this._upstream || {};
+  }
+
+  // The draw of the power sensors `ids` together, one under another of them counted once, never below zero; `id` is the
+  // one reading the most. `watts` is null when none reports.
+  _areaPower(ids) {
+    const upstream = this._powerUpstream();
+    const here = new Set(ids);
+    const read = ids.filter((id) => !rcPowerCovered(id, here, upstream)).map((id) => ({ id, w: rcWattsOf(this._hass, id) })).filter((x) => x.w != null);
+    return {
+      id: read.reduce((top, x) => (top && top.w >= x.w ? top : x), null)?.id,
+      watts: read.length ? read.reduce((t, x) => t + Math.max(0, x.w), 0) : null,
+    };
+  }
+
   constructor() {
     super();
     // Kept in the DOM by hui-card while hidden (see _hide).

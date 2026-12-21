@@ -146,7 +146,7 @@ export const rcRenameField = (card, hass, config) => {
   const fields = [];
   for (const e of entries || []) {
     const id = e.entity;
-    if (!id || seen.has(id)) continue;
+    if (!id || e.meter || seen.has(id)) continue;
     seen.add(id);
     fields.push({ name: id, label: hass.states[id]?.attributes?.friendly_name || id, selector: { text: {} } });
   }

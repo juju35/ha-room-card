@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.17.0 - 2026-12-21
+
+### Features
+- **Room and Room mini**: the header's power draw is now the sum of every power sensor of the room, like the Overview's, so that both show the same figure (#176): a meter on no plug (an oven, a circuit) counts, a sensor nested under another one of the room in the Energy dashboard is not counted twice. It has a chip of its own from 1 W; `exclude` leaves a sensor out, `include` adds one. `power: plugs` (also in the visual editor) brings back the plugs on only.
+- **Overview**: `hide_quiet` hides *All quiet* in the header and on the tiles, alerts and the other statuses still shown (#173), and `individual_temperatures` shows each temperature sensor of a room instead of their mean (#172). Both are off by default and in the visual editor.
+
 ## 2.16.0 - 2026-12-20
 
 ### Features
