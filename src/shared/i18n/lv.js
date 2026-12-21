@@ -55,6 +55,8 @@ export default {
   ed_rooms: "Telpas (YAML)",
   ed_rooms_helper: "Secība un pielāgojumi: saraksts ar {area, name, icon, navigation_path, include}",
   ed_navigation_path: "Navigācijas ceļš",
+  ed_light_navigation_path: "Gaismu informācijas panelis",
+  ed_light_navigation_path_helper: "Tiek atvērts, pieskaroties gaismai, piem., /light; tās ikona to joprojām ieslēdz un izslēdz, turēšana atver detaļas",
   ed_all_off_button: "Poga “Izslēgt visu”",
   err_config: "Iestatiet `area` vai `entities`",
   zoom_in: "Rādīt pilno karti",

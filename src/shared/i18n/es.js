@@ -55,6 +55,8 @@ export default {
   ed_rooms: "Habitaciones (YAML)",
   ed_rooms_helper: "Orden y personalización: una lista de {area, name, icon, navigation_path, include}",
   ed_navigation_path: "Ruta de navegación",
+  ed_light_navigation_path: "Panel de las luces",
+  ed_light_navigation_path_helper: "Se abre al tocar una luz, p. ej. /light; su icono sigue encendiéndola y apagándola, una pulsación larga abre sus detalles",
   ed_all_off_button: "Botón «Apagar todo»",
   err_config: "Define `area` o `entities`",
   zoom_in: "Mostrar la tarjeta completa",

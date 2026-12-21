@@ -55,6 +55,8 @@ export default {
   ed_rooms: "Ruimtes (YAML)",
   ed_rooms_helper: "Volgorde en aanpassingen: een lijst van {area, name, icon, navigation_path, include}",
   ed_navigation_path: "Navigatiepad",
+  ed_light_navigation_path: "Dashboard van de lampen",
+  ed_light_navigation_path_helper: "Opent bij een tik op een lamp, bijv. /light; het pictogram schakelt de lamp nog steeds, lang drukken opent de details",
   ed_all_off_button: "Knop “Alles uitschakelen”",
   err_config: "Stel `area` of `entities` in",
   zoom_in: "Volledige kaart tonen",

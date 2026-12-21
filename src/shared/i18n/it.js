@@ -55,6 +55,8 @@ export default {
   ed_rooms: "Stanze (YAML)",
   ed_rooms_helper: "Ordine e personalizzazioni: un elenco di {area, name, icon, navigation_path, include}",
   ed_navigation_path: "Percorso di navigazione",
+  ed_light_navigation_path: "Plancia delle luci",
+  ed_light_navigation_path_helper: "Aperta toccando una luce, ad es. /light; la sua icona continua ad accenderla e spegnerla, una pressione lunga apre i dettagli",
   ed_all_off_button: "Pulsante «Spegni tutto»",
   err_config: "Imposta `area` o `entities`",
   zoom_in: "Mostra la scheda completa",

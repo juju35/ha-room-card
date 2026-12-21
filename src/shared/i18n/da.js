@@ -55,6 +55,8 @@ export default {
   ed_rooms: "Rum (YAML)",
   ed_rooms_helper: "Rækkefølge og tilpasninger: en liste med {area, name, icon, navigation_path, include}",
   ed_navigation_path: "Navigationssti",
+  ed_light_navigation_path: "Dashboard for lamperne",
+  ed_light_navigation_path_helper: "Åbnes ved tryk på en lampe, f.eks. /light; dens ikon tænder og slukker den stadig, et langt tryk åbner detaljerne",
   ed_all_off_button: "Knappen »Sluk alt«",
   err_config: "Angiv `area` eller `entities`",
   zoom_in: "Vis hele kortet",

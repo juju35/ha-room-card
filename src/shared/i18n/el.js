@@ -55,6 +55,8 @@ export default {
   ed_rooms: "Δωμάτια (YAML)",
   ed_rooms_helper: "Σειρά και προσαρμογές: μια λίστα με {area, name, icon, navigation_path, include}",
   ed_navigation_path: "Διαδρομή πλοήγησης",
+  ed_light_navigation_path: "Πίνακας ελέγχου των φώτων",
+  ed_light_navigation_path_helper: "Ανοίγει με πάτημα σε ένα φως, π.χ. /light· το εικονίδιό του εξακολουθεί να το ανάβει και να το σβήνει, το παρατεταμένο πάτημα ανοίγει τις λεπτομέρειες",
   ed_all_off_button: "Κουμπί «Απενεργοποίηση όλων»",
   err_config: "Ορίστε `area` ή `entities`",
   zoom_in: "Εμφάνιση της πλήρους κάρτας",
