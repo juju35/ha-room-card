@@ -40,6 +40,8 @@ export default {
   ed_group_by: "Групиши просторије",
   ed_group_by_none: "Без груписања",
   ed_group_by_floor: "По спратовима",
+  ed_hide_quiet: "Сакриј « Све је мирно »",
+  ed_individual_temperatures: "Температура по сензору",
   ed_show_environment: "Температура и влажност",
   ed_show_environment_helper: "Просечна температура и влажност просторије испод њеног стања",
   ed_auto_indicators: "Аутоматски индикатори",

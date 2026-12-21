@@ -39,6 +39,8 @@ export default {
   ed_group_by: "Групувати кімнати",
   ed_group_by_none: "Без групування",
   ed_group_by_floor: "За поверхами",
+  ed_hide_quiet: "Приховати « Усе спокійно »",
+  ed_individual_temperatures: "Температура за датчиками",
   ed_show_environment: "Температура й вологість",
   ed_show_environment_helper: "Середня температура й вологість кімнати під її станом",
   ed_auto_indicators: "Автоматичні індикатори",

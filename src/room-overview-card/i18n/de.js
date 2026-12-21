@@ -39,6 +39,8 @@ export default {
   ed_group_by: "Räume gruppieren",
   ed_group_by_none: "Keine Gruppierung",
   ed_group_by_floor: "Nach Etage",
+  ed_hide_quiet: "Ausblenden « Alles ruhig »",
+  ed_individual_temperatures: "Temperatur pro Sensor",
   ed_show_environment: "Temperatur und Luftfeuchtigkeit",
   ed_show_environment_helper: "Mittlere Temperatur und Luftfeuchtigkeit des Raums unter seinem Zustand",
   ed_auto_indicators: "Automatische Indikatoren",

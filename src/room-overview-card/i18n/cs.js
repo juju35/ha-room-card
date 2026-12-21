@@ -39,6 +39,8 @@ export default {
   ed_group_by: "Seskupit místnosti",
   ed_group_by_none: "Bez seskupení",
   ed_group_by_floor: "Podle podlaží",
+  ed_hide_quiet: "Skrýt « Vše v klidu »",
+  ed_individual_temperatures: "Teplota podle čidla",
   ed_show_environment: "Teplota a vlhkost",
   ed_show_environment_helper: "Průměrná teplota a vlhkost místnosti pod jejím stavem",
   ed_auto_indicators: "Automatické indikátory",

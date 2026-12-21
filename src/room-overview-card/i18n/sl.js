@@ -39,6 +39,8 @@ export default {
   ed_group_by: "Združi prostore",
   ed_group_by_none: "Brez združevanja",
   ed_group_by_floor: "Po nadstropjih",
+  ed_hide_quiet: "Skrij « Vse mirno »",
+  ed_individual_temperatures: "Temperatura po senzorjih",
   ed_show_environment: "Temperatura in vlažnost",
   ed_show_environment_helper: "Povprečna temperatura in vlažnost prostora pod njegovim stanjem",
   ed_auto_indicators: "Samodejni indikatorji",

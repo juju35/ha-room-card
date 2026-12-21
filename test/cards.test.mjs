@@ -1666,3 +1666,61 @@ test("locked (#170): a single ID or {entity} items, the More section shows a loc
   room._hass = makeHass();
   assert.deepEqual([...room._kidConfigs().custom.locked], ["switch.coffee_plug"]);
 });
+
+test("Overview #173: All quiet stays visible by default and hiding it preserves other statuses", () => {
+  const overview = new cards["room-overview-card"]();
+  overview._config = { ...cards["room-overview-card"].defaults, language: "fr" };
+  overview._hass = makeHass();
+  const idle = { sensors: [] };
+  assert.equal(overview._roomState(idle).text, "Tout est calme");
+  assert.equal(overview._overviewStatus(0, false), "Tout est calme");
+  overview._config.hide_quiet = true;
+  assert.equal(overview._roomState(idle).text, "");
+  assert.equal(overview._overviewStatus(0, false), "");
+  assert.ok(overview._overviewStatus(0, true));
+  assert.ok(overview._overviewStatus(1, false));
+  assert.ok(overview._overviewStatus(0, false, 1));
+  assert.ok(overview._roomState({ ...idle, occupied: true }).text);
+});
+
+test("Overview #172: split temperatures include named sensors and reach the details", () => {
+  const overview = new cards["room-overview-card"]();
+  const hass = makeHass();
+  for (const [id, state] of [["sensor.low", "18"], ["sensor.high", "24"]]) {
+    hass.entities[id] = { area_id: id === "sensor.low" ? "kitchen" : null };
+    hass.states[id] = { entity_id: id, state, attributes: { device_class: "temperature", unit_of_measurement: "°C", state_class: "measurement" } };
+  }
+  overview._hass = hass;
+  overview._config = { ...cards["room-overview-card"].defaults, zoom: false, rooms: [{ area: "kitchen", include: [{ entity: "sensor.high", name: "Upstairs" }] }] };
+  assert.equal(overview._readings().kitchen[0].num, 21);
+  overview._config.individual_temperatures = true;
+  overview._rooms = overview._collect();
+  overview._openArea = "kitchen";
+  const readings = overview._rooms.find((x) => x.id === "kitchen").readings;
+  assert.deepEqual(Array.from(readings, (i) => i.num), [18, 24]);
+  const panel = fakeNode();
+  overview.shadowRoot = { ...fakeNode(), querySelector: () => panel };
+  overview._fillPanel();
+  const detail = panel.children.at(-1)._config;
+  assert.equal(detail.type, "custom:room-environment-card");
+  assert.equal(detail.layout, "tiles");
+  assert.equal(detail.entities[1].name, "Upstairs");
+});
+
+test("Overview editor #173: the French toggle saves only an explicit opt-in", () => {
+  const editor = new (rc.customElements.get("room-overview-card-editor"))();
+  editor.appendChild = () => {};
+  editor.setConfig({ language: "fr" });
+  editor.hass = { ...makeHass(), language: "fr" };
+  const form = editor._form;
+  const field = form.schema.find((f) => f.name === "hide_quiet");
+  assert.ok(field.selector.boolean);
+  assert.equal(form.computeLabel(field), "Masquer « Tout est calme »");
+  assert.equal(form.data.hide_quiet, false);
+  const sent = [];
+  editor.dispatchEvent = (ev) => sent.push(ev.detail.config);
+  for (const hide_quiet of [true, false]) {
+    form.listeners["value-changed"]({ detail: { value: { ...form.data, hide_quiet } } });
+    assert.equal(sent.at(-1).hide_quiet, hide_quiet || undefined);
+  }
+});

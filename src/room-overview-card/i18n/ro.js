@@ -39,6 +39,8 @@ export default {
   ed_group_by: "Grupează camerele",
   ed_group_by_none: "Fără grupare",
   ed_group_by_floor: "Pe etaje",
+  ed_hide_quiet: "Ascunde « Totul liniștit »",
+  ed_individual_temperatures: "Temperatura fiecărui senzor",
   ed_show_environment: "Temperatură și umiditate",
   ed_show_environment_helper: "Temperatura și umiditatea medii ale camerei sub starea ei",
   ed_auto_indicators: "Indicatori automați",

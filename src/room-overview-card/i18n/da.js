@@ -39,6 +39,8 @@ export default {
   ed_group_by: "Gruppér rum",
   ed_group_by_none: "Ingen gruppering",
   ed_group_by_floor: "Efter etage",
+  ed_hide_quiet: "Skjul « Alt roligt »",
+  ed_individual_temperatures: "Temperatur pr. sensor",
   ed_show_environment: "Temperatur og luftfugtighed",
   ed_show_environment_helper: "Rummets gennemsnitlige temperatur og luftfugtighed under dets tilstand",
   ed_auto_indicators: "Automatiske indikatorer",

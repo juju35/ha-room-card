@@ -26,7 +26,9 @@ export const RoomOverviewCardEditor = rcEditor({
     { name: "zoom", selector: { boolean: {} } },
     { name: "all_off_button", selector: { boolean: {} } },
     { name: "plugs_off_button", selector: { boolean: {} } },
+    { name: "hide_quiet", selector: { boolean: {} } },
     { name: "show_environment", selector: { boolean: {} } },
+    { name: "individual_temperatures", selector: { boolean: {} } },
     { name: "auto_indicators", selector: { boolean: {} } },
     {
       name: "power",

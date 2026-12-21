@@ -39,6 +39,8 @@ export default {
   ed_group_by: "Agrupar divisões",
   ed_group_by_none: "Sem agrupar",
   ed_group_by_floor: "Por piso",
+  ed_hide_quiet: "Ocultar « Tudo calmo »",
+  ed_individual_temperatures: "Temperatura por sensor",
   ed_show_environment: "Temperatura e humidade",
   ed_show_environment_helper: "A temperatura e a humidade médias da divisão sob o seu estado",
   ed_auto_indicators: "Indicadores automáticos",

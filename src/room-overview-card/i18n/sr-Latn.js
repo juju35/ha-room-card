@@ -40,6 +40,8 @@ export default {
   ed_group_by: "Grupiši prostorije",
   ed_group_by_none: "Bez grupisanja",
   ed_group_by_floor: "Po spratovima",
+  ed_hide_quiet: "Sakrij « Sve je mirno »",
+  ed_individual_temperatures: "Temperatura po senzoru",
   ed_show_environment: "Temperatura i vlažnost",
   ed_show_environment_helper: "Prosečna temperatura i vlažnost prostorije ispod njenog stanja",
   ed_auto_indicators: "Automatski indikatori",

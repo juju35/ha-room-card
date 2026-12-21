@@ -39,6 +39,8 @@ export default {
   ed_group_by: "Helyiségek csoportosítása",
   ed_group_by_none: "Nincs csoportosítás",
   ed_group_by_floor: "Szintenként",
+  ed_hide_quiet: "Elrejtés « Minden nyugodt »",
+  ed_individual_temperatures: "Hőmérséklet érzékelőnként",
   ed_show_environment: "Hőmérséklet és páratartalom",
   ed_show_environment_helper: "A helyiség átlagos hőmérséklete és páratartalma az állapota alatt",
   ed_auto_indicators: "Automatikus jelzők",
