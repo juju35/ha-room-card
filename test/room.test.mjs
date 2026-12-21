@@ -170,7 +170,7 @@ test("Room card: `exclude` reaches every section, and the editor lists what the 
   probe._config = { ...rc.cards["room-card"].defaults, area: "kitchen", language: "en" };
   assert.deepEqual(
     Array.from(probe._entries(), (e) => e.entity),
-    ["light.ceiling", "switch.coffee_plug", "binary_sensor.door"],
+    ["light.ceiling", "switch.coffee_plug", "binary_sensor.door", "sensor.coffee_power"],
   );
 });
 
@@ -207,6 +207,36 @@ test("Room mini card: readings, then a pill for the lights on, the plugs on and 
   assert.match(painted.chips, /data-id="light.ceiling"/);
   assert.match(painted.chips, /data-id="sensor.coffee_power"[^>]*>.*12 W/s);
   assert.match(painted.chips, /data-id="binary_sensor.motion"/);
+});
+
+test("Room cards: an included power sensor is counted, not shown as a tile; the editor can exclude the meters (#176)", () => {
+  const h = kitchen();
+  h.entities["sensor.oven"] = { area_id: "living" };
+  h.states["sensor.oven"] = { ...h.states["sensor.coffee_power"], entity_id: "sensor.oven", state: "80" };
+  const card = room({ include: ["sensor.oven"] }, h);
+  assert.equal(card._items.watts, 92);
+  assert.ok(!ids(card._items.sensors).includes("sensor.oven"));
+  // `power: plugs` does not count it: shown, as before.
+  assert.ok(ids(room({ include: ["sensor.oven"], power: "plugs" }, h)._items.sensors).includes("sensor.oven"));
+  const entries = Array.from(card._entries(), (e) => e.entity);
+  assert.ok(entries.includes("sensor.oven") && entries.includes("sensor.coffee_power"));
+});
+
+test("Room cards: a hidden meter is not counted, as on the overview (#176)", () => {
+  const h = kitchen();
+  h.entities["sensor.coffee_power"] = { device_id: "d1", hidden: true };
+  assert.equal(room({}, h)._items.watts, null);
+});
+
+test("Room cards: the power chip shows as soon as the draw reaches 1 W, whatever its rounding (#176)", () => {
+  const h = kitchen();
+  h.states["sensor.coffee_power"].state = "0.6";
+  const card = room({}, h);
+  const sig = () => JSON.stringify(card._sigOf(card._items, card._summary(card._items)));
+  const before = sig();
+  card.hass = { ...h, states: { ...h.states, "sensor.coffee_power": { ...h.states["sensor.coffee_power"], state: "1.2" } } };
+  assert.equal(card._items.draw, true);
+  assert.notEqual(sig(), before);
 });
 
 // #114: climate, covers, media and appliances of the room as control sections, and as indicators.
@@ -649,34 +679,4 @@ test("Room cards: a plug included without an area brings its own meter to the po
   const card = room({ area: undefined, title: "Office", include: ["switch.coffee_plug"] });
   assert.equal(card._items.watts, 12);
   assert.equal(room({ area: undefined, title: "Office", include: ["switch.coffee_plug"], exclude: ["sensor.coffee_power"] })._items.watts, null);
-});
-
-test("Room cards: an included power sensor is counted, not shown as a tile; the editor can exclude the meters (#176)", () => {
-  const h = kitchen();
-  h.entities["sensor.oven"] = { area_id: "living" };
-  h.states["sensor.oven"] = { ...h.states["sensor.coffee_power"], entity_id: "sensor.oven", state: "80" };
-  const card = room({ include: ["sensor.oven"] }, h);
-  assert.equal(card._items.watts, 92);
-  assert.ok(!ids(card._items.sensors).includes("sensor.oven"));
-  // `power: plugs` does not count it: shown, as before.
-  assert.ok(ids(room({ include: ["sensor.oven"], power: "plugs" }, h)._items.sensors).includes("sensor.oven"));
-  const entries = Array.from(card._entries(), (e) => e.entity);
-  assert.ok(entries.includes("sensor.oven") && entries.includes("sensor.coffee_power"));
-});
-
-test("Room cards: a hidden meter is not counted, as on the overview (#176)", () => {
-  const h = kitchen();
-  h.entities["sensor.coffee_power"] = { device_id: "d1", hidden: true };
-  assert.equal(room({}, h)._items.watts, null);
-});
-
-test("Room cards: the power chip shows as soon as the draw reaches 1 W, whatever its rounding (#176)", () => {
-  const h = kitchen();
-  h.states["sensor.coffee_power"].state = "0.6";
-  const card = room({}, h);
-  const sig = () => JSON.stringify(card._sigOf(card._items, card._summary(card._items)));
-  const before = sig();
-  card.hass = { ...h, states: { ...h.states, "sensor.coffee_power": { ...h.states["sensor.coffee_power"], state: "1.2" } } };
-  assert.equal(card._items.draw, true);
-  assert.notEqual(sig(), before);
 });
