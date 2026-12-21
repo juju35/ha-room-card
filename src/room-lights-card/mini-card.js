@@ -10,12 +10,13 @@ export class RoomLightsMiniCard extends rcToggleMini(RoomLightsCard, "room-light
 
 export const RoomLightsMiniCardEditor = rcEditor({
   card: RoomLightsMiniCard,
-  helpers: ["title", "navigation_path", "layout", "columns", "only_on", "hide_when_off", "show_brightness", "all_off_button", "zoom", "show_scenes", "scenes", "include", "names", ...RC_ADVANCED_HELPERS],
+  helpers: ["title", "navigation_path", "light_navigation_path", "layout", "columns", "only_on", "hide_when_off", "show_brightness", "all_off_button", "zoom", "show_scenes", "scenes", "include", "names", ...RC_ADVANCED_HELPERS],
   schema: (lang, hass, config) => [
     ...rcAreaFields(true),
     rcLayoutField(RL_I18N, lang),
     ...rcBooleans("show_title", "only_on", "hide_when_off", "all_off_button", "zoom", "show_brightness", "show_scenes"),
     ...rcIllustrationFields(RL_I18N, lang),
+    ...rcLightNavField(config),
     ...rcIncludeField(RoomLightsMiniCard, hass, config),
     ...rcExcludeField(RoomLightsMiniCard, hass, config),
     ...rcRenameField(RoomLightsMiniCard, hass, config),

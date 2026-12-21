@@ -55,6 +55,8 @@ export default {
   ed_rooms: "Комнаты (YAML)",
   ed_rooms_helper: "Порядок и настройки: список {area, name, icon, navigation_path, include}",
   ed_navigation_path: "Путь навигации",
+  ed_light_navigation_path: "Панель светильников",
+  ed_light_navigation_path_helper: "Открывается нажатием на светильник, например /light; его значок по-прежнему включает и выключает его, удержание открывает подробности",
   ed_all_off_button: "Кнопка «Выключить всё»",
   err_config: "Укажите `area` или `entities`",
   zoom_in: "Показать полную карточку",

@@ -36,6 +36,9 @@ export const rcIllustrationFields = (i18n, lang, roomType = false) => {
   ];
 };
 
+// The dashboard a tap on a light opens (#178), one for every light; a map of light to path is edited in YAML.
+export const rcLightNavField = (config) => (typeof config?.light_navigation_path === "object" ? [] : [{ name: "light_navigation_path", selector: { text: {} } }]);
+
 // "Advanced" section, folded, with the options that are lists or maps (edited as YAML) and the language. Its fields
 // sit at the root of the config (`flatten`).
 export const RC_ADVANCED_HELPERS = ["language", "entities", "thresholds", "rooms"];

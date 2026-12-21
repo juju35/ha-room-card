@@ -55,6 +55,8 @@ export default {
   ed_rooms: "Pièces (YAML)",
   ed_rooms_helper: "Ordre et personnalisation : une liste de {area, name, icon, navigation_path, include}",
   ed_navigation_path: "Chemin de navigation",
+  ed_light_navigation_path: "Tableau de bord des lumières",
+  ed_light_navigation_path_helper: "Ouvert au tap sur une lumière, par exemple /light ; son icône l'allume et l'éteint toujours, un appui long ouvre ses détails",
   ed_all_off_button: "Bouton « Tout éteindre »",
   err_config: "Définis `area` ou `entities`",
   zoom_in: "Afficher la carte complète",

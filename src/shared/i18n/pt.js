@@ -55,6 +55,8 @@ export default {
   ed_rooms: "Divisões (YAML)",
   ed_rooms_helper: "Ordem e personalização: uma lista de {area, name, icon, navigation_path, include}",
   ed_navigation_path: "Caminho de navegação",
+  ed_light_navigation_path: "Painel das luzes",
+  ed_light_navigation_path_helper: "Aberto ao tocar numa luz, p. ex. /light; o ícone continua a ligá-la e desligá-la, um toque longo abre os detalhes",
   ed_all_off_button: "Botão «Desligar tudo»",
   err_config: "Defina `area` ou `entities`",
   zoom_in: "Mostrar o cartão completo",

@@ -557,7 +557,7 @@ export class RcCard extends HTMLElement {
         if (!cancelled) drag.end(ev.clientX);
         this._sig = null;
       } else if (!mode && !cancelled) {
-        onTap();
+        onTap(ev);
       }
       start = null;
       mode = null;

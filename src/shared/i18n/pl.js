@@ -55,6 +55,8 @@ export default {
   ed_rooms: "Pomieszczenia (YAML)",
   ed_rooms_helper: "Kolejność i nadpisania: lista {area, name, icon, navigation_path, include}",
   ed_navigation_path: "Ścieżka nawigacji",
+  ed_light_navigation_path: "Dashboard świateł",
+  ed_light_navigation_path_helper: "Otwierany po dotknięciu światła, np. /light; jego ikona nadal je przełącza, przytrzymanie otwiera szczegóły",
   ed_all_off_button: "Przycisk „Wyłącz wszystko”",
   err_config: "Ustaw `area` lub `entities`",
   zoom_in: "Pokaż pełną kartę",

@@ -1,5 +1,5 @@
 // ── Card ─────────────────────────────────────────────────────────────────────
-import { RL_KEY_MS, RL_PREFIX, RL_SCENE_PREFIX, RL_SUFFIX, rlDimmable } from "./i18n-helpers.js";
+import { RL_KEY_MS, RL_PREFIX, RL_SCENE_PREFIX, RL_SUFFIX, rlDimmable, rlNavPath } from "./i18n-helpers.js";
 import { RL_I18N } from "./i18n/rl-i18n.js";
 
 export class RoomLightsCard extends RcToggleCard {
@@ -194,7 +194,7 @@ export class RoomLightsCard extends RcToggleCard {
     });
   }
 
-  // Tap: toggle · hold: more-info · horizontal drag on a dimmable light: brightness (←/→ from the keyboard: ±10 %).
+  // Tap: toggle (or open `light_navigation_path`) · hold: more-info · horizontal drag on a dimmable light: brightness (←/→ from the keyboard: ±10 %).
   _bindTile(el, item) {
     const pctAt = (x) => {
       const r = el.getBoundingClientRect();
@@ -224,7 +224,12 @@ export class RoomLightsCard extends RcToggleCard {
       this._released(false);
     };
     this._bindPress(el, {
-      onTap: () => !item?.unavailable && rcCall(this._hass, "homeassistant", "toggle", { entity_id: item.id }),
+      onTap: (ev) => {
+        // `light_navigation_path` (#178): the tile opens its dashboard, even for a light unavailable; its icon toggles.
+        const path = rlNavPath(this._config, el.dataset.id);
+        if (path && !ev?.target?.closest?.(".ic")) rcNavigate(el, path);
+        else if (!item?.unavailable) rcCall(this._hass, "homeassistant", "toggle", { entity_id: item.id });
+      },
       onHold: () => rcMoreInfo(this, item.id),
       drag:
         this._config.show_brightness && item?.dimmable

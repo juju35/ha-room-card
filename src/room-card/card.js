@@ -97,6 +97,8 @@ export class RoomCard extends RcCard {
         ...tiles,
         title: titleOf(key),
         include: inc[key] || [],
+        // A tap on a light opens its dashboard (#178).
+        ...(key === "lights" && c.light_navigation_path ? { light_navigation_path: c.light_navigation_path } : {}),
         ...(key === "sensors" && c.presence !== undefined ? { presence: c.presence } : {}),
         // Plugs that cannot be switched (#170): `locked` ones, or all of them with `read_only`.
         ...(key === "plugs" && rcLockedIds(c.locked).length ? { locked: rcLockedIds(c.locked) } : {}),

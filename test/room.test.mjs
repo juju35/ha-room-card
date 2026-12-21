@@ -680,3 +680,26 @@ test("Room cards: a plug included without an area brings its own meter to the po
   assert.equal(card._items.watts, 12);
   assert.equal(room({ area: undefined, title: "Office", include: ["switch.coffee_plug"], exclude: ["sensor.coffee_power"] })._items.watts, null);
 });
+
+test("Lights and Room cards: `light_navigation_path` opens a dashboard on a tap, the icon still toggles (#178)", () => {
+  const taps = (path) => {
+    const calls = [];
+    const h = { ...kitchen(), callService: (...a) => calls.push(a.slice(0, 2).join(".")) };
+    const lights = room({ light_navigation_path: path }, h)._kids.lights;
+    let press;
+    lights._bindPress = (_el, handlers) => {
+      press = handlers;
+    };
+    const el = { dataset: { id: "light.ceiling" }, dispatchEvent: (ev) => calls.push(ev.detail.config.tap_action.navigation_path) };
+    lights._bindTile(el, lights._items.find((i) => i.id === "light.ceiling"));
+    press.onTap({ target: { closest: () => null } });
+    press.onTap({ target: { closest: (s) => (s === ".ic" ? {} : null) } });
+    press.onTap(); // from the keyboard
+    return calls;
+  };
+  const toggle = "homeassistant.toggle";
+  assert.deepEqual(taps("/light"), ["/light", toggle, "/light"]);
+  assert.deepEqual(taps({ "light.ceiling": "/lights/ceiling" }), ["/lights/ceiling", toggle, "/lights/ceiling"]);
+  assert.deepEqual(taps({ "light.other": "/lights/other" }), [toggle, toggle, toggle]);
+  assert.deepEqual(taps(undefined), [toggle, toggle, toggle]);
+});

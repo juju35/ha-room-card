@@ -55,6 +55,8 @@ export default {
   ed_rooms: "Rooms (YAML)",
   ed_rooms_helper: "Order and overrides: a list of {area, name, icon, navigation_path, include}",
   ed_navigation_path: "Navigation path",
+  ed_light_navigation_path: "Dashboard of the lights",
+  ed_light_navigation_path_helper: "Opened by a tap on a light, e.g. /light; its icon still switches it, a hold opens its details",
   ed_all_off_button: "“Turn everything off” button",
   err_config: "Set `area` or `entities`",
   zoom_in: "Show the full card",

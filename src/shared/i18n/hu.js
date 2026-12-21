@@ -55,6 +55,8 @@ export default {
   ed_rooms: "Helyiségek (YAML)",
   ed_rooms_helper: "Sorrend és testreszabás: {area, name, icon, navigation_path, include} elemek listája",
   ed_navigation_path: "Navigációs útvonal",
+  ed_light_navigation_path: "A lámpák irányítópultja",
+  ed_light_navigation_path_helper: "Egy lámpára koppintva nyílik meg, pl. /light; az ikonja továbbra is kapcsolja, hosszan nyomva a részletek nyílnak meg",
   ed_all_off_button: "„Minden kikapcsolása” gomb",
   err_config: "Állítsd be az `area` vagy az `entities` értékét",
   zoom_in: "A teljes kártya megjelenítése",

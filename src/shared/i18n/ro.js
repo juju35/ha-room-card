@@ -55,6 +55,8 @@ export default {
   ed_rooms: "Camere (YAML)",
   ed_rooms_helper: "Ordine și personalizări: o listă de {area, name, icon, navigation_path, include}",
   ed_navigation_path: "Cale de navigare",
+  ed_light_navigation_path: "Tabloul de bord al luminilor",
+  ed_light_navigation_path_helper: "Deschis la atingerea unei lumini, de ex. /light; pictograma ei o aprinde și o stinge în continuare, apăsarea lungă deschide detaliile",
   ed_all_off_button: "Butonul „Oprește tot”",
   err_config: "Setează `area` sau `entities`",
   zoom_in: "Afișează cardul complet",
