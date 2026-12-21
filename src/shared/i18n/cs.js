@@ -55,6 +55,8 @@ export default {
   ed_rooms: "Místnosti (YAML)",
   ed_rooms_helper: "Pořadí a úpravy: seznam {area, name, icon, navigation_path, include}",
   ed_navigation_path: "Navigační cesta",
+  ed_light_navigation_path: "Ovládací panel světel",
+  ed_light_navigation_path_helper: "Otevře se klepnutím na světlo, např. /light; jeho ikona ho nadále přepíná, podržení otevře podrobnosti",
   ed_all_off_button: "Tlačítko „Vypnout vše“",
   err_config: "Nastavte `area` nebo `entities`",
   zoom_in: "Zobrazit celou kartu",

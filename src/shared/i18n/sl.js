@@ -55,6 +55,8 @@ export default {
   ed_rooms: "Prostori (YAML)",
   ed_rooms_helper: "Vrstni red in prilagoditve: seznam {area, name, icon, navigation_path, include}",
   ed_navigation_path: "Navigacijska pot",
+  ed_light_navigation_path: "Nadzorna plošča luči",
+  ed_light_navigation_path_helper: "Odpre se ob dotiku luči, npr. /light; njena ikona jo še vedno preklaplja, dolg pritisk odpre podrobnosti",
   ed_all_off_button: "Gumb »Izklopi vse«",
   err_config: "Nastavite `area` ali `entities`",
   zoom_in: "Prikaži celotno kartico",

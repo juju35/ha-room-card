@@ -56,6 +56,8 @@ export default {
   ed_rooms: "Sobe/Prostorije (YAML)",
   ed_rooms_helper: "Redosled i izmene: lista sa {area, name, icon, navigation_path, include}",
   ed_navigation_path: "Putanja za navigaciju",
+  ed_light_navigation_path: "Kontrolna tabla svetala",
+  ed_light_navigation_path_helper: "Otvara se dodirom na svetlo, npr. /light; njegova ikona ga i dalje uključuje i isključuje, dug pritisak otvara detalje",
   ed_all_off_button: "Dugme „Isključi sve“",
   err_config: "Podesite `area` ili `entities`",
   zoom_in: "Prikaži celu karticu",

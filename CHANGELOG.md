@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.18.0 - 2026-12-21
+
+### Features
+- **Room, Lights** and their mini cards (zoomed in): `light_navigation_path` opens a dashboard when a light is tapped instead of toggling it (#178) — one path for every light (also in the visual editor), or a map of entity ID to path in YAML, a light left out of the map still toggling. The tile's icon (or Space from the keyboard) still switches the light, a drag still dims it, a hold still opens its details.
+
 ## 2.17.0 - 2026-12-21
 
 ### Features

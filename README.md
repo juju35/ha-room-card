@@ -351,6 +351,7 @@ rooms:
 | `sort` | ❌ | `name` | `name`, `state` to list the rooms needing attention first (open, unavailable sensor, presence, something on), or `ha` to follow Home Assistant's own order of the areas and, with `group_by: floor`, of the floors (Settings → Areas, labels & zones → Reorder) |
 | `group_by` | ❌ | `none` | `floor`: the rooms grouped under a heading per Home Assistant floor (Settings → Areas, labels & zones → Floors), by their level (in Home Assistant's own order with `sort: ha`), the rooms with no floor under *Other rooms* |
 | `show_environment` | ❌ | `true` | The room's mean temperature and humidity under its state, coloured when they need a look |
+| `light_navigation_path` | ❌ | — | Dashboard opened by a tap on a light instead of toggling it, e.g. `/lights/living` for a view with a detailed light card: one path for every light, or a map of entity ID to path (YAML only), a light left out of the map still toggling. The tile's icon (or Space from the keyboard) still switches the light, a drag still dims it and a hold opens its details ([#178](https://github.com/juju35/ha-room-card/issues/178)) |
 | `auto_indicators` | ❌ | `true` | The Room card's indicators among the tile's chips: a lock unlocked or jammed, heating, cooling, covers open, playing, an appliance running |
 | `power` | ❌ | `all` | `all`: the room's power draw is the sum of every power sensor of the room, in a chip of its own on the tile and in the header — a sensor whose *Upstream device* in the Energy dashboard is measured in the same room is already in that figure and is not counted twice; leave others out with `exclude`; `plugs`: the plugs on only, as before 2.11 |
 | `details` | ❌ | `cards` | What a tap on a room unfolds: `cards` (its Sensors, Lights and Plugs cards) or `room` (its [Room card](#room), every section); a room with none of the three (covers, climate or readings only) always unfolds its Room card, which gets every `include` item of the room |
@@ -595,6 +596,18 @@ scenes:
     icon: mdi:movie-open
 ```
 
+#### Open a light's own dashboard
+
+A tap on a light opens a view of yours, for example one with a detailed light card; its icon still switches it. The same option works on the Room card:
+
+```yaml
+type: custom:room-card
+area: living_room
+light_navigation_path:
+  light.living_room_ceiling: /lights/ceiling
+  light.living_room_lamp: /lights/lamp
+```
+
 #### Explicit lights
 
 ```yaml
@@ -619,6 +632,7 @@ In addition to the [common options](#common-options):
 | Option | Required | Default | Description |
 |---|---|---|---|
 | `show_brightness` | ❌ | `true` | Brightness bar and drag-to-dim on dimmable lights |
+| `light_navigation_path` | ❌ | — | Dashboard opened by a tap on a light instead of toggling it, e.g. `/lights/living` for a view with a detailed light card: one path for every light, or a map of entity ID to path (YAML only), a light left out of the map still toggling. The tile's icon (or Space from the keyboard) still switches the light, a drag still dims it and a hold opens its details ([#178](https://github.com/juju35/ha-room-card/issues/178)) |
 | `show_scenes` | ❌ | `true` | Scenes of the room under the lights (Philips Hue scenes of the Hue room included) |
 | `scenes` | ❌ | — | Scenes to show instead of the room's: scene IDs, or `{entity, name, icon}` |
 

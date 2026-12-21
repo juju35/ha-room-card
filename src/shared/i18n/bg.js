@@ -55,6 +55,8 @@ export default {
   ed_rooms: "Стаи (YAML)",
   ed_rooms_helper: "Ред и персонализиране: списък от {area, name, icon, navigation_path, include}",
   ed_navigation_path: "Път за навигация",
+  ed_light_navigation_path: "Табло на лампите",
+  ed_light_navigation_path_helper: "Отваря се с докосване на лампа, напр. /light; иконата ѝ продължава да я включва и изключва, задържането отваря подробностите",
   ed_all_off_button: "Бутон „Изключи всичко“",
   err_config: "Задайте `area` или `entities`",
   zoom_in: "Покажи пълната карта",

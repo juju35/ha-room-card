@@ -557,7 +557,7 @@ export class RcCard extends HTMLElement {
         if (!cancelled) drag.end(ev.clientX);
         this._sig = null;
       } else if (!mode && !cancelled) {
-        onTap();
+        onTap(ev);
       }
       start = null;
       mode = null;
@@ -584,7 +584,7 @@ export class RcCard extends HTMLElement {
         if (!ev.repeat) onHold();
       } else if (ev.key === "Enter" || ev.key === " ") {
         ev.preventDefault();
-        if (!ev.repeat) onTap();
+        if (!ev.repeat) onTap(ev);
       } else if (drag?.step && (ev.key === "ArrowLeft" || ev.key === "ArrowRight")) {
         ev.preventDefault();
         if (ev.repeat && ev.timeStamp - lastStep < RC_REPEAT_MS) return;

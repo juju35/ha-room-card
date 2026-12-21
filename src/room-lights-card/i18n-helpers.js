@@ -12,3 +12,11 @@ export const RL_SCENE_PREFIX = /^(sc[eè]ne|scene)\s+/i;
 // Brightness can be set unless the light only supports on/off.
 export const rlDimmable = (st) =>
   st.entity_id.startsWith("light.") && (st.attributes.supported_color_modes || []).some((m) => m !== "onoff");
+
+// The dashboard a tap on light `id` opens (#178): `light_navigation_path`, one path for every light or a map of entity
+// ID to path (a light left out of the map keeps toggling).
+export const rlNavPath = (config, id) => {
+  const p = config.light_navigation_path;
+  const path = p && typeof p === "object" ? p[id] : p;
+  return typeof path === "string" && path.trim() ? path.trim() : null;
+};
