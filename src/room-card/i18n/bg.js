@@ -6,6 +6,7 @@ export default {
   lights_on_many: "{n} светлини включени",
   chip_lights: "Включени светлини",
   chip_plugs: "Включени контакти",
+  power_draw: "Консумирана мощност",
   no_entities: "В тази стая не е намерено нищо",
   ed_icon: "Икона",
   ed_icon_helper: "Значка на стаята; празно: иконата на зоната",

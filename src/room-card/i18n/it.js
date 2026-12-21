@@ -6,6 +6,7 @@ export default {
   lights_on_many: "{n} luci accese",
   chip_lights: "Luci accese",
   chip_plugs: "Prese accese",
+  power_draw: "Potenza assorbita",
   no_entities: "Nessun elemento trovato in questa stanza",
   ed_icon: "Icona",
   ed_icon_helper: "Badge della stanza; vuoto: l'icona dell'area",

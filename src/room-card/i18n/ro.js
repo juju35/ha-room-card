@@ -6,6 +6,7 @@ export default {
   lights_on_many: "Lumini aprinse: {n}",
   chip_lights: "Lumini aprinse",
   chip_plugs: "Prize pornite",
+  power_draw: "Putere consumată",
   no_entities: "Nimic găsit în această cameră",
   ed_icon: "Pictogramă",
   ed_icon_helper: "Insigna camerei; gol: pictograma zonei",

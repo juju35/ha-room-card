@@ -6,6 +6,7 @@ export default {
   lights_on_many: "Zapnuté svetlá: {n}",
   chip_lights: "Zapnuté svetlá",
   chip_plugs: "Zapnuté zásuvky",
+  power_draw: "Odoberaný výkon",
   no_entities: "V tejto miestnosti sa nič nenašlo",
   ed_icon: "Ikona",
   ed_icon_helper: "Odznak miestnosti; prázdne: ikona oblasti",

@@ -13,7 +13,7 @@ export class RoomMiniCard extends rcMini(
     .r.s-alert { --t: var(--rc-alert); }
     .r.cold    { --t: var(--rc-info); }
     .r.light   { --t: var(--rc-light); }
-    .r.plug    { --t: var(--rc-plug); }
+    .r.plug, .r.power { --t: var(--rc-plug); }
     .r.info    { --t: var(--rc-info); }
     .r.k-illuminance { --t: var(--rc-idle); }
     .r.heat, .r.unlock { --t: var(--rc-warn); }
@@ -39,18 +39,19 @@ export class RoomMiniCard extends rcMini(
       })
       .join("");
     // Each pill opens the details of the entity it stands for: the first light on, the plug drawing the most, the
-    // presence sensor.
+    // presence sensor, the power sensor reading the most.
     const pill = (cls, id, icon, label, text, style = "") =>
       `<button class="r pill ${cls}" data-id="${rcEsc(id)}"${style ? ` style="${rcEsc(style)}"` : ""} title="${rcEsc(label)}"><ha-icon icon="${rcEsc(icon)}"></ha-icon>${text ? `<span>${rcEsc(text)}</span>` : ""}</button>`;
     const top = [...x.plugsOn].sort((a, b) => (b.watts ?? -1) - (a.watts ?? -1))[0];
     const present = x.sensors.find((i) => i.info && i.on);
     const pills = [
       x.lit.length ? pill("light", x.lit[0].id, "mdi:lightbulb", this._t("chip_lights"), String(x.lit.length)) : "",
-      top || x.meter ? pill("plug", top?.id ?? x.meter, "mdi:power-socket-fr", this._t("chip_plugs"), x.watts != null ? rcWatts(x.watts, this._lang()) : String(x.plugsOn.length)) : "",
+      top && !x.draw ? pill("plug", top.id, "mdi:power-socket-fr", this._t("chip_plugs"), this._plugsText(x)) : "",
       present ? pill("info", present.id, "mdi:account", this._t("occupied"), "") : "",
       // Then the indicators (#114): a lock unlocked or jammed (#127), heating, covers open, playing, an appliance
       // running, the configured ones.
       ...this._indicators(x).map((i) => pill(i.cls, i.id, i.icon, i.label, i.text, i.style)),
+      x.draw ? pill("power", x.meter, "mdi:flash", this._t("power_draw"), rcWatts(x.watts, this._lang())) : "",
     ].join("");
     this._shown = x.env.length;
     this._paintMini({ level: sum.level, icon: sum.icon, status: sum.status, chips: readings + pills, hideStatus: !this._statusShown(sum) });

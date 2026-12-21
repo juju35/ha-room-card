@@ -6,6 +6,7 @@ export default {
   lights_on_many: "{n} lampor tända",
   chip_lights: "Tända lampor",
   chip_plugs: "Påslagna uttag",
+  power_draw: "Effektuttag",
   no_entities: "Inget hittades i det här rummet",
   ed_icon: "Ikon",
   ed_icon_helper: "Rummets märke; tomt: områdets ikon",

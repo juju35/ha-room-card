@@ -26,13 +26,16 @@ export class RcCard extends HTMLElement {
     return this._upstream || {};
   }
 
+  // The draw of the power sensors `ids` together, one under another of them counted once, never below zero; `id` is the
+  // one reading the most. `watts` is null when none reports.
   _areaPower(ids) {
-    const h = this._hass;
     const upstream = this._powerUpstream();
     const here = new Set(ids);
-    const counted = ids.filter((id) => !rcPowerCovered(id, here, upstream));
-    const values = counted.map((id) => rcWattsOf(h, id)).filter((v) => v != null);
-    return { id: counted.find((id) => rcWattsOf(h, id) != null), watts: values.length ? values.reduce((t, v) => t + Math.max(0, v), 0) : null };
+    const read = ids.filter((id) => !rcPowerCovered(id, here, upstream)).map((id) => ({ id, w: rcWattsOf(this._hass, id) })).filter((x) => x.w != null);
+    return {
+      id: read.reduce((top, x) => (top && top.w >= x.w ? top : x), null)?.id,
+      watts: read.length ? read.reduce((t, x) => t + Math.max(0, x.w), 0) : null,
+    };
   }
 
   constructor() {

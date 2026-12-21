@@ -7,6 +7,7 @@ export default {
   lights_on_many: "{n} светала укључено",
   chip_lights: "Укључена светла",
   chip_plugs: "Укључене утичнице",
+  power_draw: "Потрошња снаге",
   no_entities: "У овој просторији ништа није пронађено",
   ed_icon: "Икона",
   ed_icon_helper: "Значка просторије; празно: икона области",

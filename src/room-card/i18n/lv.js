@@ -6,6 +6,7 @@ export default {
   lights_on_many: "Ieslēgtas gaismas: {n}",
   chip_lights: "Ieslēgtas gaismas",
   chip_plugs: "Ieslēgtas kontaktligzdas",
+  power_draw: "Patērētā jauda",
   no_entities: "Šajā telpā nekas netika atrasts",
   ed_icon: "Ikona",
   ed_icon_helper: "Telpas nozīmīte; tukšs: zonas ikona",

@@ -6,6 +6,7 @@ export default {
   lights_on_many: "{n} luzes acesas",
   chip_lights: "Luzes acesas",
   chip_plugs: "Tomadas ligadas",
+  power_draw: "Potência consumida",
   no_entities: "Nada encontrado nesta divisão",
   ed_icon: "Ícone",
   ed_icon_helper: "Distintivo da divisão; vazio: o ícone da área",

@@ -6,6 +6,7 @@ export default {
   lights_on_many: "{n} lumières allumées",
   chip_lights: "Lumières allumées",
   chip_plugs: "Prises allumées",
+  power_draw: "Puissance consommée",
   no_entities: "Rien trouvé dans cette pièce",
   ed_icon: "Icône",
   ed_icon_helper: "Pastille de la pièce ; vide : l'icône de la zone",

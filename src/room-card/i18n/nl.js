@@ -6,6 +6,7 @@ export default {
   lights_on_many: "{n} lampen aan",
   chip_lights: "Lampen aan",
   chip_plugs: "Stekkers aan",
+  power_draw: "Opgenomen vermogen",
   no_entities: "Niets gevonden in deze ruimte",
   ed_icon: "Pictogram",
   ed_icon_helper: "Badge van de ruimte; leeg: het pictogram van het gebied",

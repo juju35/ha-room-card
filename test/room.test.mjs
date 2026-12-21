@@ -133,11 +133,11 @@ test("Room card: `picture` puts a photo in the banner instead of the scene, `are
   assert.match(parts({ picture: "area" }).art, /rc-scene/);
 });
 
-test("Room card: header chips count the lights on and the plugs' power draw", () => {
+test("Room card: header chips count the lights on and the room's power draw", () => {
   const card = room({});
   const chips = card._chips(card._items);
   assert.match(chips, /mdi:lightbulb.*<span>1<\/span>/);
-  assert.match(chips, /mdi:power-socket-fr.*12 W/);
+  assert.match(chips, /mdi:flash.*12 W/);
 });
 
 test("Room card: `sections` picks and orders the sections, `show_environment: false` drops the readings", () => {
@@ -205,7 +205,7 @@ test("Room mini card: readings, then a pill for the lights on, the plugs on and 
   card.setConfig({ area: "kitchen", language: "en" });
   card.hass = h;
   assert.match(painted.chips, /data-id="light.ceiling"/);
-  assert.match(painted.chips, /data-id="switch.coffee_plug"[^>]*>.*12 W/s);
+  assert.match(painted.chips, /data-id="sensor.coffee_power"[^>]*>.*12 W/s);
   assert.match(painted.chips, /data-id="binary_sensor.motion"/);
 });
 
@@ -618,12 +618,35 @@ test("Room card: `illustration_window: false` leaves the window and its shutter 
   assert.doesNotMatch(room({ illustration_window: false }, h).shadowRoot.innerHTML, /sc-shutter/);
 });
 
-test("Room power includes standalone meters with no active plug", () => {
+test("Room cards: the power draw counts the meters of the room that are on no plug (#176)", () => {
   const h = kitchen();
   h.states["switch.coffee_plug"].state = "off";
   h.entities["sensor.oven"] = { area_id: "kitchen" };
-  h.states["sensor.oven"] = { ...h.states["sensor.coffee_power"], state: "80" };
-  assert.equal(room({}, h)._items.watts, 92);
+  h.states["sensor.oven"] = { ...h.states["sensor.coffee_power"], entity_id: "sensor.oven", state: "80" };
+  const all = room({}, h);
+  assert.equal(all._items.watts, 92);
+  assert.equal(all._items.meter, "sensor.oven");
+  assert.match(all._chips(all._items), /mdi:flash.*92 W/);
   assert.equal(room({ exclude: ["sensor.oven"] }, h)._items.watts, 12);
-  assert.equal(room({ power: "plugs" }, h)._items.watts, null);
+  // `power: plugs`: the plugs on only, their draw on the plugs chip.
+  const plugs = room({ power: "plugs" }, h);
+  assert.equal(plugs._items.watts, null);
+  assert.doesNotMatch(plugs._chips(plugs._items), /mdi:flash|mdi:power-socket-fr/);
+  h.states["switch.coffee_plug"].state = "on";
+  const on = room({ power: "plugs" }, h);
+  assert.match(on._chips(on._items), /mdi:power-socket-fr.*12 W/);
+});
+
+test("Room cards: under 1 W no power chip, the plugs on are counted instead (#176)", () => {
+  const h = kitchen();
+  h.states["sensor.coffee_power"].state = "0.4";
+  const card = room({}, h);
+  assert.doesNotMatch(card._chips(card._items), /mdi:flash/);
+  assert.match(card._chips(card._items), /mdi:power-socket-fr"><\/ha-icon><span>1</);
+});
+
+test("Room cards: a plug included without an area brings its own meter to the power draw (#176)", () => {
+  const card = room({ area: undefined, title: "Office", include: ["switch.coffee_plug"] });
+  assert.equal(card._items.watts, 12);
+  assert.equal(room({ area: undefined, title: "Office", include: ["switch.coffee_plug"], exclude: ["sensor.coffee_power"] })._items.watts, null);
 });

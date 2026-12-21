@@ -6,6 +6,7 @@ export default {
   lights_on_many: "{n} luces encendidas",
   chip_lights: "Luces encendidas",
   chip_plugs: "Enchufes encendidos",
+  power_draw: "Consumo",
   no_entities: "No se encontró nada en esta habitación",
   ed_icon: "Icono",
   ed_icon_helper: "Insignia de la estancia; vacío: el icono del área",

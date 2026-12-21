@@ -6,6 +6,7 @@ export default {
   lights_on_many: "{n} lys tændt",
   chip_lights: "Tændte lys",
   chip_plugs: "Tændte stikkontakter",
+  power_draw: "Effektforbrug",
   no_entities: "Intet fundet i dette rum",
   ed_icon: "Ikon",
   ed_icon_helper: "Rummets badge; tom: områdets ikon",

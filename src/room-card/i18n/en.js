@@ -6,6 +6,7 @@ export default {
   lights_on_many: "{n} lights on",
   chip_lights: "Lights on",
   chip_plugs: "Plugs on",
+  power_draw: "Power draw",
   no_entities: "Nothing found in this room",
   ed_icon: "Icon",
   ed_icon_helper: "Room badge; empty: the area's icon",

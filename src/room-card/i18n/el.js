@@ -6,6 +6,7 @@ export default {
   lights_on_many: "{n} φώτα αναμμένα",
   chip_lights: "Αναμμένα φώτα",
   chip_plugs: "Ενεργές πρίζες",
+  power_draw: "Κατανάλωση ισχύος",
   no_entities: "Δεν βρέθηκε τίποτα σε αυτό το δωμάτιο",
   ed_icon: "Εικονίδιο",
   ed_icon_helper: "Σήμα του χώρου· κενό: το εικονίδιο της περιοχής",

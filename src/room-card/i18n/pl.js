@@ -6,6 +6,7 @@ export default {
   lights_on_many: "Włączone światła: {n}",
   chip_lights: "Włączone światła",
   chip_plugs: "Włączone gniazdka",
+  power_draw: "Pobór mocy",
   no_entities: "Nic nie znaleziono w tym pomieszczeniu",
   ed_icon: "Ikona",
   ed_icon_helper: "Plakietka pomieszczenia; puste: ikona obszaru",

@@ -6,6 +6,7 @@ export default {
   lights_on_many: "{n} Lichter an",
   chip_lights: "Lichter an",
   chip_plugs: "Steckdosen an",
+  power_draw: "Leistungsaufnahme",
   no_entities: "In diesem Raum wurde nichts gefunden",
   ed_icon: "Symbol",
   ed_icon_helper: "Raum-Badge; leer: das Symbol des Bereichs",

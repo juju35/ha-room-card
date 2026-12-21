@@ -6,6 +6,7 @@ export default {
   lights_on_many: "Prižgane luči: {n}",
   chip_lights: "Prižgane luči",
   chip_plugs: "Vklopljene vtičnice",
+  power_draw: "Porabljena moč",
   no_entities: "V tem prostoru ni bilo najdeno nič",
   ed_icon: "Ikona",
   ed_icon_helper: "Značka prostora; prazno: ikona območja",
