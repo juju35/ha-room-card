@@ -664,12 +664,13 @@ test("Lights and Room cards: `light_navigation_path` opens a dashboard on a tap,
     lights._bindTile(el, lights._items.find((i) => i.id === "light.ceiling"));
     press.onTap({ target: { closest: () => null } });
     press.onTap({ target: { closest: (s) => (s === ".ic" ? {} : null) } });
-    press.onTap(); // from the keyboard
+    press.onTap({ key: "Enter", target: { closest: () => null } });
+    press.onTap({ key: " ", target: { closest: () => null } });
     return calls;
   };
   const toggle = "homeassistant.toggle";
-  assert.deepEqual(taps("/light"), ["/light", toggle, "/light"]);
-  assert.deepEqual(taps({ "light.ceiling": "/lights/ceiling" }), ["/lights/ceiling", toggle, "/lights/ceiling"]);
-  assert.deepEqual(taps({ "light.other": "/lights/other" }), [toggle, toggle, toggle]);
-  assert.deepEqual(taps(undefined), [toggle, toggle, toggle]);
+  assert.deepEqual(taps("/light"), ["/light", toggle, "/light", toggle]);
+  assert.deepEqual(taps({ "light.ceiling": "/lights/ceiling" }), ["/lights/ceiling", toggle, "/lights/ceiling", toggle]);
+  assert.deepEqual(taps({ "light.other": "/lights/other" }), [toggle, toggle, toggle, toggle]);
+  assert.deepEqual(taps(undefined), [toggle, toggle, toggle, toggle]);
 });
