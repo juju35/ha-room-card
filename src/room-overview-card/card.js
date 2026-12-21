@@ -13,6 +13,8 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
     plugs_off_button: false,
     sort: "name",
     group_by: "none",
+    hide_quiet: false,
+    individual_temperatures: false,
     show_environment: true,
     auto_indicators: true,
     power: "all",
@@ -265,14 +267,24 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
     if (!Env) return {};
     const probe = (this._envProbe ||= rcProbe(Env, this._hass, {}));
     probe._hass = this._hass;
-    const config = { zoom: false, exclude: c.exclude || [], exclude_areas: c.exclude_areas || [], language: c.language };
+    const config = { zoom: false, rooms: c.rooms || [], exclude: c.exclude || [], exclude_areas: c.exclude_areas || [], language: c.language };
     if (JSON.stringify(config) !== probe._roKey) {
       probe._roKey = JSON.stringify(config);
       probe._config = { ...Env.defaults, ...config };
       probe._memo = {};
     }
     this._env = probe;
-    return Object.fromEntries(probe._collect().map((x) => [x.id, ["temperature", "humidity"].map((k) => x.items.find((i) => i.kind === k)).filter(Boolean)]));
+    return Object.fromEntries(probe._collect().map((x) => {
+      const temperature = x.items.find((i) => i.kind === "temperature");
+      const humidity = x.items.find((i) => i.kind === "humidity");
+      const readings = [];
+      if (temperature && c.individual_temperatures) {
+        const entries = temperature.ids.map((entity) => ({ entity, name: probe._included.get(entity)?.entry.name || c.names?.[entity] }));
+        readings.push(...probe._itemsOf(entries, { name: x.name }, true));
+      } else if (temperature) readings.push(temperature);
+      if (humidity) readings.push(humidity);
+      return [x.id, readings];
+    }));
   }
 
   // A room's indicators (#142), as on the Room card's header: a lock unlocked or jammed, heating, cooling, covers
@@ -313,10 +325,15 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
     return `<span class="rd${cls}" title="${rcEsc(i.name)} — ${rcEsc(i.state)}"><ha-icon icon="${rcEsc(i.icon)}"></ha-icon>${this._env._chipValue(i)}</span>`;
   }
 
+  _overviewStatus(open, closable, unavail = 0) {
+    if (this._config.hide_quiet && !open && !closable && !unavail) return "";
+    return this._openingStatus(open, closable, "all_quiet", unavail);
+  }
+
   _roomState(x) {
     if (x.open || x.unavail) return { lvl: "warn", text: this._openingStatus(x.open, false, "all_quiet", x.unavail) };
     if (x.occupied) return { lvl: "info", text: this._t("presence") };
-    return { lvl: "ok", text: this._openingStatus(0, x.sensors.length > 0) };
+    return { lvl: "ok", text: this._overviewStatus(0, x.sensors.length > 0) };
   }
 
   // ── Render ─────────────────────────────────────────────────────────────────
@@ -340,7 +357,7 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
       x.sensors.length,
       x.unavail,
       x.floor,
-      x.readings.map((i) => [i.value, i.sev, i.cold]),
+      x.readings.map((i) => [i.id, i.name, i.value, i.sev, i.cold]),
       x.indicators.map((i) => [i.cls, i.icon, i.text, i.style]),
     ]);
     if (!this._changed([this._openArea, this._zoomed, this._anySensors, parts])) return;
@@ -442,7 +459,7 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
     const total = allPower && roomsWatts.length ? roomsWatts.reduce((t, w) => t + w, 0) : null;
     const occupied = rooms.filter((x) => x.occupied).length;
     const level = open || unavail ? "warn" : "ok";
-    const status = this._openingStatus(open, this._anySensors, "all_quiet", unavail);
+    const status = this._overviewStatus(open, this._anySensors, unavail);
     const headIcon = level === "warn" ? "mdi:home-alert-outline" : "mdi:home-outline";
 
     const chip = (cls, icon, label, text) =>
@@ -475,7 +492,7 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
     const card = this.shadowRoot.querySelector("ha-card");
     // `layout: tiles` (#146): larger room tiles, the size of Home Assistant's Tile card.
     card.className = `lvl-${level}${this._tiles() ? " layout-tiles" : ""}`;
-    const pill = `<div class="pill" title="${rcEsc(status)}"><span class="pt">${rcEsc(status)}</span></div>`;
+    const pill = !status ? "" : `<div class="pill" title="${rcEsc(status)}"><span class="pt">${rcEsc(status)}</span></div>`;
     const hchips = headChips ? `<div class="hchips">${headChips}</div>` : "";
     if (illus) this._updateBanner(card.querySelector(".banner"));
     // In place (see rcMorph): the header keeps its nodes, the pill is fitted again.
@@ -513,10 +530,10 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
       const head = grouped && (n === 0 || rooms[n - 1].floor !== x.floor) ? `<div class="floor">${rcEsc(this._floorName(x.floor))}</div>` : "";
       return `${head}
       <button class="room lvl-${s.lvl}${x.id === this._openArea ? " sel" : ""}" data-area="${rcEsc(x.id)}"
-              title="${rcEsc(x.name)} — ${rcEsc(s.text)}">
+              title="${rcEsc(s.text ? x.name + " — " + s.text : x.name)}">
         ${x.picture ? `<span class="ic photo" style="${rcEsc(`background-image:${rcCssUrl(x.picture)}`)}"></span>` : `<span class="ic"><ha-icon icon="${rcEsc(x.icon)}"></ha-icon></span>`}
         <span class="name">${rcEsc(x.name)}</span>
-        <span class="state">${rcEsc(s.text)}</span>
+        ${s.text ? `<span class="state">${rcEsc(s.text)}</span>` : ""}
         ${readings}
         <span class="chips">${chips}</span>
       </button>`;
@@ -693,7 +710,10 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
     const x = this._rooms.find((r) => r.id === this._openArea);
     const panel = this.shadowRoot.querySelector(".panel");
     panel.hidden = false;
-    const key = JSON.stringify([x.id, x.sensors.length, x.presence.length, x.lights.length, x.plugs.length]);
+    const temperatures = this._config.individual_temperatures
+      ? x.readings.filter((i) => i.kind === "temperature").map(({ id, name }) => ({ entity: id, name }))
+      : [];
+    const key = JSON.stringify([x.id, x.sensors.length, x.presence.length, x.lights.length, x.plugs.length, temperatures]);
     if (this._panelArea === key) return;
     this._panelArea = key;
     panel.innerHTML = "";
@@ -720,6 +740,9 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
             ["room-lights-card", x.lights.length, { title: this._t("lights"), ...inc("lights") }],
             ["room-switch-card", x.plugs.length, { title: this._t("plugs"), all_off_button: this._config.plugs_off_button === true, ...inc("plugs") }],
           ];
+    if (temperatures.length) {
+      parts.push(["room-environment-card", temperatures.length, { layout: "tiles", entities: temperatures, show_history: false }]);
+    }
     for (const [tag, count, extra] of parts) {
       if (!count || !customElements.get(tag)) continue;
       const el = document.createElement(tag);

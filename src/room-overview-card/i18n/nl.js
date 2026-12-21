@@ -39,6 +39,8 @@ export default {
   ed_group_by: "Ruimtes groeperen",
   ed_group_by_none: "Niet groeperen",
   ed_group_by_floor: "Per verdieping",
+  ed_hide_quiet: "Verbergen « Alles rustig »",
+  ed_individual_temperatures: "Temperatuur per sensor",
   ed_show_environment: "Temperatuur en luchtvochtigheid",
   ed_show_environment_helper: "De gemiddelde temperatuur en luchtvochtigheid van de ruimte onder de status",
   ed_auto_indicators: "Automatische indicatoren",

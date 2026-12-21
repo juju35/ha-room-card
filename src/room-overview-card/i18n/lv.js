@@ -39,6 +39,8 @@ export default {
   ed_group_by: "Grupēt telpas",
   ed_group_by_none: "Bez grupēšanas",
   ed_group_by_floor: "Pa stāviem",
+  ed_hide_quiet: "Paslēpt « Viss mierīgi »",
+  ed_individual_temperatures: "Temperatūra katram sensoram",
   ed_show_environment: "Temperatūra un mitrums",
   ed_show_environment_helper: "Telpas vidējā temperatūra un mitrums zem tās stāvokļa",
   ed_auto_indicators: "Automātiskie indikatori",

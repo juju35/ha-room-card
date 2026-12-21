@@ -43,9 +43,10 @@ All the cards share the same look (header with a status pill, compact tiles), a 
 
 `custom:room-overview-card` — Every room at a glance: one tile per room, tap a room to unfold its sensors, lights and plugs.
 
-- One compact tile per room, coloured by what matters most: *1 open* (orange), *Presence* (blue), otherwise *All closed* / *All quiet*
+- One compact tile per room, coloured by what matters most: *1 open* (orange), *Presence* (blue), otherwise *All closed* / *All quiet*. Set `hide_quiet: true` to hide *All quiet* in both the header and room tiles. Other statuses stay visible.
 - Small chips on each tile for the lights that are on, the room's power draw (every power sensor of the room; `power: plugs` for the plugs on only), presence when an alert is already shown, and the **indicators** of the Room card: a lock unlocked or jammed, heating, cooling, covers open, playing, an appliance running ([#142](https://github.com/juju35/ha-room-card/issues/142))
 - The room's **temperature and humidity** under its state, the mean of its ambient sensors as the Environment cards find them (appliance sensors left out), coloured when they need a look (`show_environment: false` to hide them)
+- Set `individual_temperatures: true` to show each available temperature on the tile, wrapping as needed, and named sensor tiles in the expanded details. Humidity stays averaged. Use `rooms[].include` to assign a sensor to a room and `names` to label it. Requires `show_environment: true` (the default).
 - **Tiles layout** (`layout: tiles`): larger room tiles, the size of Home Assistant's Tile card (40 px icon, name 14 px, state, readings and chips 12 px), easier to read and tap on a phone; two rooms per row on a phone or a narrow column (up to 560 px), one on a small phone (up to 340 px), `columns` elsewhere ([#146](https://github.com/juju35/ha-room-card/issues/146))
 - **Floors**: `group_by: floor` groups the rooms under a heading per Home Assistant floor, by the floors' level (in Home Assistant's own order with `sort: ha`), the rooms with no floor last
 - Header with the home status and totals: occupied rooms, lights on, plugs on, power drawn; on a narrow card (6 columns of a Sections view) the totals move to a line of their own under the title

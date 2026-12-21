@@ -39,6 +39,8 @@ export default {
   ed_group_by: "Raggruppa le stanze",
   ed_group_by_none: "Nessun raggruppamento",
   ed_group_by_floor: "Per piano",
+  ed_hide_quiet: "Nascondi « Tutto calmo »",
+  ed_individual_temperatures: "Temperatura per sensore",
   ed_show_environment: "Temperatura e umidità",
   ed_show_environment_helper: "La temperatura e l'umidità medie della stanza sotto il suo stato",
   ed_auto_indicators: "Indicatori automatici",

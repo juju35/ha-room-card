@@ -39,6 +39,8 @@ export default {
   ed_group_by: "Agrupar estancias",
   ed_group_by_none: "Sin agrupar",
   ed_group_by_floor: "Por planta",
+  ed_hide_quiet: "Ocultar « Todo tranquilo »",
+  ed_individual_temperatures: "Temperatura por sensor",
   ed_show_environment: "Temperatura y humedad",
   ed_show_environment_helper: "La temperatura y la humedad medias de la estancia bajo su estado",
   ed_auto_indicators: "Indicadores automáticos",

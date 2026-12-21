@@ -39,6 +39,8 @@ export default {
   ed_group_by: "Gruppera rum",
   ed_group_by_none: "Ingen gruppering",
   ed_group_by_floor: "Per våning",
+  ed_hide_quiet: "Dölj « Allt lugnt »",
+  ed_individual_temperatures: "Temperatur per sensor",
   ed_show_environment: "Temperatur och luftfuktighet",
   ed_show_environment_helper: "Rummets medeltemperatur och luftfuktighet under dess status",
   ed_auto_indicators: "Automatiska indikatorer",

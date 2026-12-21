@@ -39,6 +39,8 @@ export default {
   ed_group_by: "Grupuj pomieszczenia",
   ed_group_by_none: "Bez grupowania",
   ed_group_by_floor: "Według pięter",
+  ed_hide_quiet: "Ukryj « Spokojnie »",
+  ed_individual_temperatures: "Temperatura według czujnika",
   ed_show_environment: "Temperatura i wilgotność",
   ed_show_environment_helper: "Średnia temperatura i wilgotność pomieszczenia pod jego stanem",
   ed_auto_indicators: "Automatyczne wskaźniki",

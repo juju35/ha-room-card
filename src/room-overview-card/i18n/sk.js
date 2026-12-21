@@ -39,6 +39,8 @@ export default {
   ed_group_by: "Zoskupiť miestnosti",
   ed_group_by_none: "Bez zoskupenia",
   ed_group_by_floor: "Podľa poschodí",
+  ed_hide_quiet: "Skryť « Všetko pokojné »",
+  ed_individual_temperatures: "Teplota podľa snímača",
   ed_show_environment: "Teplota a vlhkosť",
   ed_show_environment_helper: "Priemerná teplota a vlhkosť miestnosti pod jej stavom",
   ed_auto_indicators: "Automatické indikátory",

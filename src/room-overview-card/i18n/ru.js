@@ -39,6 +39,8 @@ export default {
   ed_group_by: "Группировать комнаты",
   ed_group_by_none: "Без группировки",
   ed_group_by_floor: "По этажам",
+  ed_hide_quiet: "Скрыть « Всё спокойно »",
+  ed_individual_temperatures: "Температура по датчикам",
   ed_show_environment: "Температура и влажность",
   ed_show_environment_helper: "Средняя температура и влажность комнаты под её состоянием",
   ed_auto_indicators: "Автоматические индикаторы",

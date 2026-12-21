@@ -39,6 +39,8 @@ export default {
   ed_group_by: "Ομαδοποίηση χώρων",
   ed_group_by_none: "Χωρίς ομαδοποίηση",
   ed_group_by_floor: "Ανά όροφο",
+  ed_hide_quiet: "Απόκρυψη « Όλα ήσυχα »",
+  ed_individual_temperatures: "Θερμοκρασία ανά αισθητήρα",
   ed_show_environment: "Θερμοκρασία και υγρασία",
   ed_show_environment_helper: "Η μέση θερμοκρασία και υγρασία του χώρου κάτω από την κατάστασή του",
   ed_auto_indicators: "Αυτόματες ενδείξεις",

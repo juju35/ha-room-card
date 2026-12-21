@@ -39,6 +39,8 @@ export default {
   ed_group_by: "Групиране на стаите",
   ed_group_by_none: "Без групиране",
   ed_group_by_floor: "По етажи",
+  ed_hide_quiet: "Скрий « Всичко е спокойно »",
+  ed_individual_temperatures: "Температура по сензори",
   ed_show_environment: "Температура и влажност",
   ed_show_environment_helper: "Средната температура и влажност на стаята под състоянието ѝ",
   ed_auto_indicators: "Автоматични индикатори",
