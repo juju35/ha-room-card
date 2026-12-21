@@ -225,9 +225,10 @@ export class RoomLightsCard extends RcToggleCard {
     };
     this._bindPress(el, {
       onTap: (ev) => {
-        // `light_navigation_path` (#178): the tile opens its dashboard, even for a light unavailable; its icon toggles.
+        // `light_navigation_path` (#178): the tile opens its dashboard, even for a light unavailable; its icon toggles,
+        // and Space from the keyboard (Enter opens it).
         const path = rlNavPath(this._config, el.dataset.id);
-        if (path && !ev?.target?.closest?.(".ic")) rcNavigate(el, path);
+        if (path && ev?.key !== " " && !ev?.target?.closest?.(".ic")) rcNavigate(el, path);
         else if (!item?.unavailable) rcCall(this._hass, "homeassistant", "toggle", { entity_id: item.id });
       },
       onHold: () => rcMoreInfo(this, item.id),
