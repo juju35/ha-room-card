@@ -139,8 +139,8 @@ test("Overview: on a narrow card the header chips go to a line of their own", ()
   // Up to 420 px: just above 340 px (a phone in masonry, 367-410 px) the chips stayed beside the title and the
   // status pill took all the shrinking ("2 unavailable" down to "…").
   const narrow = container(css, 420, ".hchips");
-  assert.match(narrow, /\.head \{[^}]*flex-wrap: wrap/);
-  assert.match(narrow, /\.hchips \{[^}]*flex: 1 0 100%/);
+  assert.match(narrow, /\.head:has\(> \.hchips\) \{ display: grid/);
+  assert.match(narrow, /\.head > \.hchips \{ grid-area: 2 \/ 2 \/ auto \/ -1/);
   assert.equal(decls(css, ".hchips").flex, "none");
 
   const head = overviewWith({ plugs_off_button: true, illustration: false }, makeHass());

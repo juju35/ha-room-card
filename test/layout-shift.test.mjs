@@ -99,3 +99,39 @@ for (const [tag, config] of CARDS) {
     }
   });
 }
+
+// #181: with no illustration, the chips of a phone's header sit beside the badge as on the banner: under the title and
+// the status pill, or alone, centred on the badge, when both are hidden.
+for (const [name, config, alone] of [
+  ["title and pill", {}, false],
+  ["pill alone", { show_title: false }, false],
+  ["neither", { show_title: false, hide_quiet: true }, true],
+]) {
+  test(`room-overview-card on a phone, no illustration, ${name}: the chips beside the badge`, { skip }, async () => {
+    const page = await harness.openPage(browser, { theme: "light", width: 380, icons: harness.iconsFor([]), lit: true });
+    try {
+      const hass = mockHass();
+      if (alone) {
+        delete hass.states["binary_sensor.window"];
+        delete hass.entities["binary_sensor.window"];
+      }
+      await harness.mountCard(page, { tag: "room-overview-card", hass, config: { illustration: false, ...config } });
+      await page.waitForTimeout(100);
+      const r = await page.evaluate(() => {
+        const head = document.querySelector("#root > *").shadowRoot.querySelector(".head");
+        const box = (sel) => {
+          const b = head.querySelector(sel)?.getBoundingClientRect();
+          return b && { left: b.left, right: b.right, top: b.top, bottom: b.bottom, mid: (b.top + b.bottom) / 2 };
+        };
+        return { height: head.getBoundingClientRect().height, badge: box(".badge"), chips: box(".hchips"), pill: box(".pill") };
+      });
+      assert.ok(r.height <= 48, `one badge high, not a line more: ${r.height}`);
+      assert.ok(r.chips.left > r.badge.right, "beside the badge");
+      assert.equal(!r.pill, alone);
+      if (alone) assert.ok(Math.abs(r.chips.mid - r.badge.mid) < 1, "centred on the badge");
+      else assert.ok(r.chips.top >= r.pill.bottom, "under the pill");
+    } finally {
+      await page.close();
+    }
+  });
+}

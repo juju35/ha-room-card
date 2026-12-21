@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.18.1 - 2026-12-22
+
+### Fixes
+- **Overview and Room**: without the illustration, a narrow card's header is laid out as on the banner (#181): the chips sit beside the icon, right under the title and the status, instead of on a line of their own below the icon. With `show_title: false` the title no longer leaves an empty space, on every card, and with no status either (`hide_quiet`) the chips are centred on the icon.
+
 ## 2.18.0 - 2026-12-21
 
 ### Features
