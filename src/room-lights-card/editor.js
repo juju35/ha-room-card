@@ -9,7 +9,7 @@ export const RoomLightsCardEditor = rcEditor({
     ...rcAreaFields(true),
     rcLayoutField(RL_I18N, lang),
     ...rcBooleans("show_title", "only_on", "hide_when_off", "show_brightness", "all_off_button", "show_scenes"),
-    ...rcIllustrationFields(RL_I18N, lang),
+    ...rcIllustrationFields(RL_I18N, lang, true),
     ...rcLightNavField(config),
     ...rcIncludeField(RoomLightsCard, hass, config),
     ...rcExcludeField(RoomLightsCard, hass, config),

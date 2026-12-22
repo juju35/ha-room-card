@@ -36,7 +36,7 @@ test("Night: illustration_theme, else the dark mode alone", () => {
   assert.equal(rc.rcIsNight({ states: {} }, { illustration_theme: "night" }), true);
 });
 
-test("Floor strip: tiles in wet rooms, concrete in the garage, parquet otherwise; lawn under the house; lights with no room", () => {
+test("Floor strip: tiles in wet rooms, concrete in the garage, parquet otherwise; lawn under the house; the lights in their room", () => {
   assert.equal(rc.rcScene("sensors", "kitchen", {}, false).floor, "tiles");
   assert.equal(rc.rcScene("plugs", "garage", {}, false).floor, "concrete");
   assert.equal(rc.rcScene("environment", "loggia", { tone: "ok" }, false).floor, "deck");
@@ -45,9 +45,15 @@ test("Floor strip: tiles in wet rooms, concrete in the garage, parquet otherwise
   assert.doesNotMatch(rc.rcScene("sensors", "loggia", {}, false).wall, /#9fd0f5/);
   assert.equal(rc.rcScene("environment", "bedroom", { tone: "ok" }, false).floor, "parquet");
   assert.equal(rc.rcScene("overview", "kitchen", {}, false).floor, "lawn");
-  const lights = rc.rcScene("lights", "kitchen", { lamps: [{ on: true }] }, false);
-  assert.equal(lights.floor, "parquet");
-  assert.equal(lights.svg, rc.rcScene("lights", "bedroom", { lamps: [{ on: true }] }, false).svg, "the same dining table whatever the room");
+  const lights = (type, on = true, n = 1) => rc.rcScene("lights", type, { lamps: Array(n).fill({ on }) }, false);
+  assert.equal(lights("kitchen").floor, "tiles");
+  assert.equal(lights("none").floor, "parquet");
+  assert.notEqual(lights("kitchen").svg, lights("bedroom").svg, "each room its furniture");
+  for (const type of ["none", "living", "loggia"]) {
+    for (const n of [1, 2, 3]) assert.equal(lights(type, true, n).svg.split("sc-glow ").length - 1, n, `${type}: ${n} lamps lit`);
+    assert.doesNotMatch(lights(type, false).svg, /sc-glow /, type);
+    assert.notEqual(lights(type, false).wall, lights(type).wall, `${type}: darker with every light off`);
+  }
   assert.notEqual(rc.rcScene("room", "bedroom", {}, false).svg, rc.rcScene("room", "kitchen", {}, false).svg, "each room its furniture");
   assert.notEqual(rc.rcScene("sensors", "kitchen", {}, true).wall, rc.rcScene("sensors", "kitchen", {}, false).wall);
 });

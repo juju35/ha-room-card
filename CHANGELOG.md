@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.21.0 - 2026-12-22
+
+### Features
+- **Lights** and its mini card: the pendant lamps now hang in the card's own room, with its walls, floor and furniture, day and night, darker when every light is off. The room is guessed from the area's name or icon, or set with `room_type` (now in the visual editor of both cards); `none`, or a room it does not know, keeps the dining table.
+
 ## 2.20.0 - 2026-12-22
 
 ### Features

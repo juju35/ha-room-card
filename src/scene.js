@@ -6,8 +6,8 @@
 //   window, motion detector (sensors), wall sensor, window and plant (environment), electrical panel, plugs and what they
 //   feed (plugs), a cutaway house (overview), the whole room at once (room);
 // - the room type (`room_type`, guessed from the area's name or icon, `none` for the theme alone): the wall (colour,
-//   wallpaper or tiles), the floor (tiles, deck, concrete or parquet) and, on the Room and Environment cards, the room's
-//   furniture. The Lights card keeps its dining table, whatever the room.
+//   wallpaper or tiles), the floor (tiles, deck, concrete or parquet) and, on the Room, Environment and Lights cards, the
+//   room's furniture. An unknown room keeps the Lights card's dining table.
 // Night (darker walls, the moon through the window) when Home Assistant's theme is dark (a light theme keeps the day after
 // sunset), and `illustration_theme: day | night` forces one. The scenes hold no id (no gradient, no mask): several cards on
 // a page cannot clash. Everything moving stops with prefers-reduced-motion.
@@ -182,9 +182,16 @@ const rcPlug = (x, y, k, led, blink) =>
 // Lights: one to three pendant lamps over a dining table, lit in the lights' own colours; the room darker when all are off.
 const RC_LAMP_POS = [[[346, 25]], [[322, 18], [372, 25]], [[302, 18], [346, 25], [390, 16]]];
 const RC_LAMP_COLORS = ["#ffc933", "#ffab4a", "#ffdf8a"];
-const rcSceneLights = (s, night) => {
+// In a known room (`type`): its furniture and its window (none in a hallway or on a loggia), under the same lamps.
+const RC_ROOM_LAMP_POS = [[[350, 16]], [[330, 14], [366, 22]], [[330, 12], [356, 22], [380, 12]]];
+const rcSceneLights = (s, night, type = "none") => {
   const k = rcShade(night);
   const list = s.lamps?.length ? s.lamps.slice(0, 3) : [{ on: false }];
+  if (type !== "none") {
+    const window = type === "hallway" || type === "loggia" ? "" : rcWindow(396, 16, 26, 32, night);
+    const dim = list.some((l) => l.on) ? "" : ` style="filter:brightness(${k(0.8, 0.6)})"`;
+    return `<g${dim}>${rcFurniture(type, night)}${window}</g>${list.map((l, i) => rcLamp(...RC_ROOM_LAMP_POS[list.length - 1][i], l.on, l.color || RC_LAMP_COLORS[i], i)).join("")}`;
+  }
   const lamps = list.map((l, i) => rcLamp(...RC_LAMP_POS[list.length - 1][i], l.on, l.color || RC_LAMP_COLORS[i], i)).join("");
   return `<rect x="232" y="18" width="30" height="24" fill="${k("#fff", "#6b7688")}" rx="1" stroke="#c99a68" stroke-width="2"/><path d="M234 40l9 -11l6 6l5 -5l6 10Z" fill="#8fcb9f"/><circle cx="253" cy="25" r="2.5" fill="#ffc933"/>${lamps}<ellipse cx="346" cy="62" rx="54" ry="3.5" fill="${k("#c99a68", "#7a5a40")}"/><rect x="292" y="62" width="108" height="2.5" fill="${k("#a57a4e", "#5b4130")}" rx="1"/><path d="M346 64v14M330 79h32" stroke="${k("#a57a4e", "#5b4130")}" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M272 48V79M272 64h15V79" stroke="${k("#5a6f8c", "#8b95a6")}" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M420 48V79M420 64h-15V79" stroke="${k("#5a6f8c", "#8b95a6")}" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M340 60V51q-4 -2 -3 -6h12q1 4 -3 6v9Z" fill="#fff" opacity=".9"/><path d="M343 45q-3 -6 -7 -7M343 45V35M343 45q3 -6 7 -7" stroke="#4aa564" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
 };
@@ -378,15 +385,18 @@ const RC_SKY = ["#e3f2fd", "#9fd0f5", "#14233f", "#294468", "bare"];
 
 // The whole picture: { wall, floor, svg } for the card's theme, its room type and state `s`, by day or night `n`.
 const rcScene = (theme, type, s, n) => {
-  const room = theme === "lights" || theme === "overview" ? "none" : type;
+  const room = theme === "overview" ? "none" : type;
   const svg = `<svg class="rc-scene" viewBox="200 0 230 80" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">${RC_THEMES[theme](s, n, room)}</svg>`;
   const lit = (s.lamps || []).some((l) => l.on);
-  // The loggia is outside: the sky behind the two scenes that draw it whole, the house's wall behind the others.
-  const outside = room === "loggia" && (theme === "environment" || theme === "room");
-  const own = outside ? RC_SKY : { lights: lit ? RC_LIGHTS_WALL : RC_DIM_WALL, overview: RC_SKY, plugs: room === "none" ? RC_PLUGS_WALL : null }[theme];
+  // The loggia is outside: the sky behind the scenes that draw it whole, the house's wall behind the others.
+  const outside = room === "loggia" && ["environment", "room", "lights"].includes(theme);
+  const own = outside ? RC_SKY : { lights: room !== "none" ? null : lit ? RC_LIGHTS_WALL : RC_DIM_WALL, overview: RC_SKY, plugs: room === "none" ? RC_PLUGS_WALL : null }[theme];
+  const wall = rcWall(own || RC_WALLS[room] || RC_WALLS.none, n);
+  // Every light off in a known room: its wall darker, as its furniture
+  const shade = `rgba(11, 18, 38, ${n ? 0.4 : 0.2})`;
   return {
-    wall: rcWall(own || RC_WALLS[room] || RC_WALLS.none, n),
-    floor: theme === "overview" ? "lawn" : theme === "lights" ? "parquet" : rcFloorOf(room),
+    wall: theme === "lights" && room !== "none" && !lit ? `linear-gradient(${shade}, ${shade}), ${wall}` : wall,
+    floor: theme === "overview" ? "lawn" : rcFloorOf(room),
     svg,
   };
 };
