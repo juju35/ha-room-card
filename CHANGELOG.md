@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.20.0 - 2026-12-22
+
+### Features
+- **Environment, Room, Sensors, Plugs** and their mini cards: a new room type, the loggia (`room_type: loggia`, also in the visual editor), guessed from the area's name or its balcony icon: two arches over the roofs, a flower box, a bistro table and a terracotta floor, day and night.
+
 ## 2.19.0 - 2026-12-22
 
 ### Features

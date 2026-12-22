@@ -22,6 +22,7 @@ export default {
   room_entry: "Entré",
   room_office: "Kontor",
   room_laundry: "Tvättstuga",
+  room_loggia: "Loggia",
   room_garage: "Garage",
   all_closed: "Allt stängt",
   all_quiet: "Allt lugnt",

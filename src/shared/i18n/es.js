@@ -22,6 +22,7 @@ export default {
   room_entry: "Entrada",
   room_office: "Despacho",
   room_laundry: "Lavadero",
+  room_loggia: "Logia",
   room_garage: "Garaje",
   all_closed: "Todo cerrado",
   all_quiet: "Todo tranquilo",

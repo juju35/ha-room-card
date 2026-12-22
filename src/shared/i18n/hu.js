@@ -22,6 +22,7 @@ export default {
   room_entry: "Bejárat",
   room_office: "Iroda",
   room_laundry: "Mosókonyha",
+  room_loggia: "Loggia",
   room_garage: "Garázs",
   all_closed: "Minden zárva",
   all_quiet: "Minden nyugodt",

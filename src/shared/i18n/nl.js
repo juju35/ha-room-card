@@ -22,6 +22,7 @@ export default {
   room_entry: "Hal",
   room_office: "Kantoor",
   room_laundry: "Washok",
+  room_loggia: "Loggia",
   room_garage: "Garage",
   all_closed: "Alles dicht",
   all_quiet: "Alles rustig",

@@ -22,6 +22,7 @@ export default {
   room_entry: "Ulaz",
   room_office: "Kancelarija",
   room_laundry: "Vešernica",
+  room_loggia: "Lođa",
   room_garage: "Garaža",
   all_closed: "Sve je zatvoreno",
   all_quiet: "Sve je mirno",

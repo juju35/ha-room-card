@@ -22,6 +22,7 @@ export default {
   room_entry: "Είσοδος",
   room_office: "Γραφείο",
   room_laundry: "Πλυσταριό",
+  room_loggia: "Λότζια",
   room_garage: "Γκαράζ",
   all_closed: "Όλα κλειστά",
   all_quiet: "Όλα ήσυχα",
