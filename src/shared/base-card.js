@@ -179,6 +179,7 @@ export class RcCard extends HTMLElement {
       const floor = banner.querySelector(".ground")?.getBoundingClientRect().top ?? box.bottom;
       if (r.bottom > floor + 0.5 || r.top < box.top - 0.5 || natural > r.width + 0.5) host.setAttribute("data-dot", "");
     }
+    fitScene(root, ".titles :is(.title, .sub, .pill, .st, .chip)", 0.55);
   }
 
   disconnectedCallback() {
