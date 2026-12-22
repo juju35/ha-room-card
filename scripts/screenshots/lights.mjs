@@ -18,7 +18,7 @@ const SCENES = [
   ["scene.living_room_savanna_sunset", "Living room Savanna sunset", undefined, { entity: { platform: "hue" }, attributes: { group_name: "Living room", brightness: 70, is_dynamic: true, speed: 60 } }],
 ];
 
-const icons = ["mdi:sofa", "mdi:movie-open", "mdi:palette-outline", "mdi:ceiling-light", "mdi:floor-lamp", "mdi:lightbulb-night"];
+const icons = ["mdi:lamp", "mdi:sofa", "mdi:movie-open", "mdi:palette-outline", "mdi:ceiling-light", "mdi:floor-lamp", "mdi:lightbulb-night"];
 const shots = [...pair("on", { on: EVENING }), ...pair("off", { on: {} })];
 const setup = (s, lang) => {
   const states = {};
@@ -43,7 +43,36 @@ const setup = (s, lang) => {
   return { hass: { states, entities, devices: {}, areas, language: lang, locale: { language: lang } }, config: { area: "living_room" } };
 };
 
+// Three lights on, for the pictures of the other room types.
+const roomHass = ({ name }) => {
+  const states = {};
+  const entities = {};
+  for (const [id, label, icon, brightness, rgb_color] of [
+    ["light.ceiling", "Ceiling", "mdi:ceiling-light", 204, [255, 190, 90]],
+    ["light.lamp", "Lamp", "mdi:lamp", 128, [255, 150, 60]],
+    ["light.mood", "Mood", "mdi:lightbulb-night", 64, [120, 90, 255]],
+  ]) {
+    states[id] = { entity_id: id, state: "on", attributes: { friendly_name: label, icon, supported_color_modes: ["xy"], brightness, rgb_color } };
+    entities[id] = { entity_id: id, area_id: "room" };
+  }
+  return { states, entities, devices: {}, areas: { room: { area_id: "room", name } }, language: "en", locale: { language: "en" } };
+};
+
 await shoot({ prefix: "lights", tag: "room-lights-card", icons, shots, setup });
+// The picture of other room types, their furniture and lamps: lights-bedroom, lights-kitchen, lights-bathroom and
+// lights-garage.
+await shoot({
+  prefix: "lights",
+  tag: "room-lights-card",
+  icons,
+  shots: [
+    ...pair("bedroom", { on: EVENING, room: "bedroom", name: "Bedroom" }),
+    ...pair("kitchen", { on: EVENING, room: "kitchen", name: "Kitchen" }),
+    ...pair("bathroom", { on: EVENING, room: "bathroom", name: "Bathroom" }),
+    ...pair("garage", { on: EVENING, room: "garage", name: "Garage" }),
+  ],
+  setup: (s) => ({ hass: roomHass(s), config: { area: "room", room_type: s.room } }),
+});
 // The tiles layout at a phone's width: one large tile per light, two columns.
 await shootTiles({ prefix: "lights", tag: "room-lights-card", icons, setup }, { on: EVENING });
 // The Scenes section unfolded (its title clicked).

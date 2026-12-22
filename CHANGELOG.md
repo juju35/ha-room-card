@@ -3,7 +3,8 @@
 ## 2.21.0 - 2026-12-22
 
 ### Features
-- **Lights** and its mini card: the pendant lamps now hang in the card's own room, with its walls, floor and furniture, day and night, darker when every light is off. The room is guessed from the area's name or icon, or set with `room_type` (now in the visual editor of both cards); `none`, or a room it does not know, keeps the dining table.
+- **Lights and Lights mini**: the illustrated header shows the room's own decor — living room, bedroom, kids' room, kitchen, dining room, bathroom, toilets, hallway, entrance, office, laundry room, garage, loggia — with its wall, floor, furniture and the lamps such a room has: a floor lamp by the sofa, a bedside lamp, a night light, a strip under the kitchen cupboards or over the mirror, tubes in the garage, string lights on the loggia. The first three lights light them in their own colour, and the room is darker when all are off.
+- `room_type` now applies to these cards too (also in the visual editor): guessed from the area's name or icon by default, `none` for the dining table and its pendant lamps as before.
 
 ## 2.20.0 - 2026-12-22
 
