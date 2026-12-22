@@ -1089,7 +1089,7 @@ The card goes through every entity with an area (set on the entity or on its dev
 
 Hidden entities are skipped, and so are the configuration and diagnostic entities of lights and plugs (an indicator LED, say); door, window and presence sensors count whatever their entity category, like on the Sensors card. A room is shown when it has at least one of them, a cover, a climate entity (both shown as indicators) or a temperature / humidity reading — or when it is listed under `rooms` ([#168](https://github.com/juju35/ha-room-card/issues/168)). A room's `include` adds entities the discovery misses (no area, no recognised device class), counted in that room only.
 
-A tile shows the most important state of the room: open doors and windows, otherwise *All closed* (or *All quiet* for a room without door or window sensors). A presence tints the room's icon and adds a person icon, last on the line of chips. The details of a room are the Sensors, Lights and Plugs cards of that area, for the kinds of entities the room has.
+A tile shows the most important state of the room: open doors and windows, otherwise *All closed* (or *All quiet* for a room without door or window sensors, nothing while someone is in it). A presence tints the room's icon and adds a person icon, last on the line of chips. The details of a room are the Sensors, Lights and Plugs cards of that area, for the kinds of entities the room has.
 
 ### Room
 

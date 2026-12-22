@@ -308,7 +308,9 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
   _roomState(x) {
     if (x.open || x.unavail) return { lvl: "warn", text: this._openingStatus(x.open, false, "all_quiet", x.unavail) };
     // Presence is an icon among the chips (#181), not the state line: it is only said in the tile's tooltip.
-    const text = this._overviewStatus(0, x.sensors.length > 0);
+    // "All quiet" would contradict it: the line stays, empty, so that the tile keeps its height.
+    const closable = x.sensors.length > 0;
+    const text = x.occupied && !closable ? "" : this._overviewStatus(0, closable);
     return x.occupied ? { lvl: "info", text, hint: [text, this._t("presence")].filter(Boolean).join(" · ") } : { lvl: "ok", text };
   }
 
@@ -511,7 +513,7 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
               title="${rcEsc(hint ? x.name + " — " + hint : x.name)}">
         ${x.picture ? `<span class="ic photo" style="${rcEsc(`background-image:${rcCssUrl(x.picture)}`)}"></span>` : `<span class="ic"><ha-icon icon="${rcEsc(x.icon)}"></ha-icon></span>`}
         <span class="name">${rcEsc(x.name)}</span>
-        ${s.text ? `<span class="state">${rcEsc(s.text)}</span>` : ""}
+        ${s.text ? `<span class="state">${rcEsc(s.text)}</span>` : x.occupied && !c.hide_quiet ? '<span class="state">&nbsp;</span>' : ""}
         ${readings}
         <span class="chips">${chips}</span>
       </button>`;
