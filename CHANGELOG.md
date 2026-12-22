@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.22.0 - 2026-12-22
+
+### Features
+- **Overview**: a presence is shown by the header's person icon on the room tiles, in place of the word *Presence*; the state line keeps saying whether the room is closed (#181).
+- **Overview**: the person icon is last on its line, in the header and on the tiles, so the lights, plugs and power chips no longer move when a presence starts or ends (#181).
+
 ## 2.21.0 - 2026-12-22
 
 ### Features

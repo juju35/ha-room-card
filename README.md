@@ -44,7 +44,7 @@ All the cards share the same look (header with a status pill, compact tiles), a 
 `custom:room-overview-card` — Every room at a glance: one tile per room, tap a room to unfold its sensors, lights and plugs.
 
 - One compact tile per room, coloured by what matters most: *1 open* (orange), *Presence* (blue), otherwise *All closed* / *All quiet*. Set `hide_quiet: true` to hide *All quiet* in both the header and room tiles. Other statuses stay visible.
-- Small chips on each tile for the lights that are on, the room's power draw (every power sensor of the room; `power: plugs` for the plugs on only), presence when an alert is already shown, and the **indicators** of the Room card: a lock unlocked or jammed, heating, cooling, covers open, playing, an appliance running ([#142](https://github.com/juju35/ha-room-card/issues/142))
+- Small chips on each tile for the lights that are on, the room's power draw (every power sensor of the room; `power: plugs` for the plugs on only), the **indicators** of the Room card: a lock unlocked or jammed, heating, cooling, covers open, playing, an appliance running ([#142](https://github.com/juju35/ha-room-card/issues/142)), and presence, always last so that the others keep their place
 - The room's **temperature and humidity** under its state, the mean of its ambient sensors as the Environment cards find them (appliance sensors left out), coloured when they need a look (`show_environment: false` to hide them)
 - Set `individual_temperatures: true` to show each available temperature on the tile, wrapping as needed, and named sensor tiles in the expanded details. Humidity stays averaged. Use `rooms[].include` to assign a sensor to a room and `names` to label it. Requires `show_environment: true` (the default).
 - **Tiles layout** (`layout: tiles`): larger room tiles, the size of Home Assistant's Tile card (40 px icon, name 14 px, state, readings and chips 12 px), easier to read and tap on a phone; two rooms per row on a phone or a narrow column (up to 560 px), one on a small phone (up to 340 px), `columns` elsewhere ([#146](https://github.com/juju35/ha-room-card/issues/146))
@@ -1089,7 +1089,7 @@ The card goes through every entity with an area (set on the entity or on its dev
 
 Hidden entities are skipped, and so are the configuration and diagnostic entities of lights and plugs (an indicator LED, say); door, window and presence sensors count whatever their entity category, like on the Sensors card. A room is shown when it has at least one of them, a cover, a climate entity (both shown as indicators) or a temperature / humidity reading — or when it is listed under `rooms` ([#168](https://github.com/juju35/ha-room-card/issues/168)). A room's `include` adds entities the discovery misses (no area, no recognised device class), counted in that room only.
 
-A tile shows the most important state of the room: open doors and windows, then presence, otherwise *All closed* (or *All quiet* for a room without door or window sensors). The details of a room are the Sensors, Lights and Plugs cards of that area, for the kinds of entities the room has.
+A tile shows the most important state of the room: open doors and windows, otherwise *All closed* (or *All quiet* for a room without door or window sensors). A presence tints the room's icon and adds a person icon, last on the line of chips. The details of a room are the Sensors, Lights and Plugs cards of that area, for the kinds of entities the room has.
 
 ### Room
 
