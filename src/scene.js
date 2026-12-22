@@ -6,8 +6,8 @@
 //   window, motion detector (sensors), wall sensor, window and plant (environment), electrical panel, plugs and what they
 //   feed (plugs), a cutaway house (overview), the whole room at once (room);
 // - the room type (`room_type`, guessed from the area's name or icon, `none` for the theme alone): the wall (colour,
-//   wallpaper or tiles), the floor (tiles, concrete or parquet) and, on the Room and Environment cards, the room's
-//   furniture. The Lights card keeps its dining table, whatever the room.
+//   wallpaper or tiles), the floor (tiles, concrete or parquet) and, on the Room, Environment and Lights cards, the
+//   room's furniture (on the Lights card with the lamps such a room has).
 // Night (darker walls, the moon through the window) when Home Assistant's theme is dark (a light theme keeps the day after
 // sunset), and `illustration_theme: day | night` forces one. The scenes hold no id (no gradient, no mask): several cards on
 // a page cannot clash. Everything moving stops with prefers-reduced-motion.
@@ -143,24 +143,121 @@ const rcBreeze = (x, night) =>
 const rcMotion = (on, x) =>
   `${on ? `<path class="sc-pir" d="M421 12L366 80H428Z" fill="#4aa8ff"/>${rcPerson(x)}` : ""}<path d="M414 2h13v7q0 5 -6.5 5t-6.5 -5Z" fill="#fff" stroke="#b9c5d1"/><circle cx="420.5" cy="9" r="2.3" fill="${on ? "#2f8fff" : "#a9b4c0"}"/>`;
 // A pendant lamp hanging from the ceiling, its shade's top at (x, y), lit (`on`) in colour `c`; `i` staggers its glow.
-const rcLamp = (x, y, on, c, i) => {
+const rcLamp = (x, y, on, c, i, k = rcShade(false)) => {
   const lit = on
     ? `<path d="M${x - 10} ${y + 9}h20L${x + 26} 80h-52Z" fill="${c}" opacity=".24"/><ellipse class="sc-glow sc-g${i}" cx="${x}" cy="${y + 11}" rx="26" ry="24" fill="${c}" opacity=".24"/>`
     : "";
-  return `<path d="M${x} 0V${y}" stroke="#5a6674" stroke-width="1.2"/>${lit}<path d="M${x - 11} ${y + 9}q0 -10 11 -10t11 10Z" fill="#2c3642"/><path d="M${x - 8} ${y + 7}q1 -6 7 -7" fill="#fff" opacity=".18"/><circle cx="${x}" cy="${y + 10.5}" r="3.6" fill="${on ? c : "#cfd5db"}"/>${on ? `<circle cx="${x}" cy="${y + 10}" r="1.6" fill="#fff"/>` : ""}`;
+  return `<path d="M${x} 0V${y}" stroke="#5a6674" stroke-width="1.2"/>${lit}<path d="M${x - 11} ${y + 9}q0 -10 11 -10t11 10Z" fill="${k("#2c3642", "#4a586b")}"/><path d="M${x - 8} ${y + 7}q1 -6 7 -7" fill="#fff" opacity=".18"/><circle cx="${x}" cy="${y + 10.5}" r="3.6" fill="${on ? c : "#cfd5db"}"/>${on ? `<circle cx="${x}" cy="${y + 10}" r="1.6" fill="#fff"/>` : ""}`;
 };
 // A wall plug, 17 px, top-left at (x, y); `led`: its light's colour, `blink` while it carries current.
 const rcPlug = (x, y, k, led, blink) =>
   `<rect x="${x}" y="${y}" width="17" height="17" rx="4" fill="${k("#fff", "#c4cdd8")}" stroke="${k("#c3ccd6", "#7f8da3")}"/><circle cx="${x + 8.5}" cy="${y + 8.5}" r="5.5" fill="${k("#edf1f5", "#a9b4c2")}"/><circle cx="${x + 6.5}" cy="${y + 8.5}" r="1" fill="#24384f"/><circle cx="${x + 10.5}" cy="${y + 8.5}" r="1" fill="#24384f"/><circle class="${blink ? "sc-blink" : ""}" cx="${x + 14.2}" cy="${y + 2.8}" r="1.6" fill="${led}"/>`;
 
 // ── Card themes ──────────────────────────────────────────────────────────────
-// Lights: one to three pendant lamps over a dining table, lit in the lights' own colours; the room darker when all are off.
+// Lights: one to three lamps lit in the lights' own colours, the wall darker when all are off. A room type gives its
+// furniture and the lamps such a room has; the dining room and the unknown one, pendant lamps over a dining table.
 const RC_LAMP_POS = [[[346, 25]], [[322, 18], [372, 25]], [[302, 18], [346, 25], [390, 16]]];
 const RC_LAMP_COLORS = ["#ffc933", "#ffab4a", "#ffdf8a"];
-const rcSceneLights = (s, night) => {
+const rcGlow = (x, y, rx, ry, c, i) => `<ellipse class="sc-glow sc-g${i}" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}" opacity=".24"/>`;
+// A lamp with a fabric shade on a foot standing at (x, y), `h` high: a table lamp or a floor lamp.
+const rcShadeLamp = (h) => (x, y, on, c, i, k) => {
+  const top = y - h;
+  const w = h > 30 ? 9 : 7;
+  const sh = h > 30 ? 13 : 9;
+  return `${on ? rcGlow(x, top + sh, w * 2.6, w * 2.4, c, i) : ""}<path d="M${x} ${top + sh}V${y - 1}M${x - w + 3} ${y - 1}h${2 * w - 6}" stroke="${k("#7a6552", "#a08c78")}" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M${x - w} ${top + sh}L${x - w + 3.5} ${top}h${2 * w - 7}L${x + w} ${top + sh}Z" fill="${on ? c : k("#d5dae0", "#7d8898")}" stroke="${k("#8a7a68", "#4a4038")}" stroke-width=".6"/>${on ? `<path d="M${x - w + 4} ${top + sh - 1.5}L${x - w + 5.5} ${top + 1.5}h${2 * w - 11}L${x + w - 4} ${top + sh - 1.5}Z" fill="#fff" opacity=".5"/>` : ""}`;
+};
+// A straight light, `w` wide, centred on x: under a cupboard or over a mirror; `hung`: a tube hanging from the ceiling.
+const rcTube = (w, hung) => (x, y, on, c, i, k) => {
+  const l = x - w / 2;
+  const r = x + w / 2;
+  return `${hung ? `<path d="M${l + 5} 0V${y}M${r - 5} 0V${y}" stroke="${k("#7b8794", "#8b98a8")}" stroke-width="1"/><rect x="${l - 1}" y="${y - 2}" width="${w + 2}" height="3" rx="1" fill="${k("#8b98a8", "#59667a")}"/>` : ""}${on ? `<path d="M${l} ${y + 3}H${r}L${r + 9} ${y + 27}H${l - 9}Z" fill="${c}" opacity=".26"/>${rcGlow(x, y + 3, w * 0.75, 13, c, i)}` : ""}<rect x="${l}" y="${y}" width="${w}" height="3.4" rx="1.7" fill="${on ? c : k("#eef1f4", "#8b98a8")}" stroke="${k("#8b98a8", "#4b5665")}" stroke-width=".6"/>${on ? `<path d="M${l + 2} ${y + 1.7}H${r - 2}" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/>` : ""}`;
+};
+// A wall light: a glass globe on its bracket.
+const rcSconce = (x, y, on, c, i, k) =>
+  `${on ? rcGlow(x, y, 17, 19, c, i) : ""}<path d="M${x - 2.5} ${y + 11}h5M${x} ${y + 11}V${y + 4}" stroke="${k("#6b5a48", "#a08c78")}" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="5" fill="${on ? c : k("#eef1f4", "#8b98a8")}" stroke="${k("#8b98a8", "#4b5665")}" stroke-width=".7"/>${on ? `<circle cx="${x}" cy="${y}" r="2.4" fill="#fff"/>` : ""}`;
+// A child's night light on the wall: a crescent moon.
+const rcMoonLight = (x, y, on, c, i, k) =>
+  `${on ? rcGlow(x, y, 18, 17, c, i) : ""}<path d="M${x + 2} ${y - 9}a9 9 0 1 0 7 13a8 8 0 0 1 -7 -13Z" fill="${on ? c : k("#d5dae0", "#7d8898")}" stroke="${k("#b98f3a", "#4b5665")}" stroke-width=".7"/>${on ? `<path d="M${x - 3} ${y - 4}a6 6 0 0 0 1 8" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round"/>` : ""}`;
+const RC_LAMPS = { pendant: rcLamp, floor: rcShadeLamp(48), table: rcShadeLamp(20), strip: rcTube(30), tube: rcTube(38, true), sconce: rcSconce, moon: rcMoonLight };
+// A low piece of furniture, its top at y, `n` doors.
+const rcCabinet = (k, x, y, w, n) => {
+  const door = (w - 4) / n;
+  return `<rect x="${x}" y="${y}" width="${w}" height="${78 - y}" fill="${k("#b98a5c", "#654a36")}" rx="1"/>${Array.from({ length: n }, (_, i) => `<rect x="${x + 2.5 + i * door}" y="${y + 4}" width="${door - 1}" height="${72 - y}" fill="${k("#cf9f6e", "#7a5a40")}" rx=".8"/><circle cx="${x + 2 + i * door + (i % 2 ? 3 : door - 3)}" cy="${y + 12}" r=".9" fill="#ffd98a"/>`).join("")}<rect x="${x - 1.5}" y="${y}" width="${w + 3}" height="3" fill="${k("#8a6038", "#4a3526")}" rx="1"/><path d="M${x + 4} 78v2M${x + w - 4} 78v2" stroke="${k("#8a6038", "#4a3526")}" stroke-width="2.4"/>`;
+};
+const rcMirror = (k, x, y, w, h, rx) =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${k("#cfeafb", "#3c5678")}" stroke="${k("#fff", "#8b95a6")}" stroke-width="1.8"/><path d="M${x + w * 0.3} ${y + h * 0.62}L${x + w * 0.62} ${y + h * 0.3}" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".6"/>`;
+// Each room of the Lights card: how far right its furniture (RC_FURNITURE) moves, what stands beside it, and its lamps
+// in the order they are given to the lights: [kind, x, y].
+const RC_LIGHT_ROOMS = {
+  living: {
+    dx: 40,
+    extra: (k) => `${rcCabinet(k, 372, 62, 50, 2)}<rect x="373" y="36" width="33" height="21" fill="#1c2633" rx="1.5"/><path d="M376 39h27v15h-27Z" fill="${k("#33445a", "#263246")}"/><path d="M378 52L390 40" stroke="#fff" stroke-width="1.5" opacity=".18"/><path d="M389.5 57v4M383 61h13" stroke="#1c2633" stroke-width="2" stroke-linecap="round"/>`,
+    lamps: [["pendant", 348, 14], ["floor", 256, 79], ["table", 414, 62]],
+  },
+  bedroom: {
+    dx: 46,
+    extra: (k) => `${rcCabinet(k, 246, 60, 19, 1)}<rect x="386" y="20" width="36" height="58" fill="${k("#b98a5c", "#654a36")}" rx="1"/><rect x="388" y="23" width="15.5" height="52" fill="${k("#cf9f6e", "#7a5a40")}" rx=".8"/><rect x="404.5" y="23" width="15.5" height="52" fill="${k("#cf9f6e", "#7a5a40")}" rx=".8"/><path d="M401 46v7M407 46v7" stroke="#ffd98a" stroke-width="1.4" stroke-linecap="round"/><path d="M390 78v2M418 78v2" stroke="${k("#8a6038", "#4a3526")}" stroke-width="2.4"/>`,
+    lamps: [["pendant", 348, 14], ["table", 255, 60], ["floor", 376, 79]],
+  },
+  kids: {
+    dx: 36,
+    extra: (k) => `${rcCabinet(k, 378, 60, 42, 2)}<circle cx="388" cy="52" r="5" fill="${k("#c98f5a", "#8a6038")}"/><circle cx="384.5" cy="47.5" r="1.9" fill="${k("#c98f5a", "#8a6038")}"/><circle cx="391.5" cy="47.5" r="1.9" fill="${k("#c98f5a", "#8a6038")}"/><path d="M386 51.500v.1M390 51.500v.1" stroke="#2c2018" stroke-width="1.3" stroke-linecap="round"/><ellipse cx="388" cy="58" rx="5.5" ry="3" fill="${k("#b57b48", "#75502f")}"/>`,
+    lamps: [["pendant", 386, 14], ["table", 410, 60], ["moon", 346, 38]],
+  },
+  kitchen: {
+    dx: 14,
+    extra: (k) => `<rect x="354" y="54" width="68" height="3.5" fill="${k("#c99a68", "#7a5a40")}" rx="1"/><rect x="360" y="57.5" width="56" height="22" fill="${k("#8fb8c4", "#3f5a6b")}"/><path d="M372 66h9M370 80l2 -14h8l2 14M371 74h10M397 66h9M395 80l2 -14h8l2 14M396 74h10" stroke="${k("#7a5438", "#c0a184")}" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M399 53.500q-6 0 -7 -5h14q-1 5 -7 5Z" fill="#fff"/><circle cx="396" cy="46.5" r="2.8" fill="#e2574c"/><circle cx="401.5" cy="46.5" r="2.8" fill="#f2b03d"/>`,
+    lamps: [["pendant", 382, 16], ["strip", 272, 28.5], ["pendant", 330, 12]],
+  },
+  bathroom: {
+    dx: 26,
+    extra: (k) => `${rcMirror(k, 366, 20, 32, 25, 3)}${rcCabinet(k, 354, 58, 58, 3)}<path d="M368 58q1 -6 -2 -7h34q-3 1 -2 7Z" fill="${k("#fff", "#c4cdd8")}" stroke="#b9c5d1" stroke-width=".7"/><path d="M383 51v-4h5" stroke="#8b98a8" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="404" y="50" width="5" height="8" fill="#ff8fa3" rx="1"/>`,
+    lamps: [["strip", 382, 13], ["pendant", 342, 10], ["sconce", 409, 34]],
+  },
+  toilets: {
+    dx: 36,
+    extra: (k) => `${rcMirror(k, 380, 20, 26, 25, 12)}<path d="M376 54h34q-1 10 -11 10h-12q-10 0 -11 -10Z" fill="${k("#fff", "#c4cdd8")}" stroke="#b9c5d1" stroke-width=".8"/><path d="M393 64v16" stroke="${k("#dfe5ea", "#a5b0bd")}" stroke-width="6"/><path d="M393 54v-5h5" stroke="#8b98a8" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+    lamps: [["pendant", 346, 14], ["strip", 393, 13], ["sconce", 370, 34]],
+  },
+  hallway: {
+    dx: 28,
+    extra: (k) => `<rect x="380" y="12" width="40" height="68" fill="${k("#fff", "#8b95a6")}" rx="1"/><rect x="384" y="16" width="32" height="64" fill="${k("#d9b48a", "#6b4d35")}"/><rect x="388" y="21" width="24" height="22" fill="#000" rx="1" opacity=".1"/><rect x="388" y="49" width="24" height="25" fill="#000" rx="1" opacity=".1"/><circle cx="388" cy="47" r="1.8" fill="#ffd166"/>`,
+    lamps: [["pendant", 348, 14], ["table", 275, 56], ["sconce", 369, 34]],
+  },
+  entry: {
+    dx: 26,
+    extra: (k) => `${rcMirror(k, 384, 16, 26, 26, 13)}${rcCabinet(k, 368, 58, 52, 2)}<path d="M396 57.500h9l-1.5 -3h-6Z" fill="#4fb3a4"/>`,
+    lamps: [["pendant", 356, 12], ["table", 377, 58], ["sconce", 415, 40]],
+  },
+  office: {
+    dx: 34,
+    extra: (k) => `<rect x="378" y="42" width="42" height="38" fill="${k("#a87447", "#5b4130")}" rx="1"/><rect x="381" y="45" width="36" height="14" fill="${k("#8a5a34", "#3d2b1f")}"/><rect x="381" y="62" width="36" height="15" fill="${k("#8a5a34", "#3d2b1f")}"/>${[["#e2574c", 382, 48], ["#f2b03d", 387, 50], ["#4f86c6", 392, 47], ["#6bb04f", 397, 49], ["#8f6bd0", 384, 66], ["#4fb3a4", 389, 64], ["#ef7a5a", 394, 67]].map(([c, x, y]) => `<rect x="${x}" y="${y}" width="4.2" height="${(y < 60 ? 59 : 77) - y}" fill="${c}"/>`).join("")}<rect x="403" y="69" width="12" height="8" fill="#ffd98a" rx="1"/>`,
+    lamps: [["pendant", 352, 14], ["table", 345, 56], ["table", 408, 42]],
+  },
+  laundry: {
+    dx: 26,
+    extra: (k) => `<path d="M364 56h50q6 0 8 3h-58Z" fill="${k("#7fb0d8", "#5a7fa8")}"/><path d="M364 59h58" stroke="${k("#3f709c", "#2a4058")}" stroke-width="1.2"/><path d="M374 80L408 59M408 80L374 59" stroke="#8b98a8" stroke-width="2.2" stroke-linecap="round"/><path d="M376 55.500q1 -8 10 -8h9l3 8Z" fill="#e2574c"/><path d="M381 47q5 -4 11 0" stroke="#24303d" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+    lamps: [["pendant", 368, 16], ["strip", 284, 25.5], ["pendant", 402, 10]],
+  },
+  garage: {
+    dx: 14,
+    extra: (k) => `<rect x="367" y="20" width="53" height="26" fill="${k("#d3b48c", "#6b5a44")}" rx="1"/><path d="M372 42V30l-3 -4M372 30l3 -4M384 42V26M390 26v7h8v-7M394 33v9" stroke="${k("#59636f", "#c4cdd8")}" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="410" cy="34" r="5" fill="none" stroke="#e2574c" stroke-width="2.4"/><rect x="348" y="56" width="74" height="4" fill="${k("#c99a68", "#7a5a40")}" rx="1"/><path d="M354 60v20M416 60v20M354 72h62" stroke="${k("#8a6038", "#5b4130")}" stroke-width="3" fill="none"/><rect x="386" y="48" width="20" height="8" fill="#e2574c" rx="1"/><path d="M392 48v-2.500h8V48" stroke="#24303d" stroke-width="1.6" fill="none"/><rect x="364" y="64" width="16" height="8" fill="#4f86c6" rx="1"/>`,
+    lamps: [["tube", 389, 10], ["tube", 340, 8], ["table", 357, 56]],
+  },
+};
+const rcSceneLights = (s, night, type) => {
   const k = rcShade(night);
   const list = s.lamps?.length ? s.lamps.slice(0, 3) : [{ on: false }];
-  const lamps = list.map((l, i) => rcLamp(...RC_LAMP_POS[list.length - 1][i], l.on, l.color || RC_LAMP_COLORS[i], i)).join("");
+  const room = RC_LIGHT_ROOMS[type];
+  const places = room ? room.lamps : RC_LAMP_POS[list.length - 1].map((p) => ["pendant", ...p]);
+  const lamps = list
+    .map((l, i) => {
+      const [kind, x, y] = places[i];
+      return RC_LAMPS[kind](x, y, l.on, l.color || RC_LAMP_COLORS[i], i, k);
+    })
+    .join("");
+  // `false`: the garage's car keeps its headlights off, the lamps alone tell what is on.
+  if (room) return `<g transform="translate(${room.dx} 0)">${RC_FURNITURE[type](k, false)}</g>${room.extra(k)}${lamps}`;
   return `<rect x="232" y="18" width="30" height="24" fill="${k("#fff", "#6b7688")}" rx="1" stroke="#c99a68" stroke-width="2"/><path d="M234 40l9 -11l6 6l5 -5l6 10Z" fill="#8fcb9f"/><circle cx="253" cy="25" r="2.5" fill="#ffc933"/>${lamps}<ellipse cx="346" cy="62" rx="54" ry="3.5" fill="${k("#c99a68", "#7a5a40")}"/><rect x="292" y="62" width="108" height="2.5" fill="${k("#a57a4e", "#5b4130")}" rx="1"/><path d="M346 64v14M330 79h32" stroke="${k("#a57a4e", "#5b4130")}" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M272 48V79M272 64h15V79" stroke="${k("#5a6f8c", "#8b95a6")}" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M420 48V79M420 64h-15V79" stroke="${k("#5a6f8c", "#8b95a6")}" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M340 60V51q-4 -2 -3 -6h12q1 4 -3 6v9Z" fill="#fff" opacity=".9"/><path d="M343 45q-3 -6 -7 -7M343 45V35M343 45q3 -6 7 -7" stroke="#4aa564" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
 };
 
@@ -345,21 +442,28 @@ const rcSceneRoom = (s, night, type) => {
 };
 
 const RC_THEMES = { lights: rcSceneLights, sensors: rcSceneSensors, environment: rcSceneEnv, plugs: rcScenePlugs, overview: rcSceneHouse, room: rcSceneRoom };
-// The wall behind the lamps, lit and with every light off (the room darker), the one behind the plugs, the sky of the house.
+// The wall behind the lamps of an unknown room, lit and with every light off (the room darker; a known room's own wall
+// takes a shade), the one behind the plugs, the sky of the house.
 const RC_LIGHTS_WALL = ["#f6f3ee", "#e7e0d6", "#2b2a36", "#383543", "plain"];
 const RC_DIM_WALL = ["#e2ddd4", "#cdc5b9", "#1c1b22", "#26242d", "plain"];
+const rcDimmed = (wall, n) => {
+  const shade = `rgba(12,14,24,${n ? 0.34 : 0.13})`;
+  return `linear-gradient(${shade}, ${shade}), ${wall}`;
+};
 const RC_PLUGS_WALL = ["#f2f5f8", "#dfe6ed", "#26323f", "#323f4e", "stripes"];
 const RC_SKY = ["#e3f2fd", "#9fd0f5", "#14233f", "#294468", "bare"];
 
 // The whole picture: { wall, floor, svg } for the card's theme, its room type and state `s`, by day or night `n`.
 const rcScene = (theme, type, s, n) => {
-  const room = theme === "lights" || theme === "overview" ? "none" : type;
+  const room = theme === "overview" ? "none" : type;
   const svg = `<svg class="rc-scene" viewBox="200 0 230 80" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">${RC_THEMES[theme](s, n, room)}</svg>`;
   const lit = (s.lamps || []).some((l) => l.on);
-  const own = { lights: lit ? RC_LIGHTS_WALL : RC_DIM_WALL, overview: RC_SKY, plugs: room === "none" ? RC_PLUGS_WALL : null }[theme];
+  const plain = { lights: lit ? RC_LIGHTS_WALL : RC_DIM_WALL, plugs: RC_PLUGS_WALL }[theme];
+  const own = theme === "overview" ? RC_SKY : room === "none" ? plain : null;
+  const wall = rcWall(own || RC_WALLS[room] || RC_WALLS.none, n);
   return {
-    wall: rcWall(own || RC_WALLS[room] || RC_WALLS.none, n),
-    floor: theme === "overview" ? "lawn" : theme === "lights" ? "parquet" : rcFloorOf(room),
+    wall: theme === "lights" && !own && !lit ? rcDimmed(wall, n) : wall,
+    floor: theme === "overview" ? "lawn" : rcFloorOf(room),
     svg,
   };
 };

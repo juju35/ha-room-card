@@ -15,7 +15,7 @@ export const RoomLightsMiniCardEditor = rcEditor({
     ...rcAreaFields(true),
     rcLayoutField(RL_I18N, lang),
     ...rcBooleans("show_title", "only_on", "hide_when_off", "all_off_button", "zoom", "show_brightness", "show_scenes"),
-    ...rcIllustrationFields(RL_I18N, lang),
+    ...rcIllustrationFields(RL_I18N, lang, true),
     ...rcLightNavField(config),
     ...rcIncludeField(RoomLightsMiniCard, hass, config),
     ...rcExcludeField(RoomLightsMiniCard, hass, config),

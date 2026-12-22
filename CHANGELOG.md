@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.20.0 - 2026-12-22
+
+### Features
+- **Lights and Lights mini**: the illustrated header shows the room's own decor — living room, bedroom, kids' room, kitchen, dining room, bathroom, toilets, hallway, entrance, office, laundry room, garage — with its wall, floor, furniture and the lamps such a room has: a floor lamp by the sofa, a bedside lamp, a night light, a strip under the kitchen cupboards or over the mirror, tubes in the garage. The first three lights light them in their own colour, and the room is darker when all are off.
+- `room_type` now applies to these cards too (also in the visual editor): guessed from the area's name or icon by default, `none` for the dining table and its pendant lamps as before.
+
 ## 2.19.0 - 2026-12-22
 
 ### Features
