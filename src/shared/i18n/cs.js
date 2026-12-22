@@ -22,6 +22,7 @@ export default {
   room_entry: "Vstup",
   room_office: "Pracovna",
   room_laundry: "Prádelna",
+  room_loggia: "Lodžie",
   room_garage: "Garáž",
   all_closed: "Vše zavřeno",
   all_quiet: "Vše v klidu",

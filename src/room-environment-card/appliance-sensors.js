@@ -81,9 +81,9 @@ export const reIsAppliance = (hass, id, devEnts) => {
 export const RE_WET_ROOM = /salle (de )?bains?|salle d.eau|douche|bath|shower|buanderie|laundry/i;
 export const RE_WET_HUMIDITY = [25, 35, 70, 80];
 
-// Outdoor areas (terrace, garden, balcony…): their temperature, humidity and noise are the weather and the street, not
+// Outdoor areas (terrace, loggia, garden, balcony…): their temperature, humidity and noise are the weather and the street, not
 // a comfort issue, so they are information only, unless the user set thresholds for them.
-export const RE_OUTDOOR_ROOM = /terrasse|jardin|balcon|patio|ext[ée]rieur|cour\b|garden|terrace|balcony|outdoor|outside|yard/i;
+export const RE_OUTDOOR_ROOM = /terrasse|\blogg?ia|jardin|balcon|patio|ext[ée]rieur|cour\b|garden|terrace|balcony|outdoor|outside|yard/i;
 export const RE_OUTDOOR_KINDS = ["temperature", "humidity", "noise"];
 export const reOutdoorInfo = (kind, room) =>
   RE_OUTDOOR_KINDS.includes(kind) && !room.thresholds?.[kind] && RE_OUTDOOR_ROOM.test(room.name || "");

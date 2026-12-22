@@ -12,6 +12,8 @@ test("Room type: guessed from the area's name, then its icon; room_type wins, no
   assert.equal(rc.rcGuessRoomType({ name: "Salle de bain" }), "bathroom");
   assert.equal(rc.rcGuessRoomType({ name: "Hall d'entrée" }), "entry");
   assert.equal(rc.rcGuessRoomType({ name: "Kitchen" }), "kitchen");
+  for (const name of ["Loggia", "Loggia salon", "Logia", "Lógia", "Logie", "Lodžie", "Lodžija", "Loža", "Lođa", "Лоджия", "Лоджія", "Лођа", "Λότζια"]) assert.equal(rc.rcGuessRoomType({ name }), "loggia", name);
+  assert.equal(rc.rcGuessRoomType({ name: "Zone 3", icon: "mdi:balcony" }), "loggia");
   assert.equal(rc.rcGuessRoomType({ name: "Zone 3", icon: "mdi:sofa-outline" }), "living");
   assert.equal(rc.rcGuessRoomType({ name: "Zone 3" }), "none");
   assert.equal(rc.rcRoomType({ room_type: "garage" }, { name: "Kitchen" }), "garage");
@@ -37,6 +39,10 @@ test("Night: illustration_theme, else the dark mode alone", () => {
 test("Floor strip: tiles in wet rooms, concrete in the garage, parquet otherwise; lawn under the house; lights with no room", () => {
   assert.equal(rc.rcScene("sensors", "kitchen", {}, false).floor, "tiles");
   assert.equal(rc.rcScene("plugs", "garage", {}, false).floor, "concrete");
+  assert.equal(rc.rcScene("environment", "loggia", { tone: "ok" }, false).floor, "deck");
+  // The sky behind the loggia drawn whole, the wall of the house behind a door
+  assert.match(rc.rcScene("environment", "loggia", { tone: "ok" }, false).wall, /#9fd0f5/);
+  assert.doesNotMatch(rc.rcScene("sensors", "loggia", {}, false).wall, /#9fd0f5/);
   assert.equal(rc.rcScene("environment", "bedroom", { tone: "ok" }, false).floor, "parquet");
   assert.equal(rc.rcScene("overview", "kitchen", {}, false).floor, "lawn");
   const lights = rc.rcScene("lights", "kitchen", { lamps: [{ on: true }] }, false);

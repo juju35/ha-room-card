@@ -22,6 +22,7 @@ export default {
   room_entry: "Передпокій",
   room_office: "Кабінет",
   room_laundry: "Пральня",
+  room_loggia: "Лоджія",
   room_garage: "Гараж",
   all_closed: "Усе зачинено",
   all_quiet: "Усе спокійно",

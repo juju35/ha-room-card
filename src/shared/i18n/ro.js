@@ -22,6 +22,7 @@ export default {
   room_entry: "Intrare",
   room_office: "Birou",
   room_laundry: "Spălătorie",
+  room_loggia: "Logie",
   room_garage: "Garaj",
   all_closed: "Totul închis",
   all_quiet: "Totul liniștit",

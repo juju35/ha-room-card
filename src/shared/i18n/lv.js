@@ -22,6 +22,7 @@ export default {
   room_entry: "Ieeja",
   room_office: "Birojs",
   room_laundry: "Veļas telpa",
+  room_loggia: "Lodžija",
   room_garage: "Garāža",
   all_closed: "Viss aizvērts",
   all_quiet: "Viss mierīgi",

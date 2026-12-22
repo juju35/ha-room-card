@@ -18,9 +18,9 @@ export const rcIsPlug = (st) =>
 // Detections that are not about people, which cameras report as motion: pets never count, vehicles only outdoors.
 export const RC_PET = /(^|[\s_.-])(pets?|animals?|animaux|chiens?|chats?|dogs?|cats?)($|[\s_-])/i;
 export const RC_VEHICLE = /(^|[\s_.-])(vehicles?|v[ée]hicules?|voitures?|cars?)($|[\s_-])/i;
-// An outdoor room, from its name: garden, terrace, balcony, patio, yard, driveway, porch, gate, parking…
+// An outdoor room, from its name: garden, terrace, loggia, balcony, patio, yard, driveway, porch, gate, parking…
 export const RC_OUTDOOR =
-  /jardin|terrasse|balcon|patio|ext[ée]rieur|cour(\s|$)|all[ée]e|porche|portail|parking|garden|terrace|balcony|outdoor|outside|yard|driveway|porch|gate/i;
+  /jardin|terrasse|\blogg?ia|balcon|patio|ext[ée]rieur|cour(\s|$)|all[ée]e|porche|portail|parking|garden|terrace|balcony|outdoor|outside|yard|driveway|porch|gate/i;
 export const rcIsOutdoor = (area) => !!area && RC_OUTDOOR.test(`${area.name || ""} ${area.area_id || ""}`);
 
 // Sensors card: door, window and opening sensors, plus presence and motion unless `presence` is false. Camera
