@@ -139,6 +139,7 @@ Replace the dashboard URL prefix with yours (for example `/lovelace`). The last 
 `custom:room-lights-card` — Lights of a room: tap to toggle, drag to dim, turn everything off from the header.
 
 - Header with an icon and a status pill: *All off*, or *2 on* with a power button that turns every light of the room off
+- Illustrated header showing the room with its furniture and its lamps (`room_type`, guessed from the area): a floor lamp by the sofa, a bedside lamp, a light over the bathroom mirror, tubes in the garage… The first three lights, the ones on first, light them in their own colour; the room gets darker when everything is off
 - Lights that are on listed first, tinted with their actual colour, brightness shown as a bar behind the tile
 - **Tap** a light to toggle it, **drag** it sideways to set its brightness, **hold** it to open its details and history (the Home Assistant more-info dialog, its *History* tab included — no need to go through settings or the entity list); from the keyboard: Enter or Space toggles, Shift+Enter or the context-menu key opens the details, ← / → dim by 10 % (the light is set once, when the key is released or after a short pause)
 - Lights and light switches: a `switch` whose name says it drives a light (*Lumière Canapé*, *Desk Lamp*) is picked up too
@@ -292,7 +293,7 @@ The Sensors, Lights, Plugs and Environment cards share these options; each card 
 | `all_off_button` | ❌ | Lights `true`, Plugs `false` | Lights and Plugs cards: the status pill turns everything of the card off when tapped (off by default on Plugs: a plug may feed a camera or a network switch) |
 | `illustration` | ❌ | `true` | Animated illustrated header (90 px, also on the mini cards): the title and status on the left, a picture of the card's theme drawn from its entities on the right, fading in after the text, over a 10 px floor strip. `false` keeps the classic header |
 | `illustration_theme` | ❌ | `auto` | `auto` (follows the Home Assistant theme: night with a dark theme, day with a light theme), `day` or `night` |
-| `room_type` | ❌ | `auto` | Sensors, Plugs and Environment cards: the room of the picture (wall, floor: tiles, deck, concrete or parquet, and the furniture on the Environment card) — `living`, `bedroom`, `kids`, `kitchen`, `dining`, `bathroom`, `toilets`, `hallway`, `entry`, `office`, `laundry`, `loggia`, `garage`, or `none` for the card's theme alone; `auto` guesses it from the area's name or icon. The Lights card keeps the light theme alone |
+| `room_type` | ❌ | `auto` | Sensors, Lights, Plugs and Environment cards: the room of the picture (wall, floor: tiles, deck, concrete or parquet, the furniture on the Lights and Environment cards, and the lamps on the Lights card) — `living`, `bedroom`, `kids`, `kitchen`, `dining`, `bathroom`, `toilets`, `hallway`, `entry`, `office`, `laundry`, `loggia`, `garage`, or `none` for the card's theme alone; `auto` guesses it from the area's name or icon. |
 | `language` | ❌ | Auto | Force language: `en`, `fr`, `de`, `es`, `sr`, `sr-Latn`, `it`, `nl`, `pt`, `pl`, `ro`, `da`, `sv`, `bg`, `ru`, `uk`, `hu`, `sk`, `cs`, `sl`, `lv` or `el` (auto-detects from HA settings); also on the Overview card |
 
 \* `area`, `include` or `entities` is required.
@@ -1022,6 +1023,13 @@ A climate that can cool (heat pump, A/C) is a split unit high on the wall, blowi
 | Mini card zoomed in | |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/lights-mini-zoom.png" alt="Mini zoomed in" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/lights-mini-zoom-dark.png" alt="Mini zoomed in dark" width="400"> |
+
+| Decor by room type (`room_type`) | |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/lights-bedroom.png" alt="Bedroom" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/lights-bedroom-dark.png" alt="Bedroom dark" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/lights-kitchen.png" alt="Kitchen" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/lights-kitchen-dark.png" alt="Kitchen dark" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/lights-bathroom.png" alt="Bathroom" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/lights-bathroom-dark.png" alt="Bathroom dark" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/lights-garage.png" alt="Garage" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/lights-garage-dark.png" alt="Garage dark" width="400"> |
 
 | Tiles layout (`layout: tiles`) | |
 |---|---|

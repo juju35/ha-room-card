@@ -36,7 +36,7 @@ test("Night: illustration_theme, else the dark mode alone", () => {
   assert.equal(rc.rcIsNight({ states: {} }, { illustration_theme: "night" }), true);
 });
 
-test("Floor strip: tiles in wet rooms, concrete in the garage, parquet otherwise; lawn under the house; lights with no room", () => {
+test("Floor strip: tiles in wet rooms, concrete in the garage, parquet otherwise; lawn under the house", () => {
   assert.equal(rc.rcScene("sensors", "kitchen", {}, false).floor, "tiles");
   assert.equal(rc.rcScene("plugs", "garage", {}, false).floor, "concrete");
   assert.equal(rc.rcScene("environment", "loggia", { tone: "ok" }, false).floor, "deck");
@@ -46,8 +46,9 @@ test("Floor strip: tiles in wet rooms, concrete in the garage, parquet otherwise
   assert.equal(rc.rcScene("environment", "bedroom", { tone: "ok" }, false).floor, "parquet");
   assert.equal(rc.rcScene("overview", "kitchen", {}, false).floor, "lawn");
   const lights = rc.rcScene("lights", "kitchen", { lamps: [{ on: true }] }, false);
-  assert.equal(lights.floor, "parquet");
-  assert.equal(lights.svg, rc.rcScene("lights", "bedroom", { lamps: [{ on: true }] }, false).svg, "the same dining table whatever the room");
+  assert.equal(lights.floor, "tiles");
+  assert.notEqual(lights.svg, rc.rcScene("lights", "bedroom", { lamps: [{ on: true }] }, false).svg, "each room its furniture and lamps");
+  assert.match(rc.rcScene("lights", "loggia", {}, false).wall, /#9fd0f5/);
   assert.notEqual(rc.rcScene("room", "bedroom", {}, false).svg, rc.rcScene("room", "kitchen", {}, false).svg, "each room its furniture");
   assert.notEqual(rc.rcScene("sensors", "kitchen", {}, true).wall, rc.rcScene("sensors", "kitchen", {}, false).wall);
 });
@@ -122,6 +123,34 @@ test("Lights: the lamps are lit in the lights' colours", () => {
   card.hass = hass;
   assert.equal(JSON.stringify(card._sceneState()), JSON.stringify({ lamps: [{ on: true, color: "rgb(255,0,0)" }] }));
   assert.match(card.shadowRoot.innerHTML, /fill="rgb\(255,0,0\)"/);
+});
+
+test("Lights: every room type draws one lamp per light, up to three, in its colour; the wall darker when all are off", () => {
+  const types = ["none", "living", "bedroom", "kids", "kitchen", "dining", "bathroom", "toilets", "hallway", "entry", "office", "laundry", "loggia", "garage"];
+  const colors = ["#010203", "#040506", "#070809", "#0a0b0c"];
+  for (const type of types) {
+    for (const night of [false, true]) {
+      for (const n of [1, 2, 3, 4]) {
+        const { svg } = rc.rcScene("lights", type, { lamps: colors.slice(0, n).map((color) => ({ on: true, color })) }, night);
+        assert.doesNotMatch(svg, /undefined|NaN/, type);
+        assert.equal(svg.match(/class="sc-glow /g).length, Math.min(n, 3), `${type}: ${n} lights`);
+        for (const [i, c] of colors.entries()) assert.equal(svg.includes(c), i < Math.min(n, 3), `${type}: light ${i + 1} of ${n}`);
+      }
+      const off = rc.rcScene("lights", type, { lamps: [{ on: false }, { on: false }, { on: false }] }, night);
+      assert.doesNotMatch(off.svg, /class="sc-glow /, `${type}: no glow when off`);
+      assert.notEqual(off.wall, rc.rcScene("lights", type, { lamps: [{ on: true }] }, night).wall, `${type}: darker when off`);
+    }
+  }
+});
+
+test("Lights: room_type picks the room of the picture, the area's name otherwise", () => {
+  const card = new cards["room-lights-card"]();
+  card.attachShadow();
+  card.setConfig({ area: "kitchen" });
+  card.hass = makeHass();
+  assert.match(card.shadowRoot.innerHTML, /class="ground g-tiles"/);
+  card.setConfig({ area: "kitchen", room_type: "garage" });
+  assert.match(card.shadowRoot.innerHTML, /class="ground g-concrete"/);
 });
 
 test("Room scene: the roller shutter down to its position, the radiator or split unit, still when idle (#137)", () => {
