@@ -307,8 +307,11 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
 
   _roomState(x) {
     if (x.open || x.unavail) return { lvl: "warn", text: this._openingStatus(x.open, false, "all_quiet", x.unavail) };
-    if (x.occupied) return { lvl: "info", text: this._t("presence") };
-    return { lvl: "ok", text: this._overviewStatus(0, x.sensors.length > 0) };
+    // Presence is an icon among the chips (#181), not the state line: it is only said in the tile's tooltip.
+    // "All quiet" would contradict it: the line stays, empty, so that the tile keeps its height.
+    const closable = x.sensors.length > 0;
+    const text = x.occupied && !closable ? "" : this._overviewStatus(0, closable);
+    return x.occupied ? { lvl: "info", text, hint: [text, this._t("presence")].filter(Boolean).join(" · ") } : { lvl: "ok", text };
   }
 
   // ── Render ─────────────────────────────────────────────────────────────────
@@ -448,9 +451,9 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
     const switchWatts = watts != null ? rcSumWatts(switchable) : null;
     const switchText = switchWatts != null ? rcWatts(switchWatts, this._lang()) : String(switchable.length);
 
+    // Presence comes last, here and on the tiles: it comes and goes the most, and the other chips stay where they are.
     // The header chips, in one group: on a narrow card it goes to its own line under the title.
     const headChips = [
-      occupied ? chip("info", "mdi:account", this._t("rooms_occupied"), String(occupied)) : "",
       lights
         ? c.all_off_button !== false
           ? offChip("light", "lights", "mdi:lightbulb", this._t("turn_lights_off"), String(lights), "mdi:power")
@@ -462,6 +465,7 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
           : chip("plug", "mdi:power-socket-fr", this._t("plugs_on"), plugText)
         : "",
       total != null && total >= 1 ? chip("power", "mdi:flash", this._t("power_draw"), rcWatts(total, this._lang())) : "",
+      occupied ? chip("info", "mdi:account", this._t("rooms_occupied"), String(occupied)) : "",
     ].join("");
 
     const card = this.shadowRoot.querySelector("ha-card");
@@ -488,27 +492,28 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
     const grouped = c.group_by === "floor" && rooms.some((x) => x.floor);
     this._roomGrid(card.querySelector(".grid"), rooms, (x, n) => {
       const s = this._roomState(x);
+      const hint = s.hint ?? s.text;
       // Chips only add what the state line does not already say. `power: all`: the room's power draw in place of the
       // plugs chip when it reports one (#142), then the indicators.
       const draw = allPower && x.watts != null && x.watts >= 1;
       const chips = [
-        x.occupied && s.lvl !== "info" ? chip("info", "mdi:account", this._t("presence")) : "",
         x.lightsOn ? chip("light", "mdi:lightbulb", this._t("lights_on"), String(x.lightsOn)) : "",
         x.plugsOn && !draw
           ? chip("plug", "mdi:power-socket-fr", this._t("plugs_on"), !allPower && x.watts != null ? rcWatts(x.watts, this._lang()) : String(x.plugsOn))
           : "",
         ...x.indicators.map((i) => `<span class="chip ${rcEsc(i.cls)}"${i.style ? ` style="${rcEsc(i.style)}"` : ""} title="${rcEsc(i.label)}"><ha-icon icon="${rcEsc(i.icon)}"></ha-icon>${i.text ? `<span>${rcEsc(i.text)}</span>` : ""}</span>`),
         draw ? chip("power", "mdi:flash", this._t("power_draw"), rcWatts(x.watts, this._lang())) : "",
+        x.occupied ? chip("info", "mdi:account", this._t("presence")) : "",
       ].join("");
       const readings = x.readings.length ? `<span class="rds">${x.readings.map((i) => this._readingHtml(i)).join("")}</span>` : "";
       // A floor's heading before its first room (`group_by: floor`).
       const head = grouped && (n === 0 || rooms[n - 1].floor !== x.floor) ? `<div class="floor">${rcEsc(this._floorName(x.floor))}</div>` : "";
       return `${head}
       <button class="room lvl-${s.lvl}${x.id === this._openArea ? " sel" : ""}" data-area="${rcEsc(x.id)}"
-              title="${rcEsc(s.text ? x.name + " — " + s.text : x.name)}">
+              title="${rcEsc(hint ? x.name + " — " + hint : x.name)}">
         ${x.picture ? `<span class="ic photo" style="${rcEsc(`background-image:${rcCssUrl(x.picture)}`)}"></span>` : `<span class="ic"><ha-icon icon="${rcEsc(x.icon)}"></ha-icon></span>`}
         <span class="name">${rcEsc(x.name)}</span>
-        ${s.text ? `<span class="state">${rcEsc(s.text)}</span>` : ""}
+        ${s.text ? `<span class="state">${rcEsc(s.text)}</span>` : x.occupied && !c.hide_quiet ? '<span class="state">&nbsp;</span>' : ""}
         ${readings}
         <span class="chips">${chips}</span>
       </button>`;
@@ -824,6 +829,7 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
       .room { --t: var(--rc-idle); }
       .room.lvl-warn  { --t: var(--rc-warn); }
       .room.lvl-info  { --t: var(--rc-info); }
+      .room.lvl-info .state { color: var(--secondary-text-color); }
       .chips { gap: 3px; margin-top: 4px; }
 
       /* layout: tiles (#146) — the room tiles at the size of Home Assistant's Tile card: 40 px badge, name 14 px, state,

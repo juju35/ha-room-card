@@ -1680,7 +1680,20 @@ test("Overview #173: All quiet stays visible by default and hiding it preserves 
   assert.ok(overview._overviewStatus(0, true));
   assert.ok(overview._overviewStatus(1, false));
   assert.ok(overview._overviewStatus(0, false, 1));
-  assert.ok(overview._roomState({ ...idle, occupied: true }).text);
+});
+
+test("Overview #181: presence is the last chip of the header and of the tiles, not a state line", () => {
+  const overview = new cards["room-overview-card"]();
+  overview._config = { ...cards["room-overview-card"].defaults, language: "en" };
+  overview._hass = makeHass();
+  const room = { sensors: [{ id: "binary_sensor.door" }], occupied: true };
+  assert.deepEqual({ ...overview._roomState(room) }, { lvl: "info", text: "All closed", hint: "All closed · Presence" });
+  // Someone is in: a room without opening sensors is not said to be quiet.
+  assert.deepEqual({ ...overview._roomState({ sensors: [], occupied: true }) }, { lvl: "info", text: "", hint: "Presence" });
+  assert.equal(overview._roomState({ ...room, open: 1 }).lvl, "warn");
+  // One order for both places: nothing is added to either group of chips after the person icon.
+  const source = String(cards["room-overview-card"].prototype._render);
+  assert.equal([...source.matchAll(/occupied \? chip\("info", "mdi:account", [^\n]*\n\s*\]\.join\(""\)/g)].length, 2);
 });
 
 test("Overview #172: split temperatures include named sensors and reach the details", () => {
