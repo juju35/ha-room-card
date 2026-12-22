@@ -41,7 +41,8 @@ test("Floor strip: tiles in wet rooms, concrete in the garage, parquet otherwise
   assert.equal(rc.rcScene("overview", "kitchen", {}, false).floor, "lawn");
   const lights = rc.rcScene("lights", "kitchen", { lamps: [{ on: true }] }, false);
   assert.equal(lights.floor, "parquet");
-  assert.doesNotMatch(lights.svg, /opacity="0.09"/, "no furniture silhouette on the Lights card");
+  assert.equal(lights.svg, rc.rcScene("lights", "bedroom", { lamps: [{ on: true }] }, false).svg, "the same dining table whatever the room");
+  assert.notEqual(rc.rcScene("room", "bedroom", {}, false).svg, rc.rcScene("room", "kitchen", {}, false).svg, "each room its furniture");
   assert.notEqual(rc.rcScene("sensors", "kitchen", {}, true).wall, rc.rcScene("sensors", "kitchen", {}, false).wall);
 });
 
@@ -120,11 +121,11 @@ test("Lights: the lamps are lit in the lights' colours", () => {
 test("Room scene: the roller shutter down to its position, the radiator or split unit, still when idle (#137)", () => {
   const svg = (s) => rc.rcScene("room", "living", s, false).svg;
   assert.doesNotMatch(svg({}), /sc-shutter|sc-radiator|sc-split/);
-  // Open: the box alone; half: slats over half the 36 px window; closed: all of it; the LED blinks while it moves.
-  assert.match(svg({ shutter: { pos: 100 } }), /<g class="sc-shutter"><rect x="138" y="5" width="38" height="7"/);
-  assert.match(svg({ shutter: { pos: 50 } }), /<g class="sc-shutter"><rect x="140" y="12" width="34" height="18"/);
-  assert.match(svg({ shutter: { pos: 0 } }), /<g class="sc-shutter"><rect x="140" y="12" width="34" height="36"/);
-  assert.match(svg({ shutter: { pos: 30, moving: true } }), /class="sc-blink" cx="173"/);
+  // Open: the box alone; half: slats over half the 34 px window; closed: all of it; the LED blinks while it moves.
+  assert.match(svg({ shutter: { pos: 100 } }), /<g class="sc-shutter"><rect x="372" y="7" width="38" height="8"/);
+  assert.match(svg({ shutter: { pos: 50 } }), /<g class="sc-shutter"><rect x="376" y="16" width="30" height="17"/);
+  assert.match(svg({ shutter: { pos: 0 } }), /<g class="sc-shutter"><rect x="376" y="16" width="30" height="34"/);
+  assert.match(svg({ shutter: { pos: 30, moving: true } }), /class="sc-blink" cx="406"/);
   // Heating only: the radiator, glowing and its heat rising only while it heats.
   assert.match(svg({ climate: { action: "idle", cool: false } }), /sc-radiator/);
   assert.doesNotMatch(svg({ climate: { action: "idle", cool: false } }), /sc-heat|sc-glow2/);
@@ -137,7 +138,7 @@ test("Room scene: the roller shutter down to its position, the radiator or split
 
 test("Room scene: a windowless room has no window, contact, breeze nor shutter, the rest unchanged (#140)", () => {
   const svg = (s) => rc.rcScene("room", "living", s, false).svg;
-  const glass = /<rect width="34" height="36"/;
+  const glass = /class="sc-window"/;
   assert.match(svg({}), glass);
   const busy = { window: true, motion: true, plug: true, lamp: { on: true }, shutter: { pos: 50 }, climate: { action: "heat", cool: false } };
   const bare = svg({ ...busy, windowless: true });

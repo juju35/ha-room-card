@@ -1,32 +1,44 @@
 // ── Illustrated header ───────────────────────────────────────────────────────
 // The header of every card can be an animated picture (`illustration: false` keeps the classic header): the title
-// and the status on the left, over the room's wall colour, a 200 × 80 scene on the right and a 10 px floor strip
-// edge to edge at the bottom. Two layers:
-// - the card's own theme, always there and drawn from the card's real state: pendant lamps (lights), door, window,
-//   motion detector (sensors), wall sensor, window and plant (environment), electrical panel and plugs
-//   (plugs), a cutaway house with four rooms (overview);
-// - the room type (`room_type`, guessed from the area's name or icon, `none` for the theme alone): wall colour, a
-//   faint silhouette of the room's typical furniture and the floor (tiles, concrete or parquet). The Lights card
-//   keeps the light theme alone, with no room.
-// Night (stars, darker walls, lit lamps) when Home Assistant's theme is dark (a light theme keeps the day after sunset),
-// and `illustration_theme: day | night` forces one. The scenes hold no id (no gradient, no mask): several cards on a
-// page cannot clash. Everything moving stops with prefers-reduced-motion.
+// and the status on the left, over the room's wall, a 230 × 80 scene (x 200 to 430) on the right, fading in after the text,
+// and a 10 px floor strip edge to edge at the bottom. Two layers:
+// - the card's own theme, always there and drawn from the card's real state: pendant lamps over a table (lights), door,
+//   window, motion detector (sensors), wall sensor, window and plant (environment), electrical panel, plugs and what they
+//   feed (plugs), a cutaway house (overview), the whole room at once (room);
+// - the room type (`room_type`, guessed from the area's name or icon, `none` for the theme alone): the wall (colour,
+//   wallpaper or tiles), the floor (tiles, concrete or parquet) and, on the Room and Environment cards, the room's
+//   furniture. The Lights card keeps its dining table, whatever the room.
+// Night (darker walls, the moon through the window) when Home Assistant's theme is dark (a light theme keeps the day after
+// sunset), and `illustration_theme: day | night` forces one. The scenes hold no id (no gradient, no mask): several cards on
+// a page cannot clash. Everything moving stops with prefers-reduced-motion.
 
-// Wall colours [day, night] of each room type.
+// The wall of each room type: its colours from top to bottom by day, then by night, and what covers it (striped or plain
+// wallpaper over a skirting board, tiles, bare).
 const RC_WALLS = {
-  none: ["#f3f1ec", "#23262f"],
-  living: ["#f4ede3", "#2a2f3d"],
-  bedroom: ["#eef0f8", "#262a3a"],
-  kids: ["#fdf3e7", "#2a2a36"],
-  kitchen: ["#eef3f4", "#283040"],
-  dining: ["#f4eee6", "#2b2e3a"],
-  bathroom: ["#e8f4f6", "#22303a"],
-  toilets: ["#eaf2f2", "#22303a"],
-  hallway: ["#f2efe9", "#2a2b33"],
-  entry: ["#f3ede4", "#2b2a33"],
-  office: ["#eef1f6", "#262c3a"],
-  laundry: ["#eef2f5", "#262c36"],
-  garage: ["#e4e6ea", "#22262e"],
+  none: ["#f8f1e7", "#ecdfcd", "#33303a", "#403b46", "stripes"],
+  living: ["#f8f0e4", "#ebdcc6", "#2e303c", "#3b3e4e", "stripes"],
+  bedroom: ["#eef0fa", "#d8dcf2", "#262b40", "#353c58", "plain"],
+  kids: ["#fff5e2", "#fbe2bd", "#2e2c38", "#413d4c", "plain"],
+  kitchen: ["#f1f8f9", "#dcebee", "#26323f", "#33424f", "bricks"],
+  dining: ["#f7efe3", "#e9d9c0", "#2d2c32", "#3e3c42", "stripes"],
+  bathroom: ["#e6f5f8", "#c4e3ea", "#1e3038", "#2b4650", "bricks"],
+  toilets: ["#e8f4f1", "#cbe4dd", "#20312e", "#2f4742", "bricks"],
+  hallway: ["#f6f1e8", "#e6dac6", "#2c2b30", "#3d3b42", "plain"],
+  entry: ["#f5ede1", "#e6d3b8", "#2d2a2e", "#403b3f", "plain"],
+  office: ["#edf1f7", "#d5deea", "#242b38", "#343e50", "stripes"],
+  laundry: ["#eef4f8", "#d3e0ea", "#242c35", "#35404c", "bricks"],
+  garage: ["#e9ebee", "#cdd2d8", "#24282f", "#343a44", "bare"],
+};
+const rcWall = ([a, b, c, d, cover], n) => {
+  const skirting = `linear-gradient(${n ? "#4a4f5c, #4a4f5c" : "#fff, #fff"}) 0 calc(100% - 10px) / 100% 6px no-repeat`;
+  const joint = n ? "rgba(255,255,255,.05)" : "rgba(70,110,130,.13)";
+  const covers = {
+    stripes: [skirting, `repeating-linear-gradient(90deg, rgba(255,255,255,${n ? 0.025 : 0.28}) 0 8px, transparent 8px 16px)`],
+    plain: [skirting],
+    bricks: [`repeating-linear-gradient(${joint} 0 1px, transparent 1px 8px)`, `conic-gradient(at 1px 8px, transparent 75%, ${joint} 0) 0 0 / 20px 16px`, `conic-gradient(at 1px 8px, transparent 75%, ${joint} 0) 10px 8px / 20px 16px`],
+    bare: [],
+  };
+  return [...covers[cover], `linear-gradient(${n ? `${c}, ${d}` : `${a}, ${b}`})`].join(", ");
 };
 const RC_ROOM_TYPES = Object.keys(RC_WALLS).filter((t) => t !== "none");
 
@@ -85,266 +97,208 @@ const rcIsNight = (hass, config) => {
 };
 
 // ── Drawing helpers ──────────────────────────────────────────────────────────
-const rcPick = (n, day, night) => (n ? night : day);
-// The faint furniture of the room type, in the left half of the scene (behind nothing that moves).
-const RC_GHOSTS = {
-  living: `<rect x="20" y="56" width="70" height="20" rx="6"/><rect x="14" y="48" width="12" height="28" rx="5"/><rect x="84" y="48" width="12" height="28" rx="5"/>`,
-  bedroom: `<rect x="16" y="40" width="7" height="36" rx="2"/><rect x="20" y="56" width="90" height="14" rx="3"/><rect x="24" y="50" width="20" height="8" rx="4"/>`,
-  kids: `<rect x="16" y="58" width="70" height="12" rx="3"/><rect x="92" y="62" width="12" height="12"/><circle cx="114" cy="70" r="5"/>`,
-  kitchen: `<rect x="0" y="54" width="110" height="26"/><rect x="0" y="6" width="110" height="20"/><rect x="40" y="48" width="24" height="6" rx="2"/>`,
-  dining: `<rect x="24" y="50" width="66" height="4"/><rect x="30" y="54" width="4" height="22"/><rect x="80" y="54" width="4" height="22"/><rect x="10" y="44" width="4" height="32"/><rect x="10" y="62" width="14" height="3"/><rect x="100" y="44" width="4" height="32"/><rect x="90" y="62" width="14" height="3"/>`,
-  bathroom: `<path d="M10 56 H100 V64 Q100 76 88 76 H22 Q10 76 10 64Z"/><path d="M92 56 V36 h-8" stroke="currentColor" stroke-width="3" fill="none"/>`,
-  toilets: `<rect x="40" y="36" width="20" height="22" rx="2"/><path d="M34 58 h32 q0 12 -12 14 v4 h-8 v-4 q-12 -2 -12 -14z"/><circle cx="86" cy="50" r="5"/>`,
-  hallway: `<rect x="20" y="56" width="60" height="4"/><rect x="24" y="60" width="3" height="16"/><rect x="73" y="60" width="3" height="16"/><rect x="34" y="20" width="30" height="22" rx="1"/>`,
-  entry: `<rect x="30" y="16" width="30" height="60"/><rect x="74" y="20" width="2" height="56"/><path d="M68 22 h14"/>`,
-  office: `<rect x="14" y="52" width="90" height="4"/><rect x="18" y="56" width="4" height="20"/><rect x="96" y="56" width="4" height="20"/><rect x="44" y="30" width="34" height="20" rx="2"/>`,
-  laundry: `<rect x="20" y="40" width="34" height="36" rx="3"/><circle cx="37" cy="60" r="10" fill-opacity=".5"/><path d="M66 60 h26 l-3 16 h-20z"/>`,
-  garage: `<path d="M20 70 Q22 60 34 58 L44 50 H74 L86 58 Q100 60 100 70Z"/><circle cx="36" cy="72" r="6"/><circle cx="86" cy="72" r="6"/>`,
+// `k(day, dark)`: the colour of the day or of the night picture.
+const rcShade = (night) => (day, dark) => (night ? dark : day);
+// The furniture of each room type, at the left of the scene (x 218 to 330); `none`: a console table, a picture and a plant.
+const RC_FURNITURE = {
+  living: (k) => `<g transform="translate(226 81) scale(0.94)"><ellipse cx="35" cy="0" rx="38" ry="2" fill="#000" opacity=".16"/><path d="M8 -4v4M62 -4v4" stroke="${k("#7a5438", "#3c2b20")}" stroke-width="2.6" stroke-linecap="round"/><path d="M8 -28Q8 -33 13 -33H57Q62 -33 62 -28V-10H8Z" fill="${k("#6da0cb", "#4d7094")}"/><path d="M35 -32V-15" stroke="${k("#3f709c", "#2a4058")}" stroke-width="1"/><rect x="8" y="-17" width="54" height="10" rx="2.5" fill="${k("#7fb0d8", "#5a7fa8")}"/><path d="M35 -17v10M10 -7.5H60" stroke="${k("#3f709c", "#2a4058")}" stroke-width="1"/><path d="M0 -18Q0 -23 5 -23Q10 -23 10 -18V-4H2Q0 -4 0 -6ZM60 -18Q60 -23 65 -23Q70 -23 70 -18V-6Q70 -4 68 -4H60Z" fill="${k("#6da0cb", "#4d7094")}" stroke="${k("#3f709c", "#2a4058")}" stroke-width=".7"/><rect x="13" y="-28" width="13" height="12" rx="2.5" fill="#ffd166" transform="rotate(-8 19 -22)" opacity="${k("1", "0.75")}"/></g><rect x="234" y="12" width="26" height="20" fill="${k("#fff", "#8b95a6")}" rx="1" stroke="#c99a68" stroke-width="1.6"/><path d="M236 30l8 -9l5 5l4 -4l6 8Z" fill="#8fcb9f"/><g transform="translate(306 80)"><path d="M0 -10Q-9 -16 -10 -27Q-1 -22 0 -10M0 -10Q9 -15 11 -25Q2 -21 0 -10M0 -10Q-3 -22 1 -33Q5 -22 0 -10M0 -10Q-10 -10 -14 -17Q-5 -18 0 -10M0 -10Q9 -9 14 -15Q6 -17 0 -10" fill="${k("#4aa564", "#2f7a4e")}"/><path d="M0 -10Q-5 -18 -9 -25M0 -10Q5 -17 10 -24M0 -10Q0 -22 1 -31" stroke="${k("#2f8048", "#235e3b")}" stroke-width=".8" fill="none"/><path d="M-7 -11H7L5 0H-5Z" fill="${k("#d0744a", "#8a4a2c")}"/><rect x="-8" y="-13" width="16" height="3.2" rx="1" fill="${k("#e08a5e", "#9b5635")}"/></g><rect x="264" y="18" width="18" height="14" fill="${k("#fff", "#8b95a6")}" rx="1" stroke="#c99a68" stroke-width="1.6"/><circle cx="273" cy="25" r="4" fill="#ff8a5c"/>`,
+  bedroom: (k) => `<rect x="222" y="38" width="8" height="42" fill="${k("#a87447", "#5b4130")}" rx="2"/><rect x="226" y="60" width="92" height="14" fill="${k("#8fa8e8", "#4a5a94")}" rx="3"/><rect x="228" y="54" width="28" height="10" fill="#fff" rx="4"/><path d="M254 56h60q5 0 5 6v8h-65Z" fill="${k("#5f7fd8", "#38488a")}"/><path d="M254 63q30 5 65 0" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/><rect x="226" y="73" width="92" height="3" fill="${k("#a87447", "#5b4130")}" rx="1"/><path d="M230 76v4M315 76v4" stroke="${k("#8a5a34", "#3d2b1f")}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="236" y="12" width="34" height="22" fill="${k("#fff", "#8b95a6")}" rx="1" stroke="#c99a68" stroke-width="1.6"/><circle cx="253" cy="23" r="6" fill="#c9b8ff"/>`,
+  kids: (k) => `<path d="M218 6Q262 18 330 6" stroke="${k("#c9a27a", "#7a6a58")}" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M226 10h9l-4.5 8Z" fill="#ff7a90"/><path d="M241 12h9l-4.5 8Z" fill="#ffc531"/><path d="M256 13h9l-4.5 8Z" fill="#3fb8e8"/><path d="M271 13h9l-4.5 8Z" fill="#6bb04f"/><path d="M286 12h9l-4.5 8Z" fill="#ff7a90"/><path d="M301 11h9l-4.5 8Z" fill="#ffc531"/><path d="M316 9h9l-4.5 8Z" fill="#3fb8e8"/><rect x="224" y="30" width="4" height="50" fill="${k("#e8705a", "#8f4538")}" rx="1"/><rect x="286" y="30" width="4" height="50" fill="${k("#e8705a", "#8f4538")}" rx="1"/><rect x="226" y="42" width="62" height="6" fill="${k("#e8705a", "#8f4538")}" rx="1"/><rect x="228" y="37" width="58" height="6" fill="#ffd98a" rx="2"/><rect x="230" y="34" width="14" height="6" fill="#fff" rx="2.5"/><rect x="226" y="68" width="62" height="6" fill="${k("#e8705a", "#8f4538")}" rx="1"/><rect x="228" y="63" width="58" height="6" fill="#9fdcf5" rx="2"/><rect x="230" y="60" width="14" height="6" fill="#fff" rx="2.5"/><path d="M280 32V80M272 32V80M272 42h8M272 52h8M272 62h8M272 72h8" stroke="${k("#b9503d", "#6b3027")}" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="298" y="68" width="12" height="12" fill="#3fb8e8" rx="1.5"/><text x="304" y="77.5" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">A</text><rect x="310" y="68" width="12" height="12" fill="#ffc531" rx="1.5"/><text x="316" y="77.5" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">B</text><circle cx="304" cy="62" r="6" fill="#ff7a5c"/>`,
+  kitchen: (k) => `<rect x="226" y="6" width="20" height="22" fill="${k("#a6cad4", "#4b6a7d")}" rx="1"/><rect x="228" y="8" width="16" height="18" fill="${k("#8fb8c4", "#3f5a6b")}" rx="1"/><circle cx="242" cy="23" r=".9" fill="#fff"/><rect x="248" y="6" width="20" height="22" fill="${k("#a6cad4", "#4b6a7d")}" rx="1"/><rect x="250" y="8" width="16" height="18" fill="${k("#8fb8c4", "#3f5a6b")}" rx="1"/><circle cx="264" cy="23" r=".9" fill="#fff"/><rect x="270" y="6" width="20" height="22" fill="${k("#a6cad4", "#4b6a7d")}" rx="1"/><rect x="272" y="8" width="16" height="18" fill="${k("#8fb8c4", "#3f5a6b")}" rx="1"/><circle cx="286" cy="23" r=".9" fill="#fff"/><rect x="222" y="55" width="104" height="25" fill="${k("#a6cad4", "#4b6a7d")}"/><rect x="219" y="52" width="110" height="4" fill="${k("#c99a68", "#7a5a40")}" rx="1"/><rect x="226" y="59" width="22" height="20" fill="${k("#8fb8c4", "#3f5a6b")}" rx="1"/><path d="M233 62.5h8" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="251" y="59" width="22" height="20" fill="${k("#8fb8c4", "#3f5a6b")}" rx="1"/><path d="M258 62.5h8" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="276" y="59" width="22" height="20" fill="${k("#8fb8c4", "#3f5a6b")}" rx="1"/><path d="M283 62.5h8" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="301" y="59" width="22" height="20" fill="${k("#8fb8c4", "#3f5a6b")}" rx="1"/><path d="M308 62.5h8" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="277" y="59" width="22" height="20" fill="#2c3642" rx="1.5"/><rect x="280" y="65" width="16" height="10" fill="#ff9d4a" rx="1"/><rect x="279" y="49.5" width="18" height="2.5" fill="#20262e" rx="1"/><rect x="282" y="42" width="12" height="8" fill="#e2503c" rx="1.5"/><rect x="281" y="40.5" width="14" height="2.2" fill="#c23d2b" rx="1"/><path d="M286 38q-2 -3 0 -5M291 38q-2 -3 0 -5" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M236 52V44q0 -4 5 -4t5 4" stroke="#8b98a8" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+  dining: (k) => `<rect x="230" y="12" width="30" height="22" fill="${k("#fff", "#8b95a6")}" rx="1" stroke="#c99a68" stroke-width="1.6"/><path d="M232 32l9 -10l6 6l4 -4l7 8Z" fill="#e8a07a"/><ellipse cx="276" cy="58" rx="42" ry="3" fill="${k("#c99a68", "#7a5a40")}"/><rect x="234" y="58" width="84" height="2.6" fill="${k("#a57a4e", "#5b4130")}" rx="1"/><path d="M276 60v18M262 79h28" stroke="${k("#a57a4e", "#5b4130")}" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M224 42V79M224 60h13V79" stroke="${k("#8a6038", "#6b4d35")}" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M328 42V79M328 60h-13V79" stroke="${k("#8a6038", "#6b4d35")}" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M268 56h16q-1 -6 -8 -6t-8 6Z" fill="#fff"/><circle cx="273" cy="50" r="3" fill="#e2574c"/><circle cx="279" cy="49.5" r="3" fill="#f2b03d"/><path d="M296 49h9v5q0 3 -3 3h-3q-3 0 -3 -3Z" fill="#4f86c6"/><path d="M305 50.5q3.5 0 0 4" stroke="#4f86c6" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+  bathroom: (k) => `<path d="M224 54h76v10q0 13 -12 13h-52q-12 0 -12 -13Z" fill="${k("#fff", "#aeb8c6")}" stroke="#c3ccd6"/><rect x="220" y="51" width="84" height="5" fill="${k("#fff", "#c4cdd8")}" rx="2.5" stroke="#c3ccd6" stroke-width=".8"/><path d="M232 77v3M292 77v3" stroke="#8b98a8" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M232 51V26q0 -5 6 -5h6" stroke="#8b98a8" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M240 21h10l2 5h-14Z" fill="#8b98a8"/><path d="M241 29v14M245 30v15M249 29v14" stroke="#7cc4ee" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2.5 3"/><circle cx="258" cy="49" r="6" fill="#fff" opacity=".92" stroke="#cfe6f2" stroke-width=".6"/><circle cx="268" cy="47" r="7" fill="#fff" opacity=".92" stroke="#cfe6f2" stroke-width=".6"/><circle cx="279" cy="49" r="6" fill="#fff" opacity=".92" stroke="#cfe6f2" stroke-width=".6"/><circle cx="288" cy="50" r="4" fill="#fff" opacity=".92" stroke="#cfe6f2" stroke-width=".6"/><rect x="268" y="12" width="28" height="22" fill="${k("#cfeafb", "#3c5678")}" rx="10" stroke="#fff" stroke-width="1.6"/>`,
+  toilets: (k) => `<rect x="240" y="28" width="28" height="24" fill="${k("#fff", "#c4cdd8")}" rx="3" stroke="#b9c5d1"/><rect x="250" y="25" width="8" height="3" fill="#8b98a8" rx="1"/><path d="M234 54h40q1 14 -12 18l2 8h-20l2 -8q-13 -4 -12 -18Z" fill="${k("#fff", "#c4cdd8")}" stroke="#b9c5d1"/><rect x="232" y="51" width="44" height="4.5" fill="${k("#eef2f5", "#aeb8c6")}" rx="2.2" stroke="#b9c5d1" stroke-width=".8"/><rect x="290" y="48" width="5" height="5" fill="#8b98a8" rx="1"/><circle cx="298" cy="54" r="7" fill="#fff" stroke="#c3ccd6"/><circle cx="298" cy="54" r="2.2" fill="#c99a68"/><rect x="296" y="58" width="9" height="12" fill="#fff" stroke="#c3ccd6" stroke-width=".7"/><rect x="222" y="10" width="46" height="3" fill="${k("#c99a68", "#7a5a40")}" rx="1"/><rect x="228" y="3" width="8" height="7" fill="#6bb04f" rx="1"/><rect x="240" y="2" width="7" height="8" fill="#ff8a5c" rx="1"/><rect x="310" y="60" width="10" height="20" fill="${k("#dfe5ea", "#8b98a8")}" rx="3"/><path d="M315 60V44" stroke="#a57a4e" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+  hallway: (k) => `<rect x="228" y="14" width="20" height="24" fill="${k("#fff", "#8b95a6")}" rx="1" stroke="#c99a68" stroke-width="1.6"/><path d="M230 36l6 -9l4 4l3 -3l4 8Z" fill="#e2574c"/><circle cx="242" cy="21" r="2.2" fill="#ffd166"/><rect x="254" y="10" width="20" height="24" fill="${k("#fff", "#8b95a6")}" rx="1" stroke="#c99a68" stroke-width="1.6"/><path d="M256 32l6 -9l4 4l3 -3l4 8Z" fill="#4f86c6"/><circle cx="268" cy="17" r="2.2" fill="#ffd166"/><rect x="280" y="16" width="20" height="24" fill="${k("#fff", "#8b95a6")}" rx="1" stroke="#c99a68" stroke-width="1.6"/><path d="M282 38l6 -9l4 4l3 -3l4 8Z" fill="#6bb04f"/><circle cx="294" cy="23" r="2.2" fill="#ffd166"/><rect x="236" y="56" width="66" height="4" fill="${k("#c99a68", "#7a5a40")}" rx="1"/><path d="M242 60v20M296 60v20" stroke="${k("#a57a4e", "#5b4130")}" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M262 56q-5 -8 0 -13h6q5 5 0 13Z" fill="#4fb3a4"/><path d="M265 43q-4 -8 -8 -9M265 43v-12M265 43q4 -8 8 -9" stroke="#4aa564" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="278" y="51" width="14" height="5" fill="#8f6bd0" rx="1"/><ellipse cx="270" cy="79.5" rx="44" ry="1.5" fill="#e8705a"/>`,
+  entry: (k) => `<rect x="224" y="10" width="42" height="70" fill="${k("#fff", "#a5b0bd")}" rx="1"/><rect x="228" y="14" width="34" height="66" fill="${k("#357d75", "#224d45")}"/><rect x="236" y="19" width="18" height="14" fill="${k("#bfe2f7", "#ffd86b")}" rx="0.6" stroke="${k("#fff", "#a5b0bd")}" stroke-width="1.6"/><path d="M245 19V33M236 26H254" stroke="${k("#fff", "#a5b0bd")}" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="233" y="40" width="10" height="30" fill="#000" rx="1" opacity=".14"/><rect x="247" y="40" width="10" height="30" fill="#000" rx="1" opacity=".14"/><circle cx="257" cy="50" r="1.9" fill="#ffd257"/><rect x="274" y="18" width="42" height="4" fill="${k("#a87447", "#6b4d35")}" rx="1"/><path d="M278 23q4 -3 8 0l3 24h-14Z" fill="#d9574a"/><path d="M292 23q4 -3 8 0l3 24h-14Z" fill="#f2b03d"/><path d="M304 23q4 -3 8 0l3 24h-14Z" fill="#4f86c6"/><rect x="276" y="66" width="40" height="4" fill="${k("#c99a68", "#7a5a40")}" rx="1"/><path d="M280 70v10M312 70v10" stroke="${k("#a57a4e", "#5b4130")}" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M284 80v-4h5l5 2.5q1 1 1 1.5Z" fill="#fff" stroke="#b9c5d1" stroke-width=".6"/><path d="M298 80v-4h5l5 2.5q1 1 1 1.5Z" fill="#fff" stroke="#b9c5d1" stroke-width=".6"/><rect x="228" y="79" width="34" height="2" fill="${k("#7a6a55", "#4a4034")}" rx="1"/>`,
+  office: (k) => `<rect x="224" y="56" width="100" height="4" fill="${k("#c99a68", "#7a5a40")}" rx="1"/><path d="M230 60v20M318 60v20" stroke="${k("#a57a4e", "#5b4130")}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="292" y="60" width="24" height="18" fill="${k("#f3f5f7", "#59667a")}" rx="1"/><path d="M300 66h8M300 72h8" stroke="#8b98a8" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="246" y="28" width="46" height="25" fill="#1c2330" rx="2"/><rect x="248" y="30" width="42" height="20.5" fill="#4365b4" rx="1"/><path d="M252 36h14M252 40h24M252 44h10" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/><rect x="265" y="53" width="8" height="3" fill="#59636f"/><rect x="224" y="12" width="42" height="3" fill="${k("#a87447", "#6b4d35")}" rx="1"/><rect x="228" y="2" width="5" height="10" fill="#e2574c" rx="0.6"/><rect x="234" y="4" width="5" height="8" fill="#4f86c6" rx="0.6"/><rect x="240" y="1" width="5" height="11" fill="#f2b03d" rx="0.6"/><rect x="246" y="3" width="5" height="9" fill="#6bb04f" rx="0.6"/><path d="M232 48h9v5q0 3 -3 3h-3q-3 0 -3 -3Z" fill="#ef7a5a"/><path d="M241 49.5q3.5 0 0 4" stroke="#ef7a5a" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="236" y="64" width="20" height="3" fill="#24303d" rx="1.5"/><path d="M246 67v10M238 79h16" stroke="#24303d" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+  laundry: (k) => `<rect x="224" y="40" width="31" height="40" fill="${k("#edf1f5", "#95a0af")}" rx="2.5" stroke="#b3bfca"/><rect x="227" y="43" width="11" height="4" fill="#24303d" rx="1"/><circle cx="249" cy="45" r="1.7" fill="#8b98a8"/><circle cx="239.5" cy="63" r="10.5" fill="${k("#eef2f6", "#c4cdd8")}" stroke="#9fabb7" stroke-width="1.4"/><circle cx="239.5" cy="63" r="7.5" fill="#24405f"/><path d="M232 64q4 -3 7.5 0t7.5 0a7.5 7.5 0 0 1 -15 0Z" fill="#58c1ff"/><rect x="258" y="40" width="31" height="40" fill="${k("#edf1f5", "#95a0af")}" rx="2.5" stroke="#b3bfca"/><rect x="261" y="43" width="11" height="4" fill="#24303d" rx="1"/><circle cx="283" cy="45" r="1.7" fill="#8b98a8"/><circle cx="273.5" cy="63" r="10.5" fill="${k("#eef2f6", "#c4cdd8")}" stroke="#9fabb7" stroke-width="1.4"/><circle cx="273.5" cy="63" r="7.5" fill="#24405f"/><path d="M266 64q4 -3 7.5 0t7.5 0a7.5 7.5 0 0 1 -15 0Z" fill="#ffb36b"/><rect x="222" y="22" width="70" height="3" fill="${k("#c99a68", "#7a5a40")}" rx="1"/><rect x="228" y="10" width="9" height="12" fill="#3fb8e8" rx="2"/><rect x="230.5" y="7" width="4" height="3" fill="#fff" rx="0.8"/><rect x="240" y="10" width="9" height="12" fill="#ff7a90" rx="2"/><rect x="242.5" y="7" width="4" height="3" fill="#fff" rx="0.8"/><rect x="252" y="10" width="9" height="12" fill="#ffc531" rx="2"/><rect x="254.5" y="7" width="4" height="3" fill="#fff" rx="0.8"/><rect x="268" y="14" width="20" height="8" fill="#8fd0b0" rx="2"/><path d="M296 62h28l-3 18h-22Z" fill="${k("#c99a68", "#7a5a40")}"/><path d="M298 68h24M299 74h22" stroke="${k("#a57a4e", "#5b4130")}" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M298 62q2 -8 9 -5q4 -5 9 0q6 -1 6 5Z" fill="#fff"/>`,
+  garage: (k, night) => `<rect x="222" y="14" width="78" height="3" fill="${k("#8b98a8", "#59667a")}" rx="1"/><rect x="226" y="4" width="11" height="10" fill="#e2574c" rx="1"/><rect x="240" y="4" width="11" height="10" fill="#f2b03d" rx="1"/><rect x="254" y="4" width="11" height="10" fill="#4f86c6" rx="1"/><path d="M272 14V6M280 14V4M288 14V7" stroke="#59636f" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="270" y="2" width="5" height="5" fill="#59636f" rx="1"/><g transform="translate(218 80) scale(0.92)"><ellipse cx="52" cy="0" rx="54" ry="2.4" fill="#000" opacity=".28"/>${night ? `<path d="M101 -17L142 -14V-1L103 -12Z" fill="#ffe9a8"/>` : ""}<path d="M14 -37.5H53" fill="none" stroke="${k("#5a6673", "#8b98a8")}" stroke-width="1.5" stroke-linecap="round"/><path d="M18 -37.5v2M49 -37.5v2" stroke="${k("#5a6673", "#8b98a8")}" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 -8Q0 -9 .6 -13L2 -21Q2.5 -24 5 -26L10.5 -33.5Q12 -35.8 15.5 -36H50Q55 -36 59 -33L72.5 -23.5Q90 -22 97.5 -18.5Q102.5 -16 103 -11.5L103.2 -8Q103.2 -5.5 100.5 -5.5H4.5Q2 -5.5 2 -8Z" fill="${k("#3079b7", "#2b6299")}"/><path d="M8.5 -24L13.5 -31.8Q14.3 -33 16 -33H28.5V-23.5H9.5Q8 -23.5 8.5 -24ZM30.8 -33H46.5V-23.5H30.8ZM48.8 -33H50.5Q54 -33 56.5 -31.2L66.5 -24Q66.8 -23.5 66 -23.5H48.8Z" fill="${k("#bad8ee", "#ecc985")}"/><path d="M15 -33h5l-4 9.5h-5.5ZM37 -33h4.5l-4 9.5H33ZM53 -32.7l3.5 1.6l-3 7.6h-4Z" fill="#fff" opacity=".35"/><path d="M4 -20.5Q50 -22.5 97 -17" stroke="#fff" stroke-width="0.9" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".4"/><path d="M29.6 -23.5V-8M47.7 -23.5V-7.5M66 -23Q68 -16 66 -7.5" stroke="#08233f" stroke-width="0.8" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".45"/><rect x="33" y="-19.3" width="5" height="1.5" fill="${k("#dfe9f2", "#b9c7d6")}" rx="0.7"/><rect x="51" y="-19.3" width="5" height="1.5" fill="${k("#dfe9f2", "#b9c7d6")}" rx="0.7"/><path d="M63 -25.5q4.5 -1.5 5 1.5q0 1.5 -1.5 1.5h-3.5Z" fill="${k("#164f86", "#173e69")}"/><path d="M3 -10H101.5Q103.2 -9 103.2 -7.5Q103 -4.5 100 -4.5H5Q2 -4.5 2 -7.5Z" fill="#2a323c"/><path d="M9 -5a11 11 0 0 1 22 0ZM73 -5a11 11 0 0 1 22 0Z" fill="#12171d"/><path d="M94.5 -19.5q5.5 1.8 7.3 5.2l-7.8 -1.3q-2 -2.5 .5 -3.9Z" fill="${k("#fffbe6", "#fff2b8")}"/><path d="M2 -21l4.5 .3q.8 2.7 -1.3 4l-4 .2Z" fill="#e5383b"/><circle cx="20" cy="-8.5" r="8.5" fill="#1b2027"/><circle cx="20" cy="-8.5" r="5.7" fill="${k("#d3dae1", "#a3aebb")}"/><circle cx="20" cy="-8.5" r="4.6" fill="#4b5560"/><rect x="19.1" y="-13.6" width="1.8" height="5" rx=".7" fill="${k("#e8edf1", "#b9c3ce")}" transform="rotate(0 20 -8.5)"/><rect x="19.1" y="-13.6" width="1.8" height="5" rx=".7" fill="${k("#e8edf1", "#b9c3ce")}" transform="rotate(72 20 -8.5)"/><rect x="19.1" y="-13.6" width="1.8" height="5" rx=".7" fill="${k("#e8edf1", "#b9c3ce")}" transform="rotate(144 20 -8.5)"/><rect x="19.1" y="-13.6" width="1.8" height="5" rx=".7" fill="${k("#e8edf1", "#b9c3ce")}" transform="rotate(216 20 -8.5)"/><rect x="19.1" y="-13.6" width="1.8" height="5" rx=".7" fill="${k("#e8edf1", "#b9c3ce")}" transform="rotate(288 20 -8.5)"/><circle cx="20" cy="-8.5" r="1.5" fill="#59636f"/><circle cx="84" cy="-8.5" r="8.5" fill="#1b2027"/><circle cx="84" cy="-8.5" r="5.7" fill="${k("#d3dae1", "#a3aebb")}"/><circle cx="84" cy="-8.5" r="4.6" fill="#4b5560"/><rect x="83.1" y="-13.6" width="1.8" height="5" rx=".7" fill="${k("#e8edf1", "#b9c3ce")}" transform="rotate(0 84 -8.5)"/><rect x="83.1" y="-13.6" width="1.8" height="5" rx=".7" fill="${k("#e8edf1", "#b9c3ce")}" transform="rotate(72 84 -8.5)"/><rect x="83.1" y="-13.6" width="1.8" height="5" rx=".7" fill="${k("#e8edf1", "#b9c3ce")}" transform="rotate(144 84 -8.5)"/><rect x="83.1" y="-13.6" width="1.8" height="5" rx=".7" fill="${k("#e8edf1", "#b9c3ce")}" transform="rotate(216 84 -8.5)"/><rect x="83.1" y="-13.6" width="1.8" height="5" rx=".7" fill="${k("#e8edf1", "#b9c3ce")}" transform="rotate(288 84 -8.5)"/><circle cx="84" cy="-8.5" r="1.5" fill="#59636f"/></g><path d="M322 80V52M328 80V56" stroke="#8b98a8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M316 52h12l-2 -8h-8Z" fill="#8b98a8"/>`,
+  none: (k) => `<rect x="236" y="16" width="34" height="26" fill="${k("#fff", "#8b95a6")}" rx="1" stroke="#c99a68" stroke-width="1.6"/><path d="M238 40l9 -12l7 7l5 -5l9 10Z" fill="#8fcb9f"/><circle cx="261" cy="24" r="3" fill="#ffc933"/><rect x="240" y="58" width="60" height="4" fill="${k("#c99a68", "#7a5a40")}" rx="1"/><path d="M246 62v18M294 62v18" stroke="${k("#a57a4e", "#5b4130")}" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M264 58q-5 -8 0 -12h6q5 4 0 12Z" fill="#e8705a"/><g transform="translate(314 80)"><path d="M0 -10Q-9 -16 -10 -27Q-1 -22 0 -10M0 -10Q9 -15 11 -25Q2 -21 0 -10M0 -10Q-3 -22 1 -33Q5 -22 0 -10M0 -10Q-10 -10 -14 -17Q-5 -18 0 -10M0 -10Q9 -9 14 -15Q6 -17 0 -10" fill="${k("#4aa564", "#2f7a4e")}"/><path d="M0 -10Q-5 -18 -9 -25M0 -10Q5 -17 10 -24M0 -10Q0 -22 1 -31" stroke="${k("#2f8048", "#235e3b")}" stroke-width=".8" fill="none"/><path d="M-7 -11H7L5 0H-5Z" fill="${k("#d0744a", "#8a4a2c")}"/><rect x="-8" y="-13" width="16" height="3.2" rx="1" fill="${k("#e08a5e", "#9b5635")}"/></g>`,
 };
-const rcGhost = (type, n) => {
-  const g = RC_GHOSTS[type];
-  return g ? `<g fill="${rcPick(n, "#5c4a3a", "#ffffff")}" color="${rcPick(n, "#5c4a3a", "#ffffff")}" opacity="${rcPick(n, 0.09, 0.07)}">${g}</g>` : "";
+const rcFurniture = (type, night) => (RC_FURNITURE[type] || RC_FURNITURE.none)(rcShade(night), night);
+// Someone standing, feet at (x, 80).
+const rcPerson = (x) => `<g transform="translate(${x} 80)"><ellipse cx="0" cy="0" rx="9" ry="1.5" fill="#000" opacity=".18"/><path d="M-2.5 -13V-2M2.5 -13V-2" stroke="#33476b" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M-2.5 -.8h-2.5M2.5 -.8h2.5" stroke="#24384f" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M-5.5 -27q0 -3 3 -3h5q3 0 3 3l1 14h-13Z" fill="#2f8fd8"/><path d="M-6 -26l-2 9M6 -26l3 8" stroke="#2f8fd8" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="-35" r="4.6" fill="#f0c09a"/><path d="M-4.9 -34.5a4.9 4.9 0 0 1 9.8 -1q-4 .3 -6 -1.3q-1.5 2 -3.8 2.3Z" fill="#5b3a26"/></g>`;
+// What a window shows: the sky, the sun or the moon, a cloud, a lawn (30 × 34).
+const rcView = (night) => {
+  const k = rcShade(night);
+  return `<rect x="376" y="16" width="30" height="34" fill="${k("#b7dff8", "#1f3255")}"/>${night ? `<circle cx="397" cy="25.52" r="9.6" fill="${k("#ffdf70", "#dfe8ff")}" opacity="${k("0.26", "0.14")}"/><circle cx="397" cy="25.52" r="3.2" fill="#f1ecd2"/><g fill="#d6cfae" opacity=".8"><circle cx="395" cy="24.02" r="0.77"/><circle cx="399.2" cy="26.92" r="0.96"/><circle cx="396.4" cy="28.92" r="0.48"/></g>` : `<circle cx="397.6" cy="26.2" r="10.8" fill="${k("#ffdf70", "#dfe8ff")}" opacity="${k("0.26", "0.14")}"/><circle cx="397.6" cy="26.2" r="3.6" fill="#ffb400"/>`}<g transform="translate(385 30.28) scale(0.32)"><g fill="${k("#e7f0f9", "#485c7e")}"><circle cx="-17" cy="0" r="7.5"/><circle cx="-8" cy="-7" r="9.5"/><circle cx="5" cy="-10" r="12"/><circle cx="17" cy="-3" r="9"/><circle cx="25" cy="2" r="5.6"/><rect x="-25" y="-2" width="56" height="9.6" rx="4.8"/></g><path d="M-15 -6a9 9 0 0 1 9 -7M-1 -17a11 11 0 0 1 9 -2.4" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="${k("1", "0.22")}"/><path d="M-7 3a7 7 0 0 1 9 -5M9 4a8 8 0 0 1 9 -6" stroke="${k("#b7cfe6", "#2c3c5b")}" stroke-width="1.5" stroke-linecap="round" fill="none" opacity=".75"/></g><path d="M376 43.88q9 -6.12 18 -1.7t15 0V50H376Z" fill="${k("#8ccb6d", "#1f4a3a")}"/>`;
 };
-// A person standing, feet at (x, y).
-const rcPerson = (x, y, fill) =>
-  `<g transform="translate(${x} ${y})" fill="${fill}"><circle cy="-30" r="4.4"/><path d="M-5 -24 h10 l2 14 h-3 l-1 10 h-3 l-1 -10 h-1 l-1 10 h-3 l-1 -10 h-3z"/></g>`;
-// A window (glass, mullion, opening sash scaled by `open` 0–1), top-left at (x, y).
-const rcWindow = (x, y, w, h, n, { open = 0, glass } = {}) => {
-  const frame = rcPick(n, "#fff", "#4a5568");
-  const half = w / 2;
-  const sash = open ? `<g transform="translate(${half} 0) scale(${1 - 0.7 * open} 1) translate(${-half} 0)">` : "<g>";
-  return `<g transform="translate(${x} ${y})"><rect width="${w}" height="${h}" rx="1.5" fill="${glass || rcPick(n, "#cfe8f8", "#1b2f52")}" stroke="${frame}" stroke-width="2"/><line x1="${half}" y1="0" x2="${half}" y2="${h}" stroke="${frame}" stroke-width="1.4"/>${sash}<rect x="${half}" y="0" width="${half}" height="${h}" fill="${rcPick(n, "#e2f2fc", "#28406a")}" opacity=".9" stroke="${frame}" stroke-width="1.4"/></g></g>`;
+// A window, its glass's top-left at (x, y); `open`: its right sash swung out; `view`: another view, `width` × `height`.
+const rcWindow = (x, y, width, height, night, { open = false, view } = {}) => {
+  const k = rcShade(night);
+  const frame = k("#fff", "#8b95a6");
+  return `<rect class="sc-window" x="${x - 2.5}" y="${y - 2.5}" width="${width + 5}" height="${height + 5}" rx="1.5" fill="${frame}"/>
+    <svg x="${x}" y="${y}" width="${width}" height="${height}" viewBox="${view ? `${x} ${y} ${width} ${height}` : "376 16 30 34"}" preserveAspectRatio="none">${view || rcView(night)}</svg>
+    <path d="M${x + width / 2} ${y}v${height}M${x} ${y + height / 2}h${width}" stroke="${frame}" stroke-width="1.7"/><rect x="${x - 4.5}" y="${y + height + 2}" width="${width + 9}" height="2.4" rx="1" fill="${k("#e6e9ee", "#717b8c")}"/>${
+      open ? `<path d="M${x + width} ${y}l11 -5v${height + 10}l-11 -5Z" fill="${k("#dff2fd", "#4d6a92")}" fill-opacity=".8" stroke="${frame}" stroke-width="2" stroke-linejoin="round"/>` : ""
+    }`;
 };
-// A door or window contact (magnet and sensor), its LED amber and blinking when open.
+// A door or window contact, its LED amber and blinking when open.
 const rcContact = (x, y, open) =>
-  `<rect x="${x}" y="${y}" width="4" height="10" rx="1" fill="#fff" stroke="#9aa3ae" stroke-width=".5"/><circle class="${open ? "sc-blink" : ""}" cx="${x + 2}" cy="${y + 2}" r=".9" fill="${open ? "#f5b400" : "#43c463"}"/>`;
-const rcStars = (pts) => `<g fill="#fff" opacity=".8">${pts.map(([x, y]) => `<circle class="sc-tw" cx="${x}" cy="${y}" r=".6"/>`).join("")}</g>`;
+  `<rect x="${x}" y="${y}" width="4" height="11" rx="1" fill="#fff" stroke="#b9c5d1" stroke-width=".7"/><circle class="${open ? "sc-blink" : ""}" cx="${x + 2}" cy="${y + 3}" r="1.1" fill="${open ? "#ff9d1f" : "#2fb457"}"/>`;
+// The breeze through an open window whose glass starts at x.
+const rcBreeze = (x, night) =>
+  `<g class="sc-breeze" fill="none" stroke="${night ? "#a9d5ff" : "#5fb4ea"}" stroke-width="1.8" stroke-linecap="round"><path d="M${x - 4} 24q-8 -5 -15 0t-13 -1"/><path d="M${x - 2} 34q-8 -5 -15 0t-13 -1"/></g>`;
+// The motion detector in the top right corner, its beam and someone walking in at x when it detects.
+const rcMotion = (on, x) =>
+  `${on ? `<path class="sc-pir" d="M421 12L366 80H428Z" fill="#4aa8ff"/>${rcPerson(x)}` : ""}<path d="M414 2h13v7q0 5 -6.5 5t-6.5 -5Z" fill="#fff" stroke="#b9c5d1"/><circle cx="420.5" cy="9" r="2.3" fill="${on ? "#2f8fff" : "#a9b4c0"}"/>`;
+// A pendant lamp hanging from the ceiling, its shade's top at (x, y), lit (`on`) in colour `c`; `i` staggers its glow.
+const rcLamp = (x, y, on, c, i) => {
+  const lit = on
+    ? `<path d="M${x - 10} ${y + 9}h20L${x + 26} 80h-52Z" fill="${c}" opacity=".24"/><ellipse class="sc-glow sc-g${i}" cx="${x}" cy="${y + 11}" rx="26" ry="24" fill="${c}" opacity=".24"/>`
+    : "";
+  return `<path d="M${x} 0V${y}" stroke="#5a6674" stroke-width="1.2"/>${lit}<path d="M${x - 11} ${y + 9}q0 -10 11 -10t11 10Z" fill="#2c3642"/><path d="M${x - 8} ${y + 7}q1 -6 7 -7" fill="#fff" opacity=".18"/><circle cx="${x}" cy="${y + 10.5}" r="3.6" fill="${on ? c : "#cfd5db"}"/>${on ? `<circle cx="${x}" cy="${y + 10}" r="1.6" fill="#fff"/>` : ""}`;
+};
+// A wall plug, 17 px, top-left at (x, y); `led`: its light's colour, `blink` while it carries current.
+const rcPlug = (x, y, k, led, blink) =>
+  `<rect x="${x}" y="${y}" width="17" height="17" rx="4" fill="${k("#fff", "#c4cdd8")}" stroke="${k("#c3ccd6", "#7f8da3")}"/><circle cx="${x + 8.5}" cy="${y + 8.5}" r="5.5" fill="${k("#edf1f5", "#a9b4c2")}"/><circle cx="${x + 6.5}" cy="${y + 8.5}" r="1" fill="#24384f"/><circle cx="${x + 10.5}" cy="${y + 8.5}" r="1" fill="#24384f"/><circle class="${blink ? "sc-blink" : ""}" cx="${x + 14.2}" cy="${y + 2.8}" r="1.6" fill="${led}"/>`;
 
 // ── Card themes ──────────────────────────────────────────────────────────────
-// Lights: three pendant lamps, lit in the lights' own colours; the room a little darker when everything is off.
-// A pendant lamp hanging from the ceiling at (x, y), lit (`on`) in colour `c`; `i` staggers its glow animation.
-const rcLamp = (x, y, on, c, i, n) => {
-  const glow = on
-    ? `<circle class="sc-glow sc-g${i}" cx="${x}" cy="${y + 6}" r="20" fill="${c}" opacity="${rcPick(n, 0.28, 0.22)}"/><path d="M${x - 7} ${y + 4} L${x - 18} ${y + 50} H${x + 18} L${x + 7} ${y + 4}Z" fill="${c}" opacity="${rcPick(n, 0.14, 0.12)}"/>`
-    : "";
-  return `<path d="M${x} 0 V${y}" stroke="${rcPick(n, "#8a8478", "#4a4f60")}" stroke-width=".8"/><g transform="translate(${x} ${y}) scale(1.45) translate(${-x} ${-y})">${glow}<path d="M${x - 7} ${y + 2} Q${x - 7} ${y - 6} ${x} ${y - 6} Q${x + 7} ${y - 6} ${x + 7} ${y + 2}Z" fill="${rcPick(n, "#2a3038", "#3a3f50")}"/><circle cx="${x}" cy="${y + 4}" r="3.2" fill="${on ? c : rcPick(n, "#d3cfc6", "#4a4f60")}"/></g>`;
-};
-// The breeze through an open window, and the motion detector in the top right corner (its beam and someone walking in
-// when it detects).
-const rcBreeze = (n) =>
-  `<g class="sc-breeze" fill="none" stroke="${rcPick(n, "#86b9de", "#5c7ea8")}" stroke-width="1.2" stroke-linecap="round"><path d="M158 26 q-8 -4 -16 0"/><path d="M158 36 q-8 -4 -16 0"/></g>`;
-const rcMotion = (on, n) =>
-  `<g transform="translate(194 6)"><path d="M0 0 h-9 v7 q4.5 4.5 9 0z" fill="${rcPick(n, "#fff", "#3d475c")}" stroke="#9aa3ae" stroke-width=".6"/><circle cx="-4.5" cy="7" r="1.6" fill="${on ? "#2f80ed" : "#2a3038"}"/>${
-    on ? '<path class="sc-pir" d="M-5 10 L-46 74 H-6Z" fill="#2f80ed"/>' : ""
-  }</g>${on ? rcPerson(164, 76, rcPick(n, "#5f6b7a", "#8fa3c4")) : ""}`;
-const RC_LAMP_POS = [
-  [110, 20],
-  [146, 32],
-  [182, 18],
-];
-const RC_LAMP_COLORS = ["#ffd27a", "#ffb36b", "#c9b8ff"];
-const rcSceneLights = (s, n) => {
-  const lamps = s.lamps || [];
-  const start = RC_LAMP_POS.length - Math.max(1, lamps.length);
-  const one = ([x, y], l, i) => rcLamp(x, y, l.on, l.color || RC_LAMP_COLORS[(start + i) % 3], i, n);
-  const list = lamps.length ? lamps : [{ on: false }];
-  return `${list.map((l, i) => one(RC_LAMP_POS[start + i], l, i)).join("")}`;
+// Lights: one to three pendant lamps over a dining table, lit in the lights' own colours; the room darker when all are off.
+const RC_LAMP_POS = [[[346, 25]], [[322, 18], [372, 25]], [[302, 18], [346, 25], [390, 16]]];
+const RC_LAMP_COLORS = ["#ffc933", "#ffab4a", "#ffdf8a"];
+const rcSceneLights = (s, night) => {
+  const k = rcShade(night);
+  const list = s.lamps?.length ? s.lamps.slice(0, 3) : [{ on: false }];
+  const lamps = list.map((l, i) => rcLamp(...RC_LAMP_POS[list.length - 1][i], l.on, l.color || RC_LAMP_COLORS[i], i)).join("");
+  return `<rect x="232" y="18" width="30" height="24" fill="${k("#fff", "#6b7688")}" rx="1" stroke="#c99a68" stroke-width="2"/><path d="M234 40l9 -11l6 6l5 -5l6 10Z" fill="#8fcb9f"/><circle cx="253" cy="25" r="2.5" fill="#ffc933"/>${lamps}<ellipse cx="346" cy="62" rx="54" ry="3.5" fill="${k("#c99a68", "#7a5a40")}"/><rect x="292" y="62" width="108" height="2.5" fill="${k("#a57a4e", "#5b4130")}" rx="1"/><path d="M346 64v14M330 79h32" stroke="${k("#a57a4e", "#5b4130")}" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M272 48V79M272 64h15V79" stroke="${k("#5a6f8c", "#8b95a6")}" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M420 48V79M420 64h-15V79" stroke="${k("#5a6f8c", "#8b95a6")}" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M340 60V51q-4 -2 -3 -6h12q1 4 -3 6v9Z" fill="#fff" opacity=".9"/><path d="M343 45q-3 -6 -7 -7M343 45V35M343 45q3 -6 7 -7" stroke="#4aa564" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
 };
 
 // Sensors: the door and its contact, the window and its contact, the motion detector (its beam and someone walking
 // in when it detects).
-const rcSceneSensors = (s, n) => {
-  const door = `<g transform="translate(108 76)"><rect x="-15" y="-64" width="30" height="64" fill="${rcPick(n, "#6d4c3d", "#3a3040")}"/>${
-    s.door ? `<rect x="-12" y="-61" width="24" height="61" fill="${rcPick(n, "#fff4d6", "#d8c48a")}" opacity="${rcPick(n, 0.8, 0.35)}"/>` : ""
-  }<g transform="translate(-12 0) scale(${s.door ? 0.42 : 1} 1) translate(12 0)"><rect x="-12" y="-61" width="24" height="61" fill="${rcPick(n, "#8a5a3a", "#4a3a30")}"/><circle cx="8" cy="-30" r="1.4" fill="#d4b26a"/></g>${rcContact(15, -50, s.door)}</g>`;
-  const breeze = s.window ? rcBreeze(n) : "";
-  const motion = rcMotion(s.motion, n);
-  return `${door}${rcWindow(140, 12, 34, 36, n, { open: s.window ? 1 : 0 })}<g transform="translate(140 12)">${rcContact(34, 12, s.window)}</g>${breeze}${motion}`;
+const rcSceneSensors = (s, night) => {
+  const k = rcShade(night);
+  const slab = `<rect x="229.5" y="17.5" width="33" height="62.5" fill="${k("#a56536", "#6b442a")}"/><rect x="233" y="22" width="11" height="22" fill="#000" rx="1" opacity=".13"/><path d="M244 22v22h-11" stroke="#fff" stroke-width="0.7" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".25"/><rect x="248" y="22" width="11" height="22" fill="#000" rx="1" opacity=".13"/><path d="M259 22v22h-11" stroke="#fff" stroke-width="0.7" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".25"/><rect x="233" y="49" width="11" height="25" fill="#000" rx="1" opacity=".13"/><path d="M244 49v25h-11" stroke="#fff" stroke-width="0.7" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".25"/><rect x="248" y="49" width="11" height="25" fill="#000" rx="1" opacity=".13"/><path d="M259 49v25h-11" stroke="#fff" stroke-width="0.7" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".25"/><circle cx="259.5" cy="47" r="1.8" fill="#ffd166"/>`;
+  return `<rect x="226" y="14" width="40" height="66" fill="${k("#fff", "#8b95a6")}" rx="1"/><rect x="229.5" y="17.5" width="33" height="62.5" fill="${k("#fff4d6", "#ffd98a")}"/>${s.door ? `<g transform="translate(229.5 0) scale(0.42 1) translate(-229.5 0)">${slab}</g>` : slab}${rcContact(268, 22, s.door)}
+    ${rcWindow(316, 16, 34, 36, night, { open: s.window })}${s.window ? rcBreeze(316, night) : ""}${rcContact(363, 24, s.window)}<g transform="translate(294 80) scale(0.95)"><path d="M0 -10Q-9 -16 -10 -27Q-1 -22 0 -10M0 -10Q9 -15 11 -25Q2 -21 0 -10M0 -10Q-3 -22 1 -33Q5 -22 0 -10M0 -10Q-10 -10 -14 -17Q-5 -18 0 -10M0 -10Q9 -9 14 -15Q6 -17 0 -10" fill="${k("#4aa564", "#2f7a4e")}"/><path d="M0 -10Q-5 -18 -9 -25M0 -10Q5 -17 10 -24M0 -10Q0 -22 1 -31" stroke="${k("#2f8048", "#235e3b")}" stroke-width=".8" fill="none"/><path d="M-7 -11H7L5 0H-5Z" fill="${k("#d0744a", "#8a4a2c")}"/><rect x="-8" y="-13" width="16" height="3.2" rx="1" fill="${k("#e08a5e", "#9b5635")}"/></g>${rcMotion(s.motion, 390)}`;
 };
 
-// Environment: the window (sun or moon; snow when cold, mist and drops when humid, a strong sun and its beam when
-// hot), the wall sensor showing the reading that matters in its comfort colour, floating particles (a haze when
-// the air is stale), a plant that wilts in the heat.
+// Environment: the room's furniture, the window (sun or moon; snow when cold, mist and drops when humid, a strong sun
+// and its beam when hot), the wall sensor showing the reading that matters in its comfort colour, a haze and floating
+// particles when the air is stale, a plant that wilts in the heat.
 const RC_ENV_COLORS = {
-  ok: ["#2e9d5a", "#e8f6ec"],
-  warn: ["#d68f00", "#faeeda"],
-  alert: ["#e5484d", "#fcebeb"],
-  cold: ["#2f80ed", "#e6f1fb"],
+  ok: ["#2fae54", "#1d7f3b", "#7fe39c"],
+  warn: ["#e8920c", "#a86200", "#ffcf7a"],
+  alert: ["#e5383b", "#b4232a", "#ffb0a8"],
+  cold: ["#3f97d8", "#1f6fae", "#a9d8ff"],
 };
-const rcSceneEnv = (s, n) => {
-  const [c, screen] = RC_ENV_COLORS[s.tone] || RC_ENV_COLORS.ok;
-  const fx = s.fx;
-  const hot = fx === "hot" && !n;
-  const sky = hot
-    ? '<circle cx="28" cy="11" r="7" fill="#ffb02e"/>'
-    : n
-      ? '<circle cx="28" cy="10" r="3" fill="#f3eed2"/>'
-      : '<circle cx="28" cy="11" r="4" fill="#ffd65a"/>';
-  const snow =
-    fx === "cold"
-      ? `<g fill="#fff">${[
-          [6, 6],
-          [12, 14],
-          [24, 22],
-          [32, 30],
-          [8, 30],
-        ]
-          .map(([x, y]) => `<circle class="sc-snow" cx="${x}" cy="${y}" r="1.1"/>`)
-          .join("")}</g>`
-      : "";
-  const mist =
-    fx === "humid"
-      ? `<g fill="#9fd0f3" opacity=".9">${[
-          [4, 30],
-          [9, 34],
-          [14, 28],
-          [22, 33],
-          [30, 29],
-          [35, 35],
-        ]
-          .map(([x, y]) => `<path d="M${x} ${y - 3} q-1.6 2 0 3 q1.6 -1 0 -3z"/>`)
-          .join("")}</g><rect width="38" height="40" fill="#fff" opacity=".35"/>`
-      : "";
-  const win = `<g transform="translate(154 6) scale(1.05)"><rect width="38" height="40" rx="1.5" fill="${rcPick(n, "#cfe8f8", "#1b2f52")}" stroke="${rcPick(n, "#fff", "#4a5568")}" stroke-width="2"/>${sky}${snow}${mist}<line x1="19" y1="0" x2="19" y2="40" stroke="${rcPick(n, "#fff", "#4a5568")}" stroke-width="1.4"/></g>`;
-  const air = fx === "air";
-  const pts = Array.from({ length: air ? 22 : 10 }, (_, i) => [86 + ((i * 37) % 110), 8 + ((i * 23) % 56), (i % 3) * 0.5 + 0.8]);
-  const parts = `<g fill="${air ? rcPick(n, "#888780", "#b0b6c2") : rcPick(n, "#9aa3ae", "#8fa3c4")}">${pts
-    .map(([x, y, r], i) => `<circle class="sc-pp sc-p${i % 4}" cx="${x}" cy="${y}" r="${r}" opacity=".55"/>`)
-    .join("")}</g>`;
-  const haze = air ? `<g class="sc-haze"><ellipse cx="130" cy="30" rx="40" ry="18" fill="${rcPick(n, "#b4b2a9", "#8a8f9a")}" opacity=".25"/></g>` : "";
-  const beam = hot ? '<path class="sc-beam" d="M154 48 L194 48 L150 80 L100 80Z" fill="#ffb02e" opacity=".3"/>' : "";
+const RC_FLAKE = "M0 -5V5M-4.3 -2.5L4.3 2.5M-4.3 2.5L4.3 -2.5M-1.5 -4l1.5 1.5l1.5 -1.5M-1.5 4l1.5 -1.5l1.5 1.5";
+const RC_DROP = "M0 -4q4.5 5.5 0 8q-4.5 -2.5 0 -8";
+const rcSceneEnv = (s, night, type) => {
+  const k = rcShade(night);
+  const [c, day, dark] = RC_ENV_COLORS[s.tone] || RC_ENV_COLORS.ok;
+  const { fx } = s;
+  const hot = fx === "hot";
+  const snow = Array.from({ length: 12 }, (_, i) => `<circle class="sc-snow" cx="${390 + ((i * 13) % 31)}" cy="${16 + ((i * 9) % 30)}" r="1.2"/>`).join("");
+  const drops = [[393, 20], [401, 28], [410, 18], [417, 30], [396, 38], [408, 42]].map(([x, y]) => `<path transform="translate(${x} ${y}) scale(.75)" d="${RC_DROP}"/>`).join("");
+  const plain = `<svg x="388" y="14" width="34" height="36" viewBox="376 16 30 34" preserveAspectRatio="none">${rcView(night)}</svg>`;
+  const views = {
+    hot: `<rect x="388" y="14" width="34" height="36" fill="${k("#ffd69d", "#472b3f")}"/>${night ? `<circle cx="410" cy="24" r="15" fill="${k("#ff8a1f", "#dfe8ff")}" opacity="${k("0.28", "0.14")}"/><circle cx="410" cy="24" r="5" fill="#f1ecd2"/><g fill="#d6cfae" opacity=".8"><circle cx="408" cy="22.5" r="1.2"/><circle cx="412.2" cy="25.4" r="1.5"/><circle cx="409.4" cy="27.4" r="0.75"/></g>` : `<ellipse cx="406" cy="28" rx="26" ry="26" fill="${k("#ff8a1f", "#dfe8ff")}" opacity="${k("0.28", "0.14")}"/><circle cx="406" cy="28" r="8" fill="#ff9d1f"/>`}<path d="M388 44q10 -5 34 -2V50H388Z" fill="${k("#c9b25a", "#4a4a2e")}"/>`,
+    cold: `<rect x="388" y="14" width="34" height="36" fill="${k("#d0e2f1", "#1f3255")}"/><g fill="#fff"><path d="M388 44q9 -6 17 -2t17 -2V50H388Z"/>${snow}</g>`,
+    humid: `${plain}<rect x="388" y="14" width="34" height="36" fill="#fff" opacity="${k(".42", ".2")}"/><g fill="#2f9bff">${drops}</g>`,
+  };
   const top = rcEsc(s.top ?? "—");
-  const sensor = `<g transform="translate(126 32) scale(1.5)"><rect x="-16" y="-14" width="32" height="28" rx="5" fill="${rcPick(n, "#fff", "#3d475c")}" stroke="${s.tone === "ok" ? rcPick(n, "#c9ced6", "#55617a") : c}"/><rect x="-12" y="-10" width="24" height="12" rx="2" fill="${rcPick(n, screen, "#1d2a3a")}"/><text x="0" y="-1" text-anchor="middle" font-size="${top.length > 4 ? 7 : 8}" font-weight="700" font-family="sans-serif" fill="${c}">${top}</text>${
-    s.bottom ? `<g transform="translate(-8 7)"><path d="M0 -3 q-2.4 3 0 4.4 q2.4 -1.4 0 -4.4z" fill="#4fb3e8"/></g><text x="-3" y="10" font-size="4.6" font-family="sans-serif" fill="${rcPick(n, "#5c6470", "#a0a6ae")}">${rcEsc(s.bottom)}</text>` : ""
-  }<circle class="${s.tone === "ok" ? "" : "sc-blink"}" cx="11" cy="8" r="1.4" fill="${c}"/></g>`;
-  const plant = `<g transform="translate(94 76) scale(1.4)"><path d="M-7 0 l-2 -11 h18 l-2 11z" fill="#c0603a"/><path class="sc-leaf" d="M0 -11 q-10 -6 -11 -20 q8 4 11 15 q2 -14 10 -18 q1 12 -10 23z" fill="${
-    fx === "hot" ? rcPick(n, "#9cae4a", "#6a7a3a") : rcPick(n, "#5aa83d", "#3e7a4a")
-  }"/></g>`;
-  return `${win}${beam}${haze}${parts}${sensor}${plant}`;
+  const size = top.length > 6 ? 11 : top.length > 5 ? 13.5 : 16.5;
+  const drop = String(s.bottom || "").endsWith("%");
+  const sensor = `<rect x="318" y="10" width="58" height="46" rx="7" fill="${k("#fff", "#1d2a3b")}" stroke="${c}" stroke-width="2.3"/><text x="347" y="31" text-anchor="middle" font-size="${size}" font-weight="700" font-family="Roboto, Arial, sans-serif" fill="${k(day, dark)}">${top}</text>${
+    drop ? `<path transform="translate(329 43)" d="${RC_DROP}" fill="#2f9bff"/>` : ""
+  }${s.bottom ? `<text x="${drop ? 344 : 347}" y="46.5" text-anchor="middle" font-size="8.5" font-weight="600" font-family="Roboto, Arial, sans-serif" fill="${k("#4a5a70", "#cfd8e3")}">${rcEsc(s.bottom)}</text>` : ""}${
+    s.tone === "ok" ? `<path d="M359 46v-2M363 46v-4M367 46v-6" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/>` : `<circle class="sc-blink" cx="368" cy="${drop || !s.bottom ? 44 : 17}" r="2" fill="${c}"/>`
+  }`;
+  const haze = [[250, 24, 24], [276, 34, 21], [300, 22, 19], [300, 52, 16], [400, 62, 21], [384, 56, 15]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.37}"/>`).join("");
+  const dust = Array.from({ length: 16 }, (_, i) => `<circle class="sc-pp sc-p${i % 4}" cx="${236 + ((i * 37) % 188)}" cy="${8 + ((i * 23) % 60)}" r="${1.2 + (i % 3) * 0.5}" opacity=".6"/>`).join("");
+  const effects = {
+    hot: `<path class="sc-beam" d="M388 20L330 80H420L422 50Z" fill="#ffb84d" opacity="${k(".26", "0")}"/>`,
+    cold: `<g fill="none" stroke="#5fb4ea" stroke-width="1.2" stroke-linecap="round">${[[302, 18, 1.2], [286, 30, 0.8], [382, 64, 0.8]].map(([x, y, z]) => `<path transform="translate(${x} ${y}) scale(${z})" d="${RC_FLAKE}"/>`).join("")}</g>`,
+    humid: `<g class="sc-breeze" fill="none" stroke="${k("#8fc4e0", "#7fa8c4")}" stroke-width="2.2" stroke-linecap="round" opacity=".7"><path d="M274 56q8 -5 16 0t16 0M278 63q8 -5 16 0t12 0"/><path d="M364 63q8 -5 16 0t16 0M368 70q8 -5 16 0t12 0"/></g>`,
+    air: `<g class="sc-haze" fill="${k("#9a8a5a", "#c9b98a")}" opacity=".24">${haze}</g><g fill="${k("#8a7a4a", "#d9c99a")}">${dust}</g>`,
+  };
+  const plant = `<g transform="translate(400 80) scale(.9)"><g class="sc-leaf">${hot ? `<path d="M0 -10Q-9 -14 -13 -6Q-6 -6 0 -10M0 -10Q9 -14 13 -5Q6 -6 0 -10M0 -10Q-4 -20 -9 -15Q-5 -12 0 -10M0 -10Q3 -22 9 -17Q5 -13 0 -10" fill="${k("#a9ad4a", "#7d7a3a")}"/>` : `<path d="M0 -10Q-9 -16 -10 -27Q-1 -22 0 -10M0 -10Q9 -15 11 -25Q2 -21 0 -10M0 -10Q-3 -22 1 -33Q5 -22 0 -10M0 -10Q-10 -10 -14 -17Q-5 -18 0 -10M0 -10Q9 -9 14 -15Q6 -17 0 -10" fill="${k("#4aa564", "#2f7a4e")}"/><path d="M0 -10Q-5 -18 -9 -25M0 -10Q5 -17 10 -24M0 -10Q0 -22 1 -31" stroke="${k("#2f8048", "#235e3b")}" stroke-width=".8" fill="none"/>`}</g><path d="M-7 -11H7L5 0H-5Z" fill="${k("#d0744a", "#8a4a2c")}"/><rect x="-8" y="-13" width="16" height="3.2" rx="1" fill="${k("#e08a5e", "#9b5635")}"/></g>`;
+  return `${type === "none" ? `<g transform="translate(228 81) scale(0.98)"><ellipse cx="35" cy="0" rx="38" ry="2" fill="#000" opacity=".16"/><path d="M8 -4v4M62 -4v4" stroke="${k("#7a5438", "#3c2b20")}" stroke-width="2.6" stroke-linecap="round"/><path d="M8 -28Q8 -33 13 -33H57Q62 -33 62 -28V-10H8Z" fill="${k("#69b394", "#447862")}"/><path d="M35 -32V-15" stroke="${k("#3b7f64", "#26493a")}" stroke-width="1"/><rect x="8" y="-17" width="54" height="10" rx="2.5" fill="${k("#7cc4a4", "#4f8a72")}"/><path d="M35 -17v10M10 -7.5H60" stroke="${k("#3b7f64", "#26493a")}" stroke-width="1"/><path d="M0 -18Q0 -23 5 -23Q10 -23 10 -18V-4H2Q0 -4 0 -6ZM60 -18Q60 -23 65 -23Q70 -23 70 -18V-6Q70 -4 68 -4H60Z" fill="${k("#69b394", "#447862")}" stroke="${k("#3b7f64", "#26493a")}" stroke-width=".7"/><rect x="13" y="-28" width="13" height="12" rx="2.5" fill="#ffd166" transform="rotate(-8 19 -22)" opacity="${k("1", "0.75")}"/></g>` : rcFurniture(type, night)}${rcWindow(388, 14, 34, 36, night, { view: views[fx] || plain })}${fx === "hot" || fx === "air" ? effects[fx] : ""}${sensor}${plant}${fx === "cold" || fx === "humid" ? effects[fx] : ""}`;
 };
 
-// Plugs: the electrical panel (its gauge filling with the plugs on, red with a bolt on an overload), a row of plugs
-// whose cords carry current when on.
-const rcScenePlugs = (s, n) => {
+// Plugs: the electrical panel (its gauge filling with the plugs on, red with a bolt on an overload), a shelf with a
+// screen, a lamp and a coffee maker, each working when its plug below is on, the current running up its cord.
+const rcScenePlugs = (s, night) => {
+  const k = rcShade(night);
   const total = s.total || 0;
   const hi = !!s.high;
-  const breakers = [0, 1, 2, 3]
-    .map(
-      (r) =>
-        `<rect x="4" y="${5 + r * 10}" width="26" height="7" rx="1" fill="${rcPick(n, "#eef1f5", "#2e3442")}"/>${[0, 1, 2, 3]
-          .map((col) => {
-            const k = r * 4 + col;
-            const fill = hi && k === 5 ? "#e5484d" : k < total * 3 + 2 ? rcPick(n, "#fff", "#55617a") : rcPick(n, "#d8dde3", "#2a3040");
-            return `<rect x="${6 + col * 6}" y="${6 + r * 10}" width="4" height="5" rx=".8" fill="${fill}" stroke="#9aa3ae" stroke-width=".4"/>`;
-          })
-          .join("")}`,
-    )
-    .join("");
-  const panel = `<g transform="translate(96 8)"><rect width="34" height="56" rx="3" fill="${rcPick(n, "#fff", "#3a4050")}" stroke="${hi ? "#e5484d" : rcPick(n, "#c9ced6", "#4a5568")}" stroke-width="${hi ? 1.4 : 1}"/>${breakers}<rect x="4" y="46" width="26" height="5" rx="2" fill="${rcPick(n, "#e3e8ef", "#2a3040")}"/><rect x="4" y="46" width="${[3, 10, 18, 26][Math.min(3, total + (hi ? 1 : 0))]}" height="5" rx="2" fill="${hi ? "#e5484d" : "#43a047"}"/>${
-    hi ? '<path class="sc-blink" d="M30 -6 l-6 9 h5 l-3 8 l8 -10 h-5 l3 -7z" fill="#e5484d"/>' : ""
-  }</g>`;
-  const plugs = [150, 172, 194]
+  const breakers = Array.from({ length: 12 }, (_, i) => {
+    const x = 232 + (i % 4) * 8;
+    const y = 14.5 + Math.floor(i / 4) * 12.5;
+    const on = i < total * 3 + (total ? 2 : 0);
+    return `<rect x="${x}" y="${y}" width="6.5" height="10" rx=".8" fill="#fff" stroke="#b9c5d1" stroke-width=".5"/><rect x="${x + 2}" y="${on ? y + 1.5 : y + 6}" width="2.5" height="3.5" rx=".5" fill="${on ? (hi ? "#e5383b" : "#1c9bea") : "#8b98a8"}"/>`;
+  }).join("");
+  const gauge = hi ? 34 : [3, 12, 22, 34][Math.min(3, total)];
+  const panel = `<rect x="226" y="8" width="42" height="58" fill="${k("#fff", "#aeb8c6")}" rx="3" stroke="${hi ? "#e5383b" : "#b9c5d1"}" stroke-width="${hi ? 2.2 : 1}"/><rect x="230" y="12" width="34" height="40" fill="${k("#e9eef3", "#7f8da3")}" rx="1.5"/>${breakers}<rect x="230" y="55" width="34" height="6" fill="#dbe3ea" rx="2"/><rect x="230" y="55" width="${gauge}" height="6" rx="2" fill="${hi ? "#e5383b" : "#2fb457"}"/>${
+    hi ? `<path class="sc-blink" transform="translate(247 34) scale(1.9)" d="M1.5 -7l-6 8h4l-1.5 6l6.5 -8.5h-4.2Z" fill="#ffd257" stroke="#e5383b" stroke-width=".6"/>` : ""
+  }`;
+  const plugs = [284, 336, 388]
     .map((x, i) => {
       const on = !!s.on?.[i];
-      const led = on ? (hi && i === 0 ? "#e5484d" : "#43c463") : "#9aa3ae";
-      const cord = on
-        ? `<path d="M0 9 V26" stroke="#5f6b7a" stroke-width="2.2"/><path class="sc-flow" d="M0 9 V26" stroke="${hi && i === 0 ? "#e5484d" : "#f5b400"}" stroke-width="1.1"/>`
-        : "";
-      return `<g transform="translate(${x} 44)"><rect x="-10" y="-10" width="20" height="20" rx="4" fill="${rcPick(n, "#fff", "#3d475c")}" stroke="${rcPick(n, "#c9ced6", "#55617a")}"/><circle cx="-3.4" cy="0" r="1.5" fill="#5f6b7a"/><circle cx="3.4" cy="0" r="1.5" fill="#5f6b7a"/><rect x="-7" y="-5" width="14" height="14" rx="3.4" fill="${rcPick(n, "#f6f8fa", "#55617a")}" stroke="#9aa3ae" stroke-width=".6"/><circle class="${on ? "sc-blink" : ""}" cx="4" cy="-1" r="1.3" fill="${led}"/>${cord}</g>`;
+      const c = hi && i === 0 ? "#e5383b" : "#2fb457";
+      return `<path d="M${x + 8.5} 56V46" stroke="#33413a" stroke-width="2.2"/>${on ? `<path class="sc-flow" d="M${x + 8.5} 56V46" stroke="${hi && i === 0 ? "#e5383b" : "#ffc933"}" stroke-width="1.4"/>` : ""}${rcPlug(x, 54, k, on ? c : "#a9b4c0", on)}`;
     })
     .join("");
-  return `${panel}<path d="M130 70 H200" stroke="${rcPick(n, "#d3cfc6", "#3a4050")}" stroke-width="2"/>${plugs}`;
+  const [screen, lamp, coffee] = [0, 1, 2].map((i) => !!s.on?.[i]);
+  return `${panel}${plugs}<rect x="276" y="46" width="150" height="3" fill="${k("#c99a68", "#7a5a40")}" rx="1"/><rect x="278" y="20" width="36" height="22" fill="#1c2633" rx="1.5"/><rect x="280" y="22" width="32" height="17" rx=".5" fill="${screen ? "#3f6fd8" : "#1b222b"}"/>${screen ? `<path d="M280 39l9 -8l7 5l6 -6l10 9Z" fill="#7fd0a0"/>` : ""}<path d="M296 42v3M288 45.5h16" stroke="#1c2633" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    ${lamp ? `<ellipse class="sc-glow" cx="346" cy="26" rx="24" ry="24" fill="#ffc933" opacity=".24"/>` : ""}<path d="M338 28L342 16H351L355 28Z" fill="${lamp ? "#ffd257" : k("#dfe5ea", "#8b98a8")}"/><path d="M346.5 28V44M340 45h13" stroke="#7b8794" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="388" y="18" width="22" height="27" fill="#39424e" rx="2"/><rect x="391" y="30" width="16" height="12" fill="#cfeafb" rx="1"/><rect x="391" y="35" width="16" height="7" fill="#5b3a26" rx="1"/><rect x="391" y="21" width="10" height="4" fill="#6b7786" rx="1"/><circle cx="405" cy="23" r="1.3" fill="${coffee ? "#2fb457" : "#8b98a8"}"/>${coffee ? `<g class="sc-heat" fill="none" stroke="${k("#8b98a8", "#e6ecf2")}" stroke-width="1.3" stroke-linecap="round"><path d="M396 16q-2 -3 0 -6"/><path d="M402 16q-2 -3 0 -6"/></g>` : ""}
+    ${hi ? `<g transform="translate(318 68) scale(0.85)"><path d="M0 -8l9 15h-18Z" fill="#e5383b" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/><path d="M0 -2.5v4.5M0 4.7v.1" stroke="#fff" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>` : ""}`;
 };
 
-// Overview: a cutaway house (two floors, four rooms: bedroom, bathroom, living room, kitchen), each room showing the
-// state of the home's room it stands for: blue and someone there (presence), a warm glow (light on), amber and an
-// alert badge (open or unavailable).
+// Overview: a cutaway house in its garden (bedroom, bathroom, an attic room, living room, kitchen), four of its rooms showing
+// the state of the home's room they stand for: someone there (presence), a warm glow (light on), amber and an alert badge
+// (open or unavailable).
 const RC_HOUSE_SLOTS = [
-  [98, 28, 46, 22],
-  [146, 28, 46, 22],
-  [98, 52, 52, 26],
-  [152, 52, 40, 26],
+  [287, 36, 32, 20],
+  [322, 36, 28, 20],
+  [287, 59, 55, 21],
+  [345, 59, 40, 21],
 ];
-const rcSlotState = (slot, st, n) => {
+const rcSlotLight = ([x, y, w, h], st, night) => {
+  const k = rcShade(night);
   if (!st) return "";
-  const [x, y, w, h] = slot;
-  const out = [];
-  if (st.warn) out.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#f5b400" opacity="${rcPick(n, 0.16, 0.24)}"/>`);
-  else if (st.presence) out.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#4fb3e8" opacity="${rcPick(n, 0.16, 0.22)}"/>`);
-  if (st.light) out.push(`<ellipse class="sc-glow2" cx="${x + w / 2}" cy="${y + h / 2 + 2}" rx="${w / 2 - 2}" ry="${h / 2 + 1}" fill="#ffd27a" opacity="${rcPick(n, 0.3, 0.4)}"/>`);
-  if (st.presence) {
-    const px = x + Math.round(w * 0.74);
-    const py = y + h - 6;
-    out.push(
-      `<g transform="translate(${px} ${py})"><circle cy="-8" r="2.6" fill="#2f80ed"/><path d="M-4 2 q0 -6 4 -6 q4 0 4 6z" fill="#2f80ed"/><circle class="sc-ping" cy="-4" r="6" fill="none" stroke="#2f80ed" stroke-width=".8"/></g>`,
-    );
-  }
-  if (st.warn) {
-    const bx = x + w - 4;
-    const by = y + 4;
-    out.push(
-      `<circle class="sc-blink" cx="${bx}" cy="${by}" r="3.2" fill="#f5b400"/><path d="M${bx} ${by - 1.8} v2.2 M${bx} ${by + 1.6} v.3" stroke="#fff" stroke-width=".9" stroke-linecap="round"/>`,
-    );
-  }
-  return out.join("");
+  return `${st.light ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${k("#ffeec4", "#6b5630")}"/><ellipse class="sc-glow2" cx="${x + w / 2}" cy="${y + h / 2 - 2}" rx="${w / 2}" ry="${h / 2}" fill="#ffc933" opacity="${k(".3", ".36")}"/>` : ""}${
+    st.warn ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ff9d1f" opacity=".24"/>` : st.presence ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#4aa8ff" opacity=".18"/>` : ""
+  }`;
 };
-const rcSceneHouse = (s, n) => {
-  const wall = rcPick(n, "#f3ead9", "#3a3f4c");
-  const edge = rcPick(n, "#8a7a66", "#596273");
-  const inner = rcPick(n, "#fbf6ec", "#262b38");
-  const fl = rcPick(n, "#c99a6b", "#4a4238");
+const rcSlotState = ([x, y, w, h], st) => {
+  if (!st) return "";
+  const px = x + Math.round(w * 0.68);
+  const who = st.presence ? `<circle class="sc-ping" cx="${px}" cy="${y + h - 9}" r="6" fill="none" stroke="#2f8fff" stroke-width="1"/><g transform="translate(${px} ${y + h}) scale(.42) translate(0 -80)">${rcPerson(0)}</g>` : "";
+  const badge = st.warn
+    ? `<g class="sc-blink" transform="translate(${x + w - 2} ${y + 3})"><circle r="4.2" fill="#ff9d1f" stroke="#fff" stroke-width="1.2"/><path d="M0 -2v2.200M0 1.900v.1" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/></g>`
+    : "";
+  return who + badge;
+};
+const rcSceneHouse = (s, night) => {
+  const k = rcShade(night);
   const slots = s.slots || [];
-  const room = ([x, y, w, h], c) =>
-    `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c || inner}"/><rect x="${x}" y="${y + h - 2}" width="${w}" height="2" fill="${fl}"/>`;
-  const sky = n
-    ? `${rcStars([
-        [12, 8],
-        [44, 18],
-        [96, 6],
-        [132, 24],
-        [168, 10],
-        [188, 30],
-        [70, 30],
-      ])}<circle cx="70" cy="14" r="5.5" fill="#f3eed2"/><circle cx="72.5" cy="12" r="4.5" fill="${RC_WALLS.none[1]}"/>`
-    : `<circle cx="70" cy="14" r="9" fill="#ffd65a" opacity=".28"/><circle cx="70" cy="14" r="6" fill="#ffd65a"/><g fill="#fff" opacity=".9">${[
-        [40, 16, 0.9],
-        [196, 10, 0.6],
-      ]
-        .map(
-          ([x, y, k]) =>
-            `<path class="sc-cloud" transform="translate(${x} ${y}) scale(${k})" d="M-14,4 C-17,4 -18,0 -14.5,-1 C-14,-5 -8,-6 -6,-3 C-4,-8 4,-8 5,-2 C9,-3 12,0 10,4 Z"/>`,
-        )
-        .join("")}</g>`;
-  const hills = `<path d="M0,80 C30,70 60,64 100,66 C140,68 170,60 200,62 L200,80Z" fill="${rcPick(n, "#a7d39f", "#1d3a4a")}"/><path d="M0,80 C40,74 90,75 200,72 L200,80Z" fill="${rcPick(n, "#86c27f", "#17303d")}"/>`;
-  const lamp = slots[2]?.light ? rcPick(n, "#ffcf6b", "#ffd27a") : rcPick(n, "#d8cfc1", "#5a6070");
-  const decor = `<g fill="${rcPick(n, "#9c8f7c", "#7d8ca3")}"><rect x="102" y="42" width="22" height="6" rx="2"/><rect x="102" y="39" width="6" height="4" rx="1.5" fill="${rcPick(n, "#fff", "#9aa8bd")}"/></g>
-<g fill="${rcPick(n, "#b9c6cf", "#8fa3c4")}"><path d="M152 46 h18 v-6 q0 -4 -4 -4 h-10 q-4 0 -4 4z"/><rect x="178" y="34" width="8" height="12" rx="1"/></g><path d="M182 34 v-3 h-4" stroke="${rcPick(n, "#7d8a94", "#8fa3c4")}" stroke-width="1.2" fill="none"/>
-<g fill="${rcPick(n, "#b19b80", "#7d8ca3")}"><rect x="104" y="68" width="30" height="8" rx="3"/><rect x="104" y="64" width="6" height="8" rx="2"/></g><path d="M140 76 V62" stroke="${rcPick(n, "#6b5d4d", "#8fa3c4")}" stroke-width="1"/><path d="M135 62 h10 l-2 -6 h-6z" fill="${lamp}"/>
-<g fill="${rcPick(n, "#c9bfae", "#6b7586")}"><rect x="156" y="66" width="32" height="10"/><rect x="160" y="56" width="10" height="6" rx="1"/></g><rect x="174" y="58" width="8" height="8" rx="1" fill="${rcPick(n, "#cfe8f8", "#1b2f52")}"/><path d="M166 66 v-4 h-3" stroke="${rcPick(n, "#7d8a94", "#8fa3c4")}" stroke-width="1.2" fill="none"/>`;
-  return `${sky}${hills}<rect x="170" y="2" width="8" height="16" fill="${rcPick(n, "#a0503a", "#4a3a36")}"/>
-<path d="M90 26 L145 3 L200 26Z" fill="${rcPick(n, "#c46b4e", "#5a3a36")}"/><path d="M90 26 L145 3 L200 26" fill="none" stroke="${rcPick(n, "#9a4a32", "#3a2624")}" stroke-width="1.6" stroke-linejoin="round"/>
-<rect x="94" y="25" width="102" height="55" fill="${wall}"/>
-${room(RC_HOUSE_SLOTS[0])}${room(RC_HOUSE_SLOTS[1], rcPick(n, "#e9f5f7", "#22343f"))}${room(RC_HOUSE_SLOTS[2], rcPick(n, "#fff3d6", "#3a3424"))}${room(RC_HOUSE_SLOTS[3])}
-${decor}${RC_HOUSE_SLOTS.map((slot, i) => rcSlotState(slot, slots[i], n)).join("")}
-<rect x="94" y="25" width="102" height="55" fill="none" stroke="${edge}" stroke-width="1.4"/><path d="M94 51 H196 M145 25 V51 M151 51 V80" stroke="${edge}" stroke-width="1.4"/>`;
+  const stars = night
+    ? `<g fill="#fff" opacity=".8">${[[212, 8], [246, 38], [276, 10], [300, 6], [388, 22], [424, 30], [404, 6]].map(([x, y]) => `<circle class="sc-tw" cx="${x}" cy="${y}" r=".7"/>`).join("")}</g>`
+    : "";
+  return `${stars}${night ? `<circle cx="232" cy="17" r="19.5" fill="${k("#ffdf70", "#dfe8ff")}" opacity="${k("0.26", "0.14")}"/><circle cx="232" cy="17" r="6.5" fill="#f1ecd2"/><g fill="#d6cfae" opacity=".8"><circle cx="230" cy="15.5" r="1.56"/><circle cx="234.2" cy="18.4" r="1.95"/><circle cx="231.4" cy="20.4" r="0.97"/></g>` : `<circle cx="232" cy="17" r="22.5" fill="${k("#ffdf70", "#dfe8ff")}" opacity="${k("0.26", "0.14")}"/><circle cx="232" cy="17" r="7.5" fill="#ffb400"/>`}<g class="sc-cloud"><g transform="translate(262 22) scale(0.6)"><g fill="${k("#e7f0f9", "#485c7e")}"><circle cx="-17" cy="0" r="7.5"/><circle cx="-8" cy="-7" r="9.5"/><circle cx="5" cy="-10" r="12"/><circle cx="17" cy="-3" r="9"/><circle cx="25" cy="2" r="5.6"/><rect x="-25" y="-2" width="56" height="9.6" rx="4.8"/></g><path d="M-15 -6a9 9 0 0 1 9 -7M-1 -17a11 11 0 0 1 9 -2.4" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="${k("1", "0.22")}"/><path d="M-7 3a7 7 0 0 1 9 -5M9 4a8 8 0 0 1 9 -6" stroke="${k("#b7cfe6", "#2c3c5b")}" stroke-width="1.5" stroke-linecap="round" fill="none" opacity=".75"/></g></g><g class="sc-cloud"><g transform="translate(410 14) scale(0.5)"><g fill="${k("#e7f0f9", "#485c7e")}"><circle cx="-17" cy="0" r="7.5"/><circle cx="-8" cy="-7" r="9.5"/><circle cx="5" cy="-10" r="12"/><circle cx="17" cy="-3" r="9"/><circle cx="25" cy="2" r="5.6"/><rect x="-25" y="-2" width="56" height="9.6" rx="4.8"/></g><path d="M-15 -6a9 9 0 0 1 9 -7M-1 -17a11 11 0 0 1 9 -2.4" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="${k("1", "0.22")}"/><path d="M-7 3a7 7 0 0 1 9 -5M9 4a8 8 0 0 1 9 -6" stroke="${k("#b7cfe6", "#2c3c5b")}" stroke-width="1.5" stroke-linecap="round" fill="none" opacity=".75"/></g></g>
+    <path d="M0 74Q70 62 140 68T268 56T372 58T430 52V90H0Z" fill="${k("#b2daa4", "#214250")}"/><path d="M0 82Q110 74 200 76T330 70T430 73V90H0Z" fill="${k("#85c366", "#1e4536")}"/><g transform="translate(258 80)"><ellipse cx="0" cy="0" rx="13" ry="2" fill="#0b2239" opacity=".2"/><path d="M-1.8 0L-1.2 -17H1.2L1.8 0Z" fill="${k("#6e4027", "#4a3020")}"/><g fill="${k("#8cbf34", "#305b3d")}"><circle cx="-8" cy="-22" r="8"/><circle cx="8" cy="-21" r="8.5"/><circle cx="-4" cy="-31" r="9"/><circle cx="6" cy="-32" r="8"/><circle cx="0" cy="-24" r="9"/></g><path d="M0 -14V-28M0 -20L-5 -25M0 -22L5 -27" stroke="${k("#6e4027", "#4a3020")}" stroke-width="1.3" stroke-linecap="round"/><g fill="none" stroke="${k("#d3ea7a", "#5c8f60")}" stroke-width="1.2" stroke-linecap="round" opacity=".8"><path d="M-10 -34a7 7 0 0 1 5 -4.5M3 -38a6 6 0 0 1 6 0M-14 -25a6 6 0 0 1 2 -3"/></g></g><rect x="368" y="8" width="9" height="16" fill="${k("#c96f4b", "#6b4a45")}"/><rect x="366" y="6" width="13" height="3" fill="${k("#a8563a", "#4d3532")}"/><path d="M276 32L336 5L396 32V35H276Z" fill="${k("#d9643f", "#7c4030")}"/><path d="M292 26H380M306 19.5H366M320 13H352" stroke="#4a1a08" stroke-width="0.7" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".25"/><rect x="284" y="34" width="104" height="46" fill="${k("#fff", "#6b768a")}"/><rect x="287" y="36" width="32" height="20" fill="${k("#dfe6fb", "#3a3f63")}"/><rect x="322" y="36" width="28" height="20" fill="${k("#d4eef5", "#35566b")}"/><rect x="353" y="36" width="32" height="20" fill="${k("#e4f2d8", "#4a5a48")}"/><rect x="287" y="59" width="55" height="21" fill="${k("#f4efe4", "#33394e")}"/><rect x="345" y="59" width="40" height="21" fill="${k("#f4efe4", "#33394e")}"/>${RC_HOUSE_SLOTS.map((slot, i) => rcSlotLight(slot, slots[i], night)).join("")}
+    <rect x="291" y="48" width="22" height="8" fill="#7f95e0" rx="1.5"/><rect x="291" y="45" width="6" height="5" fill="#fff" rx="1"/><rect x="325" y="49" width="17" height="7" fill="#fff" rx="3"/><path d="M340 49v-6h-3" stroke="#8b98a8" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="357" y="44" width="12" height="12" fill="#a87447" rx="0.5"/><path d="M357 50h12" stroke="#7a5030" stroke-width="0.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="377" cy="51" r="4" fill="#ff8a5c"/><path d="M371 56h12v-2h-12Z" fill="#8b98a8"/><g transform="translate(290 80) scale(0.42)"><ellipse cx="35" cy="0" rx="38" ry="2" fill="#000" opacity=".16"/><path d="M8 -4v4M62 -4v4" stroke="${k("#7a5438", "#3c2b20")}" stroke-width="2.6" stroke-linecap="round"/><path d="M8 -28Q8 -33 13 -33H57Q62 -33 62 -28V-10H8Z" fill="${k("#6da0cb", "#4d7094")}"/><path d="M35 -32V-15" stroke="${k("#3f709c", "#2a4058")}" stroke-width="1"/><rect x="8" y="-17" width="54" height="10" rx="2.5" fill="${k("#7fb0d8", "#5a7fa8")}"/><path d="M35 -17v10M10 -7.5H60" stroke="${k("#3f709c", "#2a4058")}" stroke-width="1"/><path d="M0 -18Q0 -23 5 -23Q10 -23 10 -18V-4H2Q0 -4 0 -6ZM60 -18Q60 -23 65 -23Q70 -23 70 -18V-6Q70 -4 68 -4H60Z" fill="${k("#6da0cb", "#4d7094")}" stroke="${k("#3f709c", "#2a4058")}" stroke-width=".7"/><rect x="13" y="-28" width="13" height="12" rx="2.5" fill="#ffd166" transform="rotate(-8 19 -22)" opacity="${k("1", "0.75")}"/></g><rect x="325" y="66" width="14" height="8" fill="#1c2633" rx="1"/><path d="M332 74v3M327 78h10" stroke="#1c2633" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M316 59v4" stroke="#5a6674" stroke-width="0.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M312.5 65q0 -3 3.5 -3t3.5 3Z" fill="#2c3642"/><rect x="347" y="70" width="24" height="10" fill="${k("#fff", "#c4cdd8")}" rx="0.5"/><rect x="346" y="69" width="26" height="1.8" fill="#a87447"/><rect x="354" y="64" width="8" height="5" fill="#e2503c" rx="1"/><rect x="374" y="62" width="9" height="18" fill="${k("#e6ecf1", "#aeb8c6")}" rx="1"/><path d="M374 69h9" stroke="#9fabb7" stroke-width="0.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M358 59v2" stroke="#5a6674" stroke-width="0.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M354.5 63q0 -3 3.5 -3t3.5 3Z" fill="#2c3642"/>${RC_HOUSE_SLOTS.map((slot, i) => rcSlotState(slot, slots[i])).join("")}
+    <g transform="translate(402 80)" fill="${k("#73b22f", "#2b5539")}"><circle cx="-6" cy="-3.5" r="4.5"/><circle cx="0" cy="-6" r="5.5"/><circle cx="6.5" cy="-4" r="5"/><rect x="-10.5" y="-4" width="22" height="4" rx="2"/></g><path d="M412 81v-4" stroke="${k("#4d9438", "#3d7a55")}" stroke-width=".8"/><circle cx="412" cy="76.4" r="1.5" fill="#ff6f91" opacity="${k("1", "0.6")}"/><circle cx="412" cy="76.4" r=".55" fill="#fff3b0"/><path d="M419 81v-4" stroke="${k("#4d9438", "#3d7a55")}" stroke-width=".8"/><circle cx="419" cy="76.4" r="1.5" fill="#ffd166" opacity="${k("1", "0.6")}"/><circle cx="419" cy="76.4" r=".55" fill="#fff3b0"/>`;
 };
 
 // The room's roller shutter over the window (#137): its box above the frame, its slats down to `pos` (0 closed – 100
 // open), the box's LED blinking blue while it moves. Nothing without a shutter (`pos` null).
-const rcShutter = (pos, moving, n) => {
+const rcShutter = (pos, moving, night) => {
   if (pos == null) return "";
-  const [x, y, w, h] = [140, 12, 34, 36];
+  const k = rcShade(night);
+  const [x, y, w, h] = [376, 16, 30, 34];
   const down = Math.round(h * (1 - Math.max(0, Math.min(100, pos)) / 100) * 10) / 10;
-  const edge = rcPick(n, "#c4c9cf", "#5c6678");
   const lines = [];
-  for (let yy = y + 3; yy < y + down - 1; yy += 3) lines.push(`M${x} ${yy}H${x + w}`);
+  for (let yy = y + 3.5; yy < y + down - 1; yy += 3.5) lines.push(`M${x} ${yy}h${w}`);
   const slats =
     down > 0
-      ? `<rect x="${x}" y="${y}" width="${w}" height="${down}" fill="${rcPick(n, "#d9dee4", "#5a6478")}"/>${
-          lines.length ? `<path d="${lines.join("")}" stroke="${rcPick(n, "#a3abb5", "#3f4858")}" stroke-width=".6"/>` : ""
-        }<rect x="${x}" y="${Math.max(y, y + down - 1.6)}" width="${w}" height="${Math.min(1.6, down)}" fill="${rcPick(n, "#7d838a", "#2e3442")}"/>`
+      ? `<rect x="${x}" y="${y}" width="${w}" height="${down}" fill="${k("#d9dee4", "#5a6478")}"/>${
+          lines.length ? `<path d="${lines.join("")}" stroke="${k("#a9b4c0", "#3d475a")}" stroke-width=".9"/>` : ""
+        }<rect x="${x}" y="${Math.max(y, y + down - 1.2)}" width="${w}" height="2" fill="${k("#8b98a8", "#7b8797")}"/>`
       : "";
-  return `<g class="sc-shutter">${slats}<rect x="${x - 2}" y="${y - 7}" width="${w + 4}" height="7" rx="1.6" fill="${rcPick(n, "#fff", "#4a5568")}" stroke="${edge}" stroke-width=".7"/><circle class="${moving ? "sc-blink" : ""}" cx="${x + w - 1}" cy="${y - 3.5}" r=".9" fill="${moving ? "#2f80ed" : edge}"/></g>`;
+  return `<g class="sc-shutter">${slats}<rect x="${x - 4}" y="${y - 9}" width="${w + 8}" height="8" rx="2" fill="${k("#fff", "#7b8797")}" stroke="#b9c5d1" stroke-width=".8"/><circle class="${moving ? "sc-blink" : ""}" cx="${x + w}" cy="${y - 5}" r="1.7" fill="${moving ? "#2f80ed" : "#a9b4c0"}"/></g>`;
 };
 // The room's heating or cooling (#137): an air conditioner or a heat pump (a climate that can cool, dry or only fan)
 // is a split unit high on the wall, blowing warm air while it heats and cool air while it cools; any other climate a
@@ -352,86 +306,106 @@ const rcShutter = (pos, moving, n) => {
 // climate (`c` null).
 const RC_HEAT = "#ff8a4c";
 const RC_COOL = "#3fa7e8";
-const rcRadiator = (heat, n) => {
+const rcRadiator = (heat, night) => {
+  const k = rcShade(night);
   const cols = [0, 1, 2, 3, 4, 5]
-    .map((i) => {
-      const cx = Math.round((141 + i * 5.6) * 10) / 10;
-      return `<rect x="${cx}" y="52" width="4.6" height="21" rx="2.3" fill="${rcPick(n, "#eef1f4", "#4a5468")}" stroke="${rcPick(n, "#b9c1ca", "#5c6678")}" stroke-width=".6"/>${
-        heat ? `<rect class="sc-glow2" x="${cx}" y="60" width="4.6" height="13" rx="2.3" fill="#ff7a3d" opacity=".6"/>` : ""
-      }`;
-    })
+    .map((i) => `<rect x="${Math.round((372 + i * 6.6) * 10) / 10}" y="57" width="5.6" height="20" rx="2.5" fill="${heat ? k("#fff1ea", "#c9a79a") : k("#fff", "#aeb8c6")}" stroke="${heat ? "#ff9d6e" : k("#cbd3db", "#77818f")}" stroke-width=".9"/>`)
     .join("");
-  const bar = rcPick(n, "#dfe4ea", "#55607a");
-  const feet = rcPick(n, "#9aa3ae", "#55607a");
   const waves = heat
-    ? `<g class="sc-heat" fill="none" stroke="${RC_HEAT}" stroke-width="1.2" stroke-linecap="round">${[147, 156, 165].map((x) => `<path d="M${x} 49q-2-2.5 0-5t0-5"/>`).join("")}</g>`
+    ? `<ellipse class="sc-glow2" cx="392" cy="66" rx="34" ry="20" fill="${RC_HEAT}" opacity=".2"/><g class="sc-heat" fill="none" stroke="${RC_HEAT}" stroke-width="1.9" stroke-linecap="round">${[378, 391, 404].map((x) => `<path d="M${x} 56q-3 -3 0 -7"/>`).join("")}</g>`
     : "";
-  return `<g class="sc-radiator">${waves}${cols}<rect x="139" y="55" width="35" height="2.2" rx="1.1" fill="${bar}"/><rect x="139" y="68" width="35" height="2.2" rx="1.1" fill="${bar}"/><rect x="143" y="73" width="2" height="5" fill="${feet}"/><rect x="168" y="73" width="2" height="5" fill="${feet}"/></g>`;
+  return `<g class="sc-radiator">${waves}<path d="M375 77v3M408 77v3" stroke="${k("#cbd3db", "#77818f")}" stroke-width="2"/>${cols}</g>`;
 };
-const rcSplit = (act, n) => {
-  const c = act === "heat" ? RC_HEAT : RC_COOL;
+const rcSplit = (act, night) => {
+  const k = rcShade(night);
   const on = act === "heat" || act === "cool";
-  const edge = rcPick(n, "#c4c9cf", "#5c6678");
+  const c = act === "heat" ? RC_HEAT : RC_COOL;
   const air = on
-    ? `<g class="sc-air" fill="none" stroke="${c}" stroke-width="1.1" stroke-linecap="round" opacity=".85">${[60, 70, 80].map((x) => `<path d="M${x} 19q2 6 -2 12"/>`).join("")}</g>`
+    ? `<g class="sc-air" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round">${[290, 301, 312, 323].map((x) => `<path d="M${x} 21q5 6 0 11t0 10"/>`).join("")}</g>`
     : "";
-  return `<g class="sc-split">${air}<rect x="52" y="5" width="38" height="12" rx="3" fill="${rcPick(n, "#fff", "#4a5468")}" stroke="${edge}" stroke-width=".8"/><path d="M55 15.2H87" stroke="${edge}" stroke-width=".8"/><circle cx="85" cy="9" r=".9" fill="${on ? c : edge}"/></g>`;
+  return `<g class="sc-split"><rect x="280" y="3" width="52" height="15" rx="4" fill="${k("#eff3f6", "#aeb9c6")}" stroke="#aab7c3" stroke-width=".9"/><rect x="284" y="14" width="44" height="2" rx="1" fill="#8b98a8"/><circle cx="326" cy="8" r="1.6" fill="${on ? c : "#8b98a8"}"/>${air}</g>`;
 };
-const rcClimate = (c, n) => (!c ? "" : c.cool ? rcSplit(c.action, n) : rcRadiator(c.action === "heat", n));
+const rcClimate = (c, night) => (!c ? "" : c.cool ? rcSplit(c.action, night) : rcRadiator(c.action === "heat", night));
 
-// Room (the Room card): the whole room at once over its furniture — a pendant lamp lit in the colour of the first light on,
+// Room (the Room card): the whole room at once with its furniture — a pendant lamp lit in the colour of the first light on,
 // the window and its contact (open with any opening) behind its roller shutter, a wall plug whose cord carries current
 // when a plug is on, the heating or cooling, and the motion detector with someone walking in on a presence. A room with
 // no window (`windowless`, #140) leaves out the window, its contact, its breeze and its shutter, the rest unchanged.
-const rcSceneRoom = (s, n) => {
-  const plug = `<g transform="translate(132 60)"><rect x="-6" y="-6" width="12" height="12" rx="3" fill="${rcPick(n, "#fff", "#3d475c")}" stroke="${rcPick(n, "#c9ced6", "#55617a")}"/><circle cx="-2" cy="0" r="1" fill="#5f6b7a"/><circle cx="2" cy="0" r="1" fill="#5f6b7a"/><circle class="${s.plug ? "sc-blink" : ""}" cx="3.4" cy="-3.4" r="1" fill="${s.plug ? "#43c463" : "#9aa3ae"}"/>${
-    s.plug ? '<path d="M0 6 V16" stroke="#5f6b7a" stroke-width="1.8"/><path class="sc-flow" d="M0 6 V16" stroke="#f5b400" stroke-width=".9"/>' : ""
-  }</g>`;
-  const lamp = rcLamp(104, 18, !!s.lamp?.on, s.lamp?.color || RC_LAMP_COLORS[0], 0, n);
+const rcSceneRoom = (s, night, type) => {
+  const k = rcShade(night);
+  const plug = `<path d="M338.5 65V80" stroke="#33413a" stroke-width="2.2"/>${s.plug ? '<path class="sc-flow" d="M338.5 65V80" stroke="#ffc933" stroke-width="1.4"/>' : ""}${rcPlug(330, 48, k, s.plug ? "#2fb457" : "#a9b4c0", s.plug)}`;
+  const lamp = rcLamp(348, 15, !!s.lamp?.on, s.lamp?.color || RC_LAMP_COLORS[0], 0);
+  // A sash cannot swing out behind a lowered shutter: the contact and the breeze tell the window is open.
+  const lowered = s.shutter && s.shutter.pos != null && s.shutter.pos < 100;
   const pane = s.windowless
     ? ""
-    : `${rcWindow(140, 12, 34, 36, n, { open: s.window ? 1 : 0 })}${rcShutter(s.shutter?.pos, !!s.shutter?.moving, n)}<g transform="translate(140 12)">${rcContact(34, 12, s.window)}</g>${s.window ? rcBreeze(n) : ""}`;
-  return `${rcClimate(s.climate, n)}${lamp}${pane}${plug}${rcMotion(s.motion, n)}`;
+    : `${rcWindow(376, 16, 30, 34, night, { open: s.window && !lowered })}${rcShutter(s.shutter?.pos, !!s.shutter?.moving, night)}${rcContact(367, 24, s.window)}${s.window ? rcBreeze(372, night) : ""}`;
+  const radiator = s.climate && !s.climate.cool;
+  return `${rcFurniture(type, night)}${pane}${rcClimate(s.climate, night)}${plug}${lamp}${rcMotion(s.motion, radiator ? 360 : 388)}`;
 };
 
 const RC_THEMES = { lights: rcSceneLights, sensors: rcSceneSensors, environment: rcSceneEnv, plugs: rcScenePlugs, overview: rcSceneHouse, room: rcSceneRoom };
+// The wall behind the lamps, lit and with every light off (the room darker), the one behind the plugs, the sky of the house.
+const RC_LIGHTS_WALL = ["#f6f3ee", "#e7e0d6", "#2b2a36", "#383543", "plain"];
+const RC_DIM_WALL = ["#e2ddd4", "#cdc5b9", "#1c1b22", "#26242d", "plain"];
+const RC_PLUGS_WALL = ["#f2f5f8", "#dfe6ed", "#26323f", "#323f4e", "stripes"];
+const RC_SKY = ["#e3f2fd", "#9fd0f5", "#14233f", "#294468", "bare"];
 
 // The whole picture: { wall, floor, svg } for the card's theme, its room type and state `s`, by day or night `n`.
 const rcScene = (theme, type, s, n) => {
   const room = theme === "lights" || theme === "overview" ? "none" : type;
-  const svg = `<svg class="rc-scene" viewBox="0 0 200 80" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" focusable="false">${rcGhost(room, n)}${RC_THEMES[theme](s, n)}</svg>`;
-  const wall = (RC_WALLS[room] || RC_WALLS.none)[n ? 1 : 0];
-  // Every light off: the room a little darker.
-  const dim = theme === "lights" && !(s.lamps || []).some((l) => l.on);
+  const svg = `<svg class="rc-scene" viewBox="200 0 230 80" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">${RC_THEMES[theme](s, n, room)}</svg>`;
+  const lit = (s.lamps || []).some((l) => l.on);
+  const own = { lights: lit ? RC_LIGHTS_WALL : RC_DIM_WALL, overview: RC_SKY, plugs: room === "none" ? RC_PLUGS_WALL : null }[theme];
   return {
-    wall: dim ? `color-mix(in srgb, ${wall} ${n ? 82 : 94}%, #000)` : wall,
+    wall: rcWall(own || RC_WALLS[room] || RC_WALLS.none, n),
     floor: theme === "overview" ? "lawn" : theme === "lights" ? "parquet" : rcFloorOf(room),
     svg,
   };
 };
 
+
+// The picture fades in right of the header's text, whatever its length and the card's width: --sf0 and --sf1 are where
+// the fade starts and ends in the picture. `limit`: the share of the picture the text may cover at most.
+const fitScene = (root, text, limit) => {
+  const banner = root?.querySelector?.(".banner");
+  const box = banner?.querySelector?.(".rc-scene")?.getBoundingClientRect?.();
+  if (!box?.width || !banner.style?.setProperty) return;
+  let end = 0;
+  for (const n of banner.querySelectorAll(text)) {
+    const range = document.createRange();
+    range.selectNodeContents(n);
+    end = Math.max(end, Math.min(n.getBoundingClientRect().right, range.getBoundingClientRect().right));
+  }
+  const from = Math.round(Math.min(Math.max(end - box.left - 4, 0), box.width * limit));
+  banner.style.setProperty("--sf0", `${from}px`);
+  banner.style.setProperty("--sf1", `${from + Math.round(box.width * 0.15)}px`);
+};
+
 // ── Styles ───────────────────────────────────────────────────────────────────
 // The banner sits edge to edge at the top of the card (over the card's 12 px padding), 90 px high on the full and the
-// mini cards. The scene is 200 × 80 at the right (at most 54 % of the card, none under 300 px), over the 10 px floor.
+// mini cards. The scene is 230 × 80 at the right (75 % of it up to 340 px, none under 300 px), over the 10 px floor.
 const RC_BANNER_STYLES = `
   .banner { position: relative; height: 90px; margin: -12px -12px 0; overflow: hidden; color: #1d2733;
             --rc-sub: #4a5a6c; --rc-scene-w: min(200px, 54%); }
   .banner.night { color: #fff; --rc-sub: rgba(255,255,255,.78); }
   .banner:not(:has(~ :not([hidden]))) { margin-bottom: -12px; }
-  .rc-scene { position: absolute; right: 0; bottom: 10px; height: 80px; width: var(--rc-scene-w); }
+  /* --rc-scene-w is the width the text leaves the scene, which fades in after it; --k its scale. */
+  .rc-scene { position: absolute; right: 0; bottom: 10px; width: calc(230px * var(--k, 1)); height: calc(80px * var(--k, 1)); overflow: hidden;
+              -webkit-mask-image: linear-gradient(90deg, transparent var(--sf0, 0px), #000 var(--sf1, 34px), #000 calc(100% - var(--sf2, 0px)), transparent); mask-image: linear-gradient(90deg, transparent var(--sf0, 0px), #000 var(--sf1, 34px), #000 calc(100% - var(--sf2, 0px)), transparent); }
   /* A photo of the room (picture, #131) in place of the scene: the whole banner, a scrim under the title at the left. */
   .rc-photo { position: absolute; inset: 0; background-size: cover; background-position: center; background-repeat: no-repeat; }
   .rc-scrim { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8,12,18,.66) 0, rgba(8,12,18,.42) 45%, rgba(8,12,18,.1) 85%); }
   .banner.photo .head { bottom: 0; padding-right: 40px; }
   .banner .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 10px; }
-  .g-parquet { background: repeating-linear-gradient(90deg, #c99a6b 0 38px, #b98a5c 38px 40px); box-shadow: inset 0 2px 0 #a97c50; }
-  .night .g-parquet { background: repeating-linear-gradient(90deg, #4a3a2c 0 38px, #3e3024 38px 40px); box-shadow: inset 0 2px 0 #5c4836; }
-  .g-tiles { background: repeating-linear-gradient(90deg, #d9dfe3 0 18px, #c6cdd2 18px 19px); box-shadow: inset 0 2px 0 #b8c0c6; }
-  .night .g-tiles { background: repeating-linear-gradient(90deg, #3a4250 0 18px, #2e3542 18px 19px); box-shadow: inset 0 2px 0 #4a5262; }
-  .g-concrete { background: #9aa1a9; box-shadow: inset 0 2px 0 #b5bbc2; }
-  .night .g-concrete { background: #2c323b; box-shadow: inset 0 2px 0 #3a414c; }
-  .g-lawn { background: repeating-linear-gradient(90deg, #5aa83d 0 22px, #6cbb4c 22px 44px); }
-  .night .g-lawn { background: repeating-linear-gradient(90deg, #1f4a2a 0 22px, #245433 22px 44px); }
+  .g-parquet { background: linear-gradient(#b98a5c, #b98a5c) 0 0 / 100% 1px no-repeat, repeating-linear-gradient(90deg, #dcb077 0 40px, #c79a5f 40px 41px); }
+  .night .g-parquet { background: linear-gradient(#6b5335, #6b5335) 0 0 / 100% 1px no-repeat, repeating-linear-gradient(90deg, #5b4630 0 40px, #4a3825 40px 41px); }
+  .g-tiles { background: linear-gradient(#a3afb9, #a3afb9) 0 0 / 100% 1px no-repeat, repeating-linear-gradient(90deg, #aeb9c2 0 1px, #cbd3da 1px 20px); }
+  .night .g-tiles { background: linear-gradient(#5a6574, #5a6574) 0 0 / 100% 1px no-repeat, repeating-linear-gradient(90deg, #333d4a 0 1px, #434e5c 1px 20px); }
+  .g-concrete { background: linear-gradient(#8b939c, #8b939c) 0 0 / 100% 1px no-repeat, repeating-linear-gradient(90deg, #8b939c 0 1px, #a6adb5 1px 108px); }
+  .night .g-concrete { background: linear-gradient(#4a525d, #4a525d) 0 0 / 100% 1px no-repeat, repeating-linear-gradient(90deg, #242a32 0 1px, #363d47 1px 108px); }
+  .g-lawn { background: repeating-linear-gradient(90deg, #6fbf4b 0 22px, #5fb03e 22px 44px); }
+  .night .g-lawn { background: repeating-linear-gradient(90deg, #2a5f3d 0 22px, #245433 22px 44px); }
   /* The text: the round icon (its colour is the card's status), the title and the status, on the wall at the left. */
   .banner .head { position: absolute; z-index: 1; left: 0; top: 0; right: 0; bottom: 10px; box-sizing: border-box;
                   padding: 6px calc(var(--rc-scene-w) + 4px) 6px 12px; display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -483,7 +457,7 @@ const RC_BANNER_STYLES = `
   .banner.night .zoom { color: #fff; background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
   .banner .zoom:hover { color: #33506b; background: rgba(255,255,255,.75); }
   .banner.night .zoom:hover { color: #fff; background: rgba(255,255,255,.22); }
-  .banner:has(.zoom) .rc-scene { right: 30px; }
+  .banner:has(.zoom) .rc-scene { right: 26px; --sf2: 14px; }
   .banner:has(.zoom) .head { padding-right: calc(var(--rc-scene-w) + 34px); }
   .banner .head.head { flex-wrap: nowrap; gap: 10px; }
   .banner .head::after { content: none; }
@@ -491,6 +465,7 @@ const RC_BANNER_STYLES = `
   /* Chips on the wall (the overviews' counters): a light glass behind them. */
   .banner .chip { background: rgba(255,255,255,.6); }
   .banner.night .chip { background: rgba(10,20,40,.45); }
+  @container (max-width: 340px) { .banner { --k: .75; } }
   /* A narrow card: no room for the scene beside the text, the wall and the floor stay. */
   @container (max-width: 300px) { .rc-scene { display: none; } .banner, .banner:has(.hchips) { --rc-scene-w: 30px; } .banner:has(.zoom) .head { padding-right: 34px; } }
   ha-card > .banner + .grid, ha-card > .banner + .rs { margin-top: 10px; }
@@ -500,7 +475,7 @@ const RC_BANNER_STYLES = `
   .rc-scene .sc-g1 { animation-delay: -1s; } .rc-scene .sc-g2 { animation-delay: -2s; }
   .rc-scene .sc-glow2 { animation: sc-glow2 4s ease-in-out infinite; }
   .rc-scene .sc-breeze path, .rc-scene .sc-haze { animation: sc-wave 3s ease-in-out infinite; }
-  .rc-scene .sc-pir { opacity: .14; animation: sc-pir 2s ease-in-out infinite; }
+  .rc-scene .sc-pir { opacity: .18; animation: sc-pir 2s ease-in-out infinite; }
   .rc-scene .sc-snow { animation: sc-snow 2.4s linear infinite; }
   .rc-scene .sc-pp { animation: sc-float 6s ease-in-out infinite; }
   .rc-scene .sc-p1 { animation-delay: -1.5s; } .rc-scene .sc-p2 { animation-delay: -3s; } .rc-scene .sc-p3 { animation-delay: -4.5s; }
@@ -521,7 +496,7 @@ const RC_BANNER_STYLES = `
   @keyframes sc-glow { 50% { transform: scale(1.08); opacity: .36; } }
   @keyframes sc-glow2 { 50% { opacity: .2; } }
   @keyframes sc-wave { 50% { transform: translateX(-6px); } }
-  @keyframes sc-pir { 0%, 100% { opacity: .06; } 50% { opacity: .18; } }
+  @keyframes sc-pir { 0%, 100% { opacity: .1; } 50% { opacity: .24; } }
   @keyframes sc-snow { from { transform: translateY(-4px); } to { transform: translateY(4px); } }
   @keyframes sc-float { 50% { transform: translate(-6px, -4px); } }
   @keyframes sc-sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.19.0 - 2026-12-22
+
+### Features
+- The illustrated headers of every card are redrawn, day and night: the room's real furniture instead of silhouettes on the Room and Environment cards, wallpaper or tiles on the walls, a view through the window.
+- **Lights**: the pendant lamps hang over a dining table, in the lights' colours. **Plugs**: a screen, a lamp and a coffee maker work when their plug is on. **Overview**: the cutaway house stands in its garden, its rooms furnished. **Sensors**: a panelled door, a window that opens, someone walking in.
+- Every state stays drawn: roller shutter, radiator or heat pump, contacts, presence, comfort colours, snow, mist, heat and stale air.
+- The picture fades in right of the text, whatever the length of the title and the width of the card.
+
 ## 2.18.1 - 2026-12-22
 
 ### Fixes

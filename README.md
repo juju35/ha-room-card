@@ -290,9 +290,9 @@ The Sensors, Lights, Plugs and Environment cards share these options; each card 
 | `only_on` | ❌ | `false` | Lights and Plugs cards: show only what is on (and unavailable entities) |
 | `hide_when_off` | ❌ | `false` | Lights and Plugs cards: hide the whole card when everything is off |
 | `all_off_button` | ❌ | Lights `true`, Plugs `false` | Lights and Plugs cards: the status pill turns everything of the card off when tapped (off by default on Plugs: a plug may feed a camera or a network switch) |
-| `illustration` | ❌ | `true` | Animated illustrated header (90 px, also on the mini cards): the title and status on the left, a picture of the card's theme drawn from its entities on the right, over a 10 px floor strip. `false` keeps the classic header |
+| `illustration` | ❌ | `true` | Animated illustrated header (90 px, also on the mini cards): the title and status on the left, a picture of the card's theme drawn from its entities on the right, fading in after the text, over a 10 px floor strip. `false` keeps the classic header |
 | `illustration_theme` | ❌ | `auto` | `auto` (follows the Home Assistant theme: night with a dark theme, day with a light theme), `day` or `night` |
-| `room_type` | ❌ | `auto` | Sensors, Plugs and Environment cards: the room of the picture (wall colour, furniture silhouette, floor: tiles, concrete or parquet) — `living`, `bedroom`, `kids`, `kitchen`, `dining`, `bathroom`, `toilets`, `hallway`, `entry`, `office`, `laundry`, `garage`, or `none` for the card's theme alone; `auto` guesses it from the area's name or icon. The Lights card keeps the light theme alone |
+| `room_type` | ❌ | `auto` | Sensors, Plugs and Environment cards: the room of the picture (wall, floor: tiles, concrete or parquet, and the furniture on the Environment card) — `living`, `bedroom`, `kids`, `kitchen`, `dining`, `bathroom`, `toilets`, `hallway`, `entry`, `office`, `laundry`, `garage`, or `none` for the card's theme alone; `auto` guesses it from the area's name or icon. The Lights card keeps the light theme alone |
 | `language` | ❌ | Auto | Force language: `en`, `fr`, `de`, `es`, `sr`, `sr-Latn`, `it`, `nl`, `pt`, `pl`, `ro`, `da`, `sv`, `bg`, `ru`, `uk`, `hu`, `sk`, `cs`, `sl`, `lv` or `el` (auto-detects from HA settings); also on the Overview card |
 
 \* `area`, `include` or `entities` is required.
