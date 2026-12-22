@@ -38,7 +38,7 @@ test("rcMatchSensor keeps camera detections, without pets, with vehicles only ou
 });
 
 test("rcIsOutdoor tells outdoor rooms by name", () => {
-  for (const name of ["Jardin", "Terrasse", "Extérieur", "Allée", "Garden", "Driveway"]) assert.equal(rc.rcIsOutdoor({ name }), true, name);
+  for (const name of ["Jardin", "Terrasse", "Loggia", "Extérieur", "Allée", "Garden", "Driveway"]) assert.equal(rc.rcIsOutdoor({ name }), true, name);
   for (const name of ["Séjour", "Chambre Léa", "Cuisine"]) assert.equal(rc.rcIsOutdoor({ name }), false, name);
   assert.equal(rc.rcIsOutdoor(undefined), false);
 });

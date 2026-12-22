@@ -292,7 +292,7 @@ The Sensors, Lights, Plugs and Environment cards share these options; each card 
 | `all_off_button` | ❌ | Lights `true`, Plugs `false` | Lights and Plugs cards: the status pill turns everything of the card off when tapped (off by default on Plugs: a plug may feed a camera or a network switch) |
 | `illustration` | ❌ | `true` | Animated illustrated header (90 px, also on the mini cards): the title and status on the left, a picture of the card's theme drawn from its entities on the right, fading in after the text, over a 10 px floor strip. `false` keeps the classic header |
 | `illustration_theme` | ❌ | `auto` | `auto` (follows the Home Assistant theme: night with a dark theme, day with a light theme), `day` or `night` |
-| `room_type` | ❌ | `auto` | Sensors, Plugs and Environment cards: the room of the picture (wall, floor: tiles, terracotta, concrete or parquet, and the furniture on the Environment card) — `living`, `bedroom`, `kids`, `kitchen`, `dining`, `bathroom`, `toilets`, `hallway`, `entry`, `office`, `laundry`, `loggia`, `garage`, or `none` for the card's theme alone; `auto` guesses it from the area's name or icon. The Lights card keeps the light theme alone |
+| `room_type` | ❌ | `auto` | Sensors, Plugs and Environment cards: the room of the picture (wall, floor: tiles, deck, concrete or parquet, and the furniture on the Environment card) — `living`, `bedroom`, `kids`, `kitchen`, `dining`, `bathroom`, `toilets`, `hallway`, `entry`, `office`, `laundry`, `loggia`, `garage`, or `none` for the card's theme alone; `auto` guesses it from the area's name or icon. The Lights card keeps the light theme alone |
 | `language` | ❌ | Auto | Force language: `en`, `fr`, `de`, `es`, `sr`, `sr-Latn`, `it`, `nl`, `pt`, `pl`, `ro`, `da`, `sv`, `bg`, `ru`, `uk`, `hu`, `sk`, `cs`, `sl`, `lv` or `el` (auto-detects from HA settings); also on the Overview card |
 
 \* `area`, `include` or `entities` is required.
@@ -774,7 +774,7 @@ Each kind has four limits — alert low, warning low, warning high, alert high �
 
 A temperature sensor in °F gets the default limits converted; a cool room (warning low band) is information, not a warning.
 
-**Outdoor areas.** In an area whose name says it is outside (*Terrasse*, *Jardin*, *Balcon*, *Patio*, *Extérieur*, *Terrace*, *Garden*, *Balcony*, *Outdoor*…), temperature, humidity and noise are information only — the weather and the street, not a comfort issue: they never tint the card nor make the room one to check. Set `thresholds` for them (on the card, or per room on the overview) to bring the levels back.
+**Outdoor areas.** In an area whose name says it is outside (*Terrasse*, *Loggia*, *Jardin*, *Balcon*, *Patio*, *Extérieur*, *Terrace*, *Garden*, *Balcony*, *Outdoor*…), temperature, humidity and noise are information only — the weather and the street, not a comfort issue: they never tint the card nor make the room one to check. Set `thresholds` for them (on the card, or per room on the overview) to bring the levels back.
 
 **Wet rooms.** In a room whose name says it is a bathroom, a shower room or a laundry (*Salle de bain*, *Salle d'eau*, *Douche*, *Buanderie*, *Bathroom*, *Shower*, *Laundry*), humidity defaults to `[25, 35, 70, 80]`: 61 % after a shower is fine there. Your own `humidity` thresholds always win.
 

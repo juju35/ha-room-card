@@ -3,7 +3,8 @@
 ## 2.20.0 - 2026-12-22
 
 ### Features
-- **Environment, Room, Sensors, Plugs** and their mini cards: a new room type, the loggia (`room_type: loggia`, also in the visual editor), guessed from the area's name or its balcony icon: two arches over the roofs, a flower box, a bistro table and a terracotta floor, day and night.
+- **Environment, Room, Sensors, Plugs** and their mini cards: a new room type, the loggia (`room_type: loggia`, also in the visual editor), guessed from the area's name or its balcony icon: white pillars, a wooden ceiling with string lights, a railing over the hills, an armchair and a deck, day and night, like the loggia of the dashboard header.
+- An area named *Loggia* is an outdoor one, like a terrace: its temperature, humidity and noise are information only on the Environment cards (set `thresholds` to bring the levels back), and camera vehicle detections count on the Sensors cards.
 
 ## 2.19.0 - 2026-12-22
 

@@ -419,6 +419,9 @@ test("outdoors, temperature, humidity and noise are information only, unless thr
   // The status pill (the tiles' tooltips may still say "Frais" or "Bruyant", as information).
   const pill = head(card).match(/<button class="pill"[^>]*>\s*<span class="pt">([^<]*)/)[1].trim();
   assert.equal(pill, "Aérer");
+  hass.areas.living_room.name = "Loggia";
+  assert.equal(of(render({}, hass), "temperature").sev, "ok", "a loggia is outdoors");
+  hass.areas.living_room.name = "Terrasse";
   // The user's own thresholds still apply outdoors.
   assert.equal(of(render({ thresholds: { temperature: [5, 10, 30, 35] } }, hass), "temperature").sev, "ok");
   assert.equal(of(render({ thresholds: { temperature: [16, 18, 30, 35] } }, hass), "temperature").sev, "warn");
