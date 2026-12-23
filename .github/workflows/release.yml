@@ -1,13 +1,10 @@
 name: Release
 
-# On push to main, a release follows only a feat or fix commit (the squash-merge title, e.g.
-# `fix: … (1.4.1) (#12)`) whose version has no tag yet; ci/docs/test/chore/refactor merges publish nothing.
-# Run it by hand (Actions -> Release -> Run workflow, or `gh workflow run release.yml`) to publish other
-# bumps. The notes gather the CHANGELOG.md sections of every version since the previous tag, and the
+# Releases are started by hand only (Actions -> Release -> Run workflow, or `gh workflow run release.yml`): no merge
+# publishes one, a feat or a fix included. The version of main is published when it has no tag yet.
+# The notes gather the CHANGELOG.md sections of every version since the previous tag, and the
 # release only follows a commit on which Lint, Validate and HACS Validation pass.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -19,19 +16,16 @@ concurrency:
 
 jobs:
   lint:
-    if: ${{ github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'feat') || startsWith(github.event.head_commit.message, 'fix') }}
     uses: ./.github/workflows/lint.yml
     permissions:
       contents: read
 
   validate:
-    if: ${{ github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'feat') || startsWith(github.event.head_commit.message, 'fix') }}
     uses: ./.github/workflows/validate.yml
     permissions:
       contents: read
 
   hacs:
-    if: ${{ github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'feat') || startsWith(github.event.head_commit.message, 'fix') }}
     uses: ./.github/workflows/hacs.yml
     permissions:
       contents: read
