@@ -172,6 +172,7 @@ Replace the dashboard URL prefix with yours (for example `/lovelace`). The last 
 - Optional power button on the status pill to turn every plug of the room off (`all_off_button`, off by default: a plug may feed a camera or a network switch)
 - Protect critical plugs (the router, a fridge): `locked` plugs, or every plug with `read_only`, keep their state and power draw but cannot be switched from the card — a tap opens their details, and the power button leaves them on (`locked` takes entity IDs, `{entity}` items or a single ID)
 - Plugs found by device class `outlet`, or by a name that says so (*Prise Terrasse*, *Desk Plug*); switches driving a light are left to [room-lights-card](#lights)
+- The SONOFF BASIC-ZB1GSP relay is found by its model, whatever its name ([#189](https://github.com/juju35/ha-room-card/issues/189)): its main switch and its power sensor, not its settings
 - Clean names: the `Prise` / `Plug` prefix or suffix and the area name are removed (*Prise Machine à café* → *Machine à café*)
 - Show only the plugs that are on (`only_on`), or hide the whole card when everything is off (`hide_when_off`)
 - Tap the title to open a dashboard (`navigation_path`)
@@ -232,6 +233,7 @@ The cards read the entities Home Assistant gives them, whatever the integration:
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/images/hue.png" alt="" width="16"> [Philips Hue](https://www.home-assistant.io/integrations/hue/) | Lights card: the Hue scenes of the room, found by their Hue room (`group_name`) when they have no area; a dynamic scene starts with its colours moving (`hue.activate_scene`) |
 | [IKEA TRÅDFRI](https://www.home-assistant.io/integrations/tradfri/) | Lights card: its lights, colours and brightness, as any `light` entity |
+| [Zigbee2MQTT](https://www.home-assistant.io/integrations/mqtt/), [ZHA](https://www.home-assistant.io/integrations/zha/) | Plugs card: the SONOFF BASIC-ZB1GSP relay, found by its model, with its power draw |
 
 ## Prerequisites
 
@@ -1085,7 +1087,7 @@ The card goes through every entity with an area (set on the entity or on its dev
 - **Sensors**: `binary_sensor` with device class `door`, `window`, `opening` or `garage_door`
 - **Presence**: `binary_sensor` with device class `occupancy`, `presence` or `motion`, camera detections included except pets, and vehicles outside the outdoor rooms
 - **Lights**: every `light` except light groups, and every `switch` whose name contains *lumière*, *lampe*, *lamp*, *light*, *veilleuse* or *guirlande*
-- **Plugs**: every other `switch` with device class `outlet`, or whose name contains *prise*, *multiprise*, *plug*, *outlet* or *socket*, with the power sensor of the same device
+- **Plugs**: every other `switch` with device class `outlet`, or whose name contains *prise*, *multiprise*, *plug*, *outlet* or *socket*, or driven by a SONOFF BASIC-ZB1GSP, with the power sensor of the same device
 
 Hidden entities are skipped, and so are the configuration and diagnostic entities of lights and plugs (an indicator LED, say); door, window and presence sensors count whatever their entity category, like on the Sensors card. A room is shown when it has at least one of them, a cover, a climate entity (both shown as indicators) or a temperature / humidity reading — or when it is listed under `rooms` ([#168](https://github.com/juju35/ha-room-card/issues/168)). A room's `include` adds entities the discovery misses (no area, no recognised device class), counted in that room only.
 
@@ -1109,7 +1111,7 @@ Lights that are on come first, then by name. A tap calls `homeassistant.toggle`;
 
 ### Plugs
 
-The card keeps every `switch` of the area (the area set on the entity, or on its device) whose device class is `outlet`, or whose name contains *prise*, *multiprise*, *plug*, *outlet* or *socket* as a word. Hidden entities and configuration or diagnostic entities are skipped, and so are switches whose name says they drive a light (*lumière*, *lampe*, *lamp*, *light*, *veilleuse*, *guirlande*): those belong to [room-lights-card](#lights).
+The card keeps every `switch` of the area (the area set on the entity, or on its device) whose device class is `outlet`, or whose name contains *prise*, *multiprise*, *plug*, *outlet* or *socket* as a word. A SONOFF BASIC-ZB1GSP (Zigbee2MQTT or ZHA) is recognised by the model of its device. Hidden entities and configuration or diagnostic entities are skipped, and so are switches whose name says they drive a light (*lumière*, *lampe*, *lamp*, *light*, *veilleuse*, *guirlande*): those belong to [room-lights-card](#lights).
 
 The power draw comes from the first sensor of the same device with the `power` device class (W or kW), or from the `power` sensor set on the entity. Plugs that are on come first, the most power-hungry first, then by name. A tap calls `homeassistant.toggle`, a hold opens the more-info dialog, and the pill calls `homeassistant.turn_off` on the plugs of the card that are on when `all_off_button` is set.
 
