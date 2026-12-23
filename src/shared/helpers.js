@@ -122,6 +122,9 @@ export const rcBindFold = (card, head, opts) => {
   );
 };
 
+// A list option also given as a single item: `groups: {…}`, `entities: switch.a`.
+export const rcList = (v) => (Array.isArray(v) ? v : v == null || v === "" ? [] : [v]);
+
 // The entity IDs of a `locked` option (#170): a list of IDs or `{entity}` items, or a single ID; anything else, none.
 export const rcLockedIds = (v) =>
-  (Array.isArray(v) ? v : v == null ? [] : [v]).map((e) => (typeof e === "string" ? e : e?.entity)).filter((id) => typeof id === "string" && id);
+  rcList(v).map((e) => (typeof e === "string" ? e : e?.entity)).filter((id) => typeof id === "string" && id);

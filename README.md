@@ -174,6 +174,7 @@ Replace the dashboard URL prefix with yours (for example `/lovelace`). The last 
 - Plugs found by device class `outlet`, or by a name that says so (*Prise Terrasse*, *Desk Plug*); switches driving a light are left to [room-lights-card](#lights)
 - The SONOFF BASIC-ZB1GSP relay is found by its model, whatever its name ([#189](https://github.com/juju35/ha-room-card/issues/189)): its main switch and its power sensor, not its settings
 - Clean names: the `Prise` / `Plug` prefix or suffix and the area name are removed (*Prise Machine à café* → *Machine à café*)
+- **Groups** of plugs that go together ([#188](https://github.com/juju35/ha-room-card/issues/188)), from the `groups` option or from Home Assistant's `switch` groups: one tile with how many are on and their power draw together, a tap switches them all, a chevron unfolds them one by one; a `locked` plug of the group is never switched
 - Show only the plugs that are on (`only_on`), or hide the whole card when everything is off (`hide_when_off`)
 - Tap the title to open a dashboard (`navigation_path`)
 - Automatic discovery from the area, or an explicit list with name, icon and power sensor overrides
@@ -186,8 +187,9 @@ Replace the dashboard URL prefix with yours (for example `/lovelace`). The last 
 - With `all_off_button: true`, the status doubles as a power button turning every plug of the room off (off by default, like the Plugs card)
 - On the second line, a pill with its name and power draw for each plug that is on (*Coffee Machine 1.2 kW*), the icon alone for the others (`only_on` hides them)
 - **Zoom** button (top right) switches the card to the full [Plugs card](#plugs) and back, as does a click anywhere else (`zoom: false` removes it)
-- Same discovery and options as the Plugs card: `only_on`, `hide_when_off`, `show_power`, `overload_power`, `include` / `exclude`, `locked` / `read_only`, `navigation_path`
-- Tap a plug to open its details and history
+- Same discovery and options as the Plugs card: `only_on`, `hide_when_off`, `show_power`, `overload_power`, `include` / `exclude`, `locked` / `read_only`, `groups`, `navigation_path`
+- A group of plugs is one pill, with how many are on and their power draw (*TV 2/4 · 120 W*)
+- Tap a plug to open its details and history; a group of the `groups` option unfolds in the full card
 
 ### Environment
 
@@ -450,6 +452,8 @@ In addition to the [common options](#common-options) (`area`, `include`, `title`
 | `confirm_unlock` | ❌ | `false` | Locks section: unlock on a second tap within 3 s, as opening the latch always does |
 | `locked` | ❌ | — | Plugs that cannot be switched from the card, their state and power draw still shown, as on the [Plugs card](#plugs); one listed in `custom_entities` shows its state in the More section, with no toggle (YAML only, [#170](https://github.com/juju35/ha-room-card/issues/170)) |
 | `read_only` | ❌ | `false` | Plugs section: no plug can be switched from the card (YAML only) |
+| `groups` | ❌ | — | Plugs section: plugs shown and switched as one, as on the [Plugs card](#groups-of-plugs) (YAML only, [#188](https://github.com/juju35/ha-room-card/issues/188)) |
+| `show_members` | ❌ | `true` | Plugs section: the chevron unfolding the plugs of each group (YAML only) |
 | `indicators` | ❌ | — | Your own indicators, each `{entity, icon, color, label, state, state_not, above, below, show_state}`: shown while the entity is active (on, open, playing, heat… — or while `state` / `state_not` / `above` / `below` say so), coloured `red`, `orange`, `yellow`, `green`, `blue`, `purple`, `grey` or any CSS colour, with its state as text when `show_state: true` (YAML only) |
 
 `include` items go to the section of their kind: a `light`, or a `switch` named like a light, to Lights; any other `switch` to Plugs; a `binary_sensor` or an `input_boolean` to Sensors; a `sensor` reading (temperature, humidity…) to the environment line, a power `sensor` counts in the room's power draw, without a tile; any other `sensor` (a template's text state, say) to Sensors, which shows its state as it is (the visual editor offers the readings and the sensors with no unit); a `lock` to Locks, a `climate` to Climate, a `cover` to Covers, a `media_player` to Media. Each section follows the options of its own card at their defaults (the Lights pill turns the lights off, the Plugs pill does not).
@@ -699,15 +703,39 @@ entities:
   - switch.coffee_machine_plug
 ```
 
+#### Groups of plugs
+
+```yaml
+type: custom:room-switch-card
+area: living_room
+groups:
+  - name: TV
+    icon: mdi:television
+    entities:
+      - switch.tv_plug
+      - switch.set_top_box_plug
+      - switch.home_cinema_plug
+  - entity: switch.desk_group   # a Home Assistant switch group, renamed
+    name: Desk
+locked:
+  - switch.set_top_box_plug
+```
+
+A Home Assistant `switch` group (Settings → Helpers → Group) of the area is found by itself when its name says it is a plug or when all its members are plugs; add any other one with `include`, or list it under `groups` to change its name or icon.
+
+A tap turns the group off as soon as one of its plugs is on, and on when they are all off. The members are switched one by one, never through the Home Assistant group, so that `locked` plugs stay as they are. A plug of a group has no tile of its own outside it, and counts once in the header, whatever the groups it is in.
+
 #### Options reference
 
 In addition to the [common options](#common-options):
 
 | Option | Required | Default | Description |
 |---|---|---|---|
+| `groups` | ❌ | — | Plugs shown and switched as one: a list of `{name, icon, entities}`, each entity an ID or `{entity, name, icon, power}` from any room, or `{entity, name, icon}` for a Home Assistant `switch` group (YAML only, [#188](https://github.com/juju35/ha-room-card/issues/188)) |
+| `show_members` | ❌ | `true` | The chevron unfolding the plugs of each group; `false` keeps the group's tile alone |
 | `show_power` | ❌ | `true` | Power draw of each plug and total in the header |
 | `overload_power` | ❌ | `3000` | Total power of the plugs (W) from which the header warns of an overload; `0` never warns |
-| `locked` | ❌ | — | Plugs that cannot be switched from the card (the router, a fridge, a camera): they keep their state and power draw, show a lock, a tap opens their details like a hold, and the `all_off_button` pill leaves them on ([#170](https://github.com/juju35/ha-room-card/issues/170)) |
+| `locked` | ❌ | — | Plugs that cannot be switched from the card (the router, a fridge, a camera): they keep their state and power draw, show a lock, a tap opens their details like a hold, and the `all_off_button` pill leaves them on ([#170](https://github.com/juju35/ha-room-card/issues/170)); a Home Assistant group listed here locks all its members |
 | `read_only` | ❌ | `false` | Every plug of the card is `locked`: the card only shows their state and power draw |
 
 From `overload_power` (3 kW by default) drawn by the plugs together, the header icon turns amber and the illustration's electrical panel shows an overload.
@@ -1046,6 +1074,12 @@ A climate that can cool (heat pump, A/C) is a split unit high on the wall, blowi
 | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/switch-mini-on.png" alt="Mini plugs on" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/switch-mini-off.png" alt="Mini all off" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/switch-mini-on-dark.png" alt="Mini plugs on dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/switch-mini-off-dark.png" alt="Mini all off dark" width="400"> |
 
+| Groups (`groups`) | One unfolded, a locked plug in it |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/switch-groups.png" alt="Groups of plugs" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/switch-groups-open.png" alt="Group unfolded" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/switch-groups-dark.png" alt="Groups of plugs dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/switch-groups-open-dark.png" alt="Group unfolded dark" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/switch-mini-groups.png" alt="Mini groups of plugs" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/switch-mini-groups-dark.png" alt="Mini groups of plugs dark" width="400"> |
+
 | Mini card zoomed in | |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/switch-mini-zoom.png" alt="Mini zoomed in" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/switch-mini-zoom-dark.png" alt="Mini zoomed in dark" width="400"> |
@@ -1088,6 +1122,8 @@ The card goes through every entity with an area (set on the entity or on its dev
 - **Presence**: `binary_sensor` with device class `occupancy`, `presence` or `motion`, camera detections included except pets, and vehicles outside the outdoor rooms
 - **Lights**: every `light` except light groups, and every `switch` whose name contains *lumière*, *lampe*, *lamp*, *light*, *veilleuse* or *guirlande*
 - **Plugs**: every other `switch` with device class `outlet`, or whose name contains *prise*, *multiprise*, *plug*, *outlet* or *socket*, or driven by a SONOFF BASIC-ZB1GSP, with the power sensor of the same device
+
+A Home Assistant `switch` group of plugs is not counted itself: its members are, each once.
 
 Hidden entities are skipped, and so are the configuration and diagnostic entities of lights and plugs (an indicator LED, say); door, window and presence sensors count whatever their entity category, like on the Sensors card. A room is shown when it has at least one of them, a cover, a climate entity (both shown as indicators) or a temperature / humidity reading — or when it is listed under `rooms` ([#168](https://github.com/juju35/ha-room-card/issues/168)). A room's `include` adds entities the discovery misses (no area, no recognised device class), counted in that room only.
 

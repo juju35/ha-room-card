@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.24.0 - 2026-12-23
+
+### Features
+- **Plugs, Plugs mini and Room**: groups of plugs (#188), from the new `groups` option (`{name, icon, entities}`) or from Home Assistant's `switch` groups, recognised with their members. A group is one tile with how many of its plugs are on and their power draw together; a tap turns them all off when one is on, on otherwise; a chevron unfolds them, each switchable on its own (`show_members: false` leaves it out, also in the visual editor). On the mini card a group is one pill.
+- `locked` and `read_only` hold inside a group: its members are switched one by one, never through the Home Assistant group, and a locked plug is left as it is. A Home Assistant group listed in `locked` locks its members.
+- Each plug counts once in the header, the Room card and the Overview, whatever its groups: a `switch` group named like a plug no longer counts as one more plug next to its members.
+
 ## 2.23.0 - 2026-12-23
 
 ### Features

@@ -1,3 +1,5 @@
+import { rcLockedIds } from "./helpers.js";
+
 // ── Discovery rules ──────────────────────────────────────────────────────────
 // Smoke, carbon monoxide, gas and water leak detectors are left to ha-safety-card (safety-card, safety-overview-card).
 export const RC_OPENING_CLASSES = ["door", "window", "opening", "garage_door"];
@@ -51,10 +53,41 @@ export const rcMatchLight = (hass, id) => {
   if (id.startsWith("light.")) return !Array.isArray(st.attributes.entity_id);
   return id.startsWith("switch.") && rcIsLightSwitch(st) && !(rcIsPlugModel(hass, id) && RC_PLUG_SETTING.test(id));
 };
-// Plugs card: switches that are plugs, configuration and diagnostic entities excepted.
+// The switches of a `switch` group (Home Assistant's Group helper, #188), those of a group inside it included, each
+// once; null for a switch that is no group. Home Assistant drops the list while every member is unavailable: the last
+// one seen is used then, or an empty one when there is none yet.
+const RC_GROUP_MEMBERS = new Map();
+export const rcSwitchMembers = (hass, id, seen = new Set()) => {
+  const st = id?.startsWith("switch.") ? hass.states[id] : null;
+  if (!st) return null;
+  let list = st.attributes.entity_id;
+  if (Array.isArray(list)) RC_GROUP_MEMBERS.set(id, list);
+  else if (st.state === "unavailable" && hass.entities?.[id]?.platform === "group") list = RC_GROUP_MEMBERS.get(id) || [];
+  else return null;
+  seen.add(id);
+  const out = [];
+  for (const m of list) {
+    if (typeof m !== "string" || !m.startsWith("switch.") || seen.has(m)) continue;
+    const inner = rcSwitchMembers(hass, m, seen);
+    seen.add(m);
+    out.push(...(inner ?? [m]));
+  }
+  return out;
+};
+// A `switch` group of plugs: named like one, or whose members are all plugs. A group named like a light is one.
+export const rcMatchPlugGroup = (hass, id) => {
+  const members = rcSwitchMembers(hass, id)?.filter((m) => hass.states[m]);
+  const st = hass.states[id];
+  if (!members || (!members.length && st.state !== "unavailable") || hass.entities?.[id]?.entity_category || rcIsLightSwitch(st)) return false;
+  return rcIsPlug(st) || (members.length > 0 && members.every((m) => rcMatchPlug(hass, m)));
+};
+// The plugs of a `locked` option (#170), a group listed there standing for its members.
+export const rcLockedPlugs = (hass, v) => rcLockedIds(v).flatMap((id) => [id, ...(rcSwitchMembers(hass, id) || [])]);
+// Plugs card: switches that are plugs, configuration and diagnostic entities excepted, groups too (rcMatchPlugGroup).
 export const rcMatchPlug = (hass, id) => {
   const st = hass.states[id];
   if (!st || !id.startsWith("switch.") || hass.entities?.[id]?.entity_category) return false;
+  if (rcSwitchMembers(hass, id)) return false;
   const known = rcIsPlugModel(hass, id);
   if (known && RC_PLUG_SETTING.test(id)) return false;
   return rcIsPlug(st) || (known && !rcIsLightSwitch(st));
