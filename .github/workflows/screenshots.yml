@@ -35,25 +35,19 @@ jobs:
     defaults:
       run:
         shell: bash
+    outputs:
+      changed: ${{ steps.refreshed.outputs.changed }}
+      sha: ${{ steps.refreshed.outputs.sha }}
     steps:
-      # Same-repo PRs only (fork and Dependabot runs get no Actions secrets): they are the ones pushed back to.
-      - name: App token
-        id: app-token
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-        with:
-          app-id: ${{ secrets.APP_ID }}
-          private-key: ${{ secrets.APP_PRIVATE_KEY }}
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # The checkout keeps this token for the push below: the App's push triggers the PR checks.
-          token: ${{ steps.app-token.outputs.token || github.token }}
+          persist-credentials: false
           # Fork PR branches do not exist in this repository: only check out the
           # head branch for same-repo PRs (where screenshots get pushed back).
           # Everything else keeps the default ref — for a fork PR that is the merge
           # ref, which github.ref_name ("N/merge") does not resolve to.
           ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref || '' }}
-      # The workspace is owned by another user than the container's root: let git work in it (commit step).
+      # The workspace is owned by another user than the container's root: let git work in it.
       - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - run: npm ci
       # Download the browser binary (no apt here) separately from its system libraries, so the apt work all sits in
@@ -84,25 +78,75 @@ jobs:
             echo "::error::screenshots failed: $(tail -c 1200 /tmp/screenshots.log | tr -d '\r' | tr '\n' ' ')"
             exit 1
           }
-      - name: Commit refreshed screenshots
-        if: steps.app-token.outputs.token != ''
-        env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
-          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+      # This job runs the pull request's code and its packages: it gets no token, and only hands its pictures over.
+      - name: Look for refreshed screenshots
+        id: refreshed
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
         run: |
           if [ -z "$(git status --porcelain screenshots)" ]; then
             echo "No screenshot changes."
             exit 0
           fi
-          BOT_ID="$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/users/${APP_SLUG}%5Bbot%5D" | grep -m1 -o '"id": *[0-9]*' | grep -o '[0-9]*$')"
-          git config user.name "${APP_SLUG}[bot]"
-          git config user.email "${BOT_ID}+${APP_SLUG}[bot]@users.noreply.github.com"
-          git add screenshots
-          git commit -m "chore: refresh screenshots"
-          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Hand them over to the commit job
+        if: steps.refreshed.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: refreshed-screenshots
+          path: screenshots/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
       - name: Upload screenshots (manual run)
         if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: screenshots
           path: screenshots/
+
+  # The App's token only exists here, limited to the contents: this job runs nothing from the pull request.
+  commit:
+    name: Commit screenshots
+    needs: screenshots
+    if: needs.screenshots.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: App token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          permission-contents: write
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The checkout keeps this token for the push below: the App's push triggers the PR checks.
+          token: ${{ steps.app-token.outputs.token }}
+          ref: ${{ github.head_ref }}
+      # The rendered folder replaces the committed one, so that a screenshot no longer rendered is removed too.
+      - run: rm -rf screenshots
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: refreshed-screenshots
+          path: screenshots
+      - name: Commit refreshed screenshots
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+          RENDERED_SHA: ${{ needs.screenshots.outputs.sha }}
+        run: |
+          if [ "$(git rev-parse HEAD)" != "$RENDERED_SHA" ]; then
+            echo "::notice::The branch moved since the render: its own run refreshes the screenshots."
+            exit 0
+          fi
+          git add -A screenshots
+          if git diff --cached --quiet; then
+            echo "No screenshot changes."
+            exit 0
+          fi
+          BOT_ID="$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/users/${APP_SLUG}%5Bbot%5D" | grep -m1 -o '"id": *[0-9]*' | grep -o '[0-9]*$')"
+          git config user.name "${APP_SLUG}[bot]"
+          git config user.email "${BOT_ID}+${APP_SLUG}[bot]@users.noreply.github.com"
+          git commit -m "chore: refresh screenshots"
+          git push
