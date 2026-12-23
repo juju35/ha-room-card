@@ -459,21 +459,53 @@ const rcSplit = (act, night) => {
 };
 const rcClimate = (c, night) => (!c ? "" : c.cool ? rcSplit(c.action, night) : rcRadiator(c.action === "heat", night));
 
+// The garage's door in place of the window (#193): a sectional door from the floor, raised by `pos` (0 closed – 100 open)
+// over the drive and the sky outside. The LED on its lintel: green closed, amber open, blinking blue while it moves, grey
+// when its position is unknown (`pos` null: drawn closed).
+const RC_DOOR = [368, 24, 48, 56];
+const rcDrive = (night) => {
+  const k = rcShade(night);
+  const sky = night
+    ? `<g fill="#fff" opacity=".85"><circle cx="377" cy="31" r=".7"/><circle cx="389" cy="36" r=".6"/><circle cx="397" cy="29" r=".7"/></g><circle cx="407" cy="34" r="3.6" fill="#f1ecd2"/>`
+    : `<circle cx="407" cy="34" r="7.5" fill="#ffdf70" opacity=".35"/><circle cx="407" cy="34" r="4" fill="#ffb400"/><path d="M379 38a3 3 0 0 1 .6 -5.9a4.2 4.2 0 0 1 8 -.6a3.3 3.3 0 0 1 1.4 6.5Z" fill="#fff"/>`;
+  const trees = [[374, 5], [412.5, 6]]
+    .map(([x, r]) => `<rect x="${x - 1}" y="56" width="2" height="9" fill="${k("#8a6038", "#4a3826")}"/><circle cx="${x}" cy="53" r="${r}" fill="${k("#5fae58", "#245a3e")}"/>`)
+    .join("");
+  return `<rect x="368" y="24" width="48" height="56" fill="${k("#b7dff8", "#1f3255")}"/>${sky}<path d="M368 62q12 -7 24 -2t24 -1V80H368Z" fill="${k("#98cc7c", "#23503f")}"/>${trees}<path d="M388 61h8L411 80H373Z" fill="${k("#c9cdd2", "#4a5462")}"/><path d="M392 63V80" stroke="${k("#fff", "#7b8797")}" stroke-dasharray="3 3"/>`;
+};
+const rcGarageDoor = ({ pos, moving }, night) => {
+  const k = rcShade(night);
+  const [x, y, w, h] = RC_DOOR;
+  const up = Math.round((h * Math.max(0, Math.min(100, pos ?? 0))) / 10) / 10;
+  const panels = [0, 1, 2, 3]
+    .map((i) => {
+      const top = y + i * 14;
+      const glass = i === 1 ? k("#bfe2f7", "#3c5678") : k("#eef1f4", "#7d899a");
+      return `<rect x="${x}" y="${top}" width="${w}" height="14" fill="${k("#fbfcfd", "#8b97a8")}" stroke="${k("#a9b4c0", "#4c5768")}" stroke-width=".8"/><path d="M${x + 3} ${top + 3}h18v8h-18ZM${x + 27} ${top + 3}h18v8h-18Z" fill="${glass}" stroke="${k("#b4bfca", "#566173")}" stroke-width=".7"/>`;
+    })
+    .join("");
+  const leaf = up < h ? `<g class="sc-gdoor" transform="translate(0 ${-up})">${panels}<path d="M${x} 79.2h${w}M388 75.5h8" stroke="#59636f" stroke-width="1.7"/></g>` : "";
+  const led = moving ? "#2f80ed" : pos == null ? "#a9b4c0" : pos > 0 ? "#ff9d1f" : "#2fb457";
+  return `<g class="sc-garage"><rect x="${x - 3.5}" y="${y - 5}" width="${w + 7}" height="${h + 5}" rx="1" fill="${k("#fff", "#717c8e")}" stroke="${k("#b9c5d1", "#4c5768")}" stroke-width=".7"/><svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${RC_DOOR.join(" ")}">${rcDrive(night)}${leaf}</svg><circle class="${moving ? "sc-blink" : ""}" cx="${x + 4}" cy="${y - 2.5}" r="1.7" fill="${led}"/></g>`;
+};
+
 // Room (the Room card): the whole room at once with its furniture — a pendant lamp lit in the colour of the first light on,
 // the window and its contact (open with any opening) behind its roller shutter, a wall plug whose cord carries current
 // when a plug is on, the heating or cooling, and the motion detector with someone walking in on a presence. A room with
 // no window (`windowless`, #140) leaves out the window, its contact, its breeze and its shutter, the rest unchanged.
+// A garage door (`garage`, #193) takes the window's place; a radiator then hangs on the wall over the car.
 const rcSceneRoom = (s, night, type) => {
   const k = rcShade(night);
   const plug = `<path d="M338.5 65V80" stroke="#33413a" stroke-width="2.2"/>${s.plug ? '<path class="sc-flow" d="M338.5 65V80" stroke="#ffc933" stroke-width="1.4"/>' : ""}${rcPlug(330, 48, k, s.plug ? "#2fb457" : "#a9b4c0", s.plug)}`;
-  const lamp = rcLamp(348, 15, !!s.lamp?.on, s.lamp?.color || RC_LAMP_COLORS[0], 0);
+  const lamp = rcLamp(s.garage ? 343 : 348, 15, !!s.lamp?.on, s.lamp?.color || RC_LAMP_COLORS[0], 0);
   // A sash cannot swing out behind a lowered shutter: the contact and the breeze tell the window is open.
   const lowered = s.shutter && s.shutter.pos != null && s.shutter.pos < 100;
-  const pane = s.windowless
-    ? ""
-    : `${rcWindow(376, 16, 30, 34, night, { open: s.window && !lowered })}${rcShutter(s.shutter?.pos, !!s.shutter?.moving, night)}${rcContact(367, 24, s.window)}${s.window ? rcBreeze(372, night) : ""}`;
+  const glazed = () =>
+    `${rcWindow(376, 16, 30, 34, night, { open: s.window && !lowered })}${rcShutter(s.shutter?.pos, !!s.shutter?.moving, night)}${rcContact(367, 24, s.window)}${s.window ? rcBreeze(372, night) : ""}`;
+  const pane = s.garage ? rcGarageDoor(s.garage, night) : s.windowless ? "" : glazed();
   const radiator = s.climate && !s.climate.cool;
-  return `${rcFurniture(type, night)}${pane}${rcClimate(s.climate, night)}${plug}${lamp}${rcMotion(s.motion, radiator ? 360 : 388)}`;
+  const heating = rcClimate(s.climate, night);
+  return `${rcFurniture(type, night)}${pane}${s.garage && radiator ? `<g transform="translate(70 -13) scale(.62)">${heating}</g>` : heating}${plug}${lamp}${rcMotion(s.motion, radiator && !s.garage ? 360 : 388)}`;
 };
 
 const RC_THEMES = { lights: rcSceneLights, sensors: rcSceneSensors, environment: rcSceneEnv, plugs: rcScenePlugs, overview: rcSceneHouse, room: rcSceneRoom };

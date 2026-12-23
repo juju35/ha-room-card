@@ -704,3 +704,84 @@ test("Lights and Room cards: `light_navigation_path` opens a dashboard on a tap,
   assert.deepEqual(taps({ "light.other": "/lights/other" }), [toggle, toggle, toggle, toggle]);
   assert.deepEqual(taps(undefined), [toggle, toggle, toggle, toggle]);
 });
+
+// #193: a garage shows its garage door in place of the window.
+test("Room card: a garage's door takes the window's place in the banner (#193)", () => {
+  const h = kitchen();
+  const add = (id, device_class, state, attributes = {}) => {
+    h.states[id] = { entity_id: id, state, attributes: { friendly_name: id, device_class, ...attributes } };
+    h.entities[id] = { area_id: "kitchen" };
+  };
+  const card = (config = {}) => room({ room_type: "garage", ...config }, h);
+  const opening = (config) => {
+    const { windowless, garage, shutter } = plain(card(config)._sceneState());
+    return { windowless, garage, shutter };
+  };
+  const window = { windowless: false, garage: null, shutter: null };
+  const none = { windowless: true, garage: null, shutter: null };
+  const door = (pos, moving = false) => ({ windowless: false, garage: { pos, moving }, shutter: null });
+  // No garage door in the room: its window stays, unless asked for (drawn closed, unknown).
+  assert.deepEqual(opening(), window);
+  assert.deepEqual(opening({ illustration_opening: "garage_door" }), door(null));
+  // A sensor alone: open or closed.
+  add("binary_sensor.garage", "garage_door", "on");
+  assert.deepEqual(opening(), door(100));
+  h.states["binary_sensor.garage"].state = "off";
+  assert.deepEqual(opening(), door(0));
+  // A cover first: its position, moving; the sensor again when it is unavailable.
+  add("cover.garage", "garage", "opening", { current_position: 45 });
+  assert.deepEqual(opening(), door(45, true));
+  h.states["cover.garage"].state = "unavailable";
+  assert.deepEqual(opening(), door(0));
+  h.states["cover.garage"] = { ...h.states["cover.garage"], state: "closed", attributes: { device_class: "garage" } };
+  assert.deepEqual(opening(), door(0));
+  // Several: the most open, or the one picked.
+  add("cover.second", "garage", "open", { current_position: 80 });
+  assert.deepEqual(opening(), door(80));
+  assert.deepEqual(opening({ illustration_cover: "cover.garage" }), door(0));
+  // The options.
+  assert.deepEqual(opening({ illustration_opening: "window" }), window);
+  assert.deepEqual(opening({ illustration_opening: "none" }), none);
+  assert.deepEqual(opening({ illustration_window: false }), none);
+  assert.deepEqual(opening({ illustration_window: false, illustration_opening: "garage_door" }), door(80));
+  // Another room type keeps its window.
+  assert.deepEqual(opening({ room_type: "kitchen" }), window);
+  // The drawing: the door, no window; the leaf gone when fully open.
+  const html = card()._bannerParts().art;
+  assert.match(html, /sc-garage.*translate\(0 -44\.8\)/s);
+  assert.doesNotMatch(html, /sc-window/);
+  h.states["cover.second"].attributes.current_position = 100;
+  assert.doesNotMatch(card()._bannerParts().art, /sc-gdoor/);
+});
+
+test("Room card: a garage door open by its cover alone counts in the status pill (#193)", () => {
+  const h = kitchen();
+  const add = (id, device_class, state) => {
+    h.states[id] = { entity_id: id, state, attributes: { friendly_name: id, device_class } };
+    h.entities[id] = { area_id: "kitchen" };
+  };
+  const summary = (config = {}) => {
+    const card = room(config, h);
+    const { level, key, status } = card._summary(card._items);
+    return `${level} ${key} ${status}`;
+  };
+  add("cover.garage", "garage", "closed");
+  assert.equal(summary(), "on lights_on 1 light on");
+  for (const state of ["open", "opening", "closing"]) {
+    h.states["cover.garage"].state = state;
+    assert.equal(summary(), "warn open 1 open");
+  }
+  // With another opening, both count; a shutter or a door that does not report never does.
+  h.states["binary_sensor.door"].state = "on";
+  assert.equal(summary(), "warn open 2 open");
+  h.states["binary_sensor.door"].state = "off";
+  h.states["cover.garage"].state = "unavailable";
+  add("cover.shutter", "shutter", "open");
+  assert.equal(summary(), "on lights_on 1 light on");
+  // A door with its sensor too counts once.
+  h.states["cover.garage"].state = "open";
+  add("binary_sensor.garage", "garage_door", "on");
+  assert.equal(summary(), "warn open 1 open");
+  // Left out of the card: not counted.
+  assert.equal(summary({ exclude: ["cover.garage", "binary_sensor.garage"] }), "on lights_on 1 light on");
+});
