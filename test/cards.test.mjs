@@ -1874,3 +1874,52 @@ test("groups of plugs (#188): the mini card, the Room card and the Overview", ()
   assert.deepEqual(ids(rooms[0].plugs).sort(), ["switch.amp", "switch.attic", "switch.box", "switch.coffee_plug", "switch.tv"]);
   assert.deepEqual(ids(overview._switchablePlugs(rooms)).sort(), ["switch.box", "switch.coffee_plug"]);
 });
+
+test("groups of plugs (#188): in the Overview, a member named like a light counts once, a group of other rooms' plugs shows", () => {
+  const h = withHelper(groupHass(), "Prise TV", ["switch.tv", "switch.lamp"]);
+  h.entities["switch.lamp"] = { area_id: "kitchen" };
+  h.states["switch.lamp"] = { entity_id: "switch.lamp", state: "on", attributes: { friendly_name: "Lampe TV", device_class: "outlet" } };
+  h.areas = { ...h.areas, attic: { area_id: "attic", name: "Attic" } };
+  h.entities["switch.far"] = { area_id: "attic" };
+  h.states["switch.far"] = { entity_id: "switch.far", state: "on", attributes: { friendly_name: "Prise far", entity_id: ["switch.box"] } };
+  const overview = new cards["room-overview-card"]();
+  const panel = fakeNode();
+  overview.shadowRoot = { ...fakeNode(), querySelector: (s) => (s === ".panel" ? panel : null) };
+  overview._config = { ...cards["room-overview-card"].defaults, zoom: false };
+  overview._hass = h;
+  const rooms = (overview._rooms = overview._collect());
+  const of = (id) => rooms.find((r) => r.id === id);
+  assert.deepEqual(ids(of("kitchen").lights), ["light.ceiling", "switch.lamp"]);
+  assert.equal(ids(of("kitchen").plugs).includes("switch.lamp"), false);
+  assert.equal(of("attic").plugs.length, 0);
+  overview._openArea = "attic";
+  overview._fillPanel();
+  assert.ok(panel.children.some((el) => el._config.type === "custom:room-switch-card"), "the group's tile is in the details");
+});
+
+test("groups of plugs (#188): an unavailable Home Assistant group stays a group, without its members in the state", () => {
+  const h = withHelper(groupHass(), "Prise TV");
+  h.entities["switch.cinema"].platform = "group";
+  const gone = (id) => {
+    h.states[id] = { ...h.states[id], state: "unavailable", attributes: { friendly_name: h.states[id].attributes.friendly_name, device_class: h.states[id].attributes.device_class } };
+  };
+  plugsCard({}, h);
+  for (const id of ["switch.tv", "switch.box", "switch.cinema"]) gone(id);
+  const card = plugsCard({}, h);
+  assert.deepEqual(ids(card._groups[0].members).sort(), ["switch.box", "switch.tv"], "the last members seen");
+  assert.equal(card._items.some((i) => i.id === "switch.cinema"), false, "not one more plug");
+  // Never seen with its members: a tile of its own, nothing to unfold nor to switch.
+  h.entities["switch.new"] = { area_id: "kitchen", platform: "group" };
+  h.states["switch.new"] = { entity_id: "switch.new", state: "unavailable", attributes: { friendly_name: "Desk" } };
+  const listed = plugsCard({ groups: { entity: "switch.new" } }, h);
+  const g = listed._groups.find((x) => x.id === "switch.new");
+  assert.equal(g.state, "Unavailable");
+  assert.equal(g.locked, false);
+  assert.doesNotMatch(listed.shadowRoot.innerHTML, /data-group="switch.new"/);
+});
+
+test("groups of plugs (#188): a single group and a single entity, with no list", () => {
+  const card = plugsCard({ area: undefined, groups: { name: "TV", entities: "switch.tv" } }, groupHass());
+  assert.deepEqual(ids(card._groups[0].members), ["switch.tv"]);
+  assert.equal(plugsCard({ groups: [null, { name: "T", entities: [null] }] }, groupHass())._groups.length, 0);
+});

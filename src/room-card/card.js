@@ -105,7 +105,7 @@ export class RoomCard extends RcCard {
         ...(key === "plugs" && rcLockedIds(c.locked).length ? { locked: rcLockedIds(c.locked) } : {}),
         ...(key === "plugs" && c.read_only === true ? { read_only: true } : {}),
         // Groups of plugs (#188).
-        ...(key === "plugs" && c.groups?.length ? { groups: c.groups } : {}),
+        ...(key === "plugs" && rcList(c.groups).length ? { groups: c.groups } : {}),
         ...(key === "plugs" && c.show_members === false ? { show_members: false } : {}),
       };
     }

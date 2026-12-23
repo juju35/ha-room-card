@@ -769,13 +769,15 @@ class RoomSwitchCard extends RcToggleCard {
         plugs.set(e.entity, { ...(c.names?.[e.entity] ? { name: c.names[e.entity] } : {}), ...plugs.get(e.entity), ...e });
         members.push(e.entity);
       }
-      if (members.length) groups.push({ id, entity: g.entity, name: g.name, icon: g.icon, members });
+      // A Home Assistant group whose members are not known yet (unavailable since the page loaded) keeps its tile.
+      if (members.length || (g.entity && h.states[g.entity].state === "unavailable")) groups.push({ id, entity: g.entity, name: g.name, icon: g.icon, members });
     };
     const helper = (g) => add(g.entity, g, rcSwitchMembers(h, g.entity).filter((m) => !exclude.has(m)));
-    (Array.isArray(c.groups) ? c.groups : []).forEach((item, n) => {
+    rcList(c.groups).forEach((item, n) => {
       const g = typeof item === "string" ? { entity: item } : item;
-      if (Array.isArray(g?.entities)) {
-        add(`group:${n}`, { name: g.name, icon: g.icon }, g.entities.flatMap((m) => rcSwitchMembers(h, m?.entity ?? m) ?? [m]));
+      const entities = rcList(g?.entities);
+      if (entities.length) {
+        add(`group:${n}`, { name: g.name, icon: g.icon }, entities.flatMap((m) => rcSwitchMembers(h, m?.entity ?? m) ?? [m]));
       } else if (g?.entity && rcSwitchMembers(h, g.entity)) helper({ ...g, name: g.name ?? c.names?.[g.entity] });
     });
     for (const e of base) if (rcSwitchMembers(h, e.entity) && !groups.some((g) => g.id === e.entity)) helper(e);
@@ -815,7 +817,7 @@ class RoomSwitchCard extends RcToggleCard {
       members,
       on,
       unavailable,
-      locked: members.every((i) => i.locked),
+      locked: members.length > 0 && members.every((i) => i.locked),
       watts,
       count,
       name,
@@ -885,7 +887,7 @@ class RoomSwitchCard extends RcToggleCard {
 
   // A group (#188): its tile, the chevron that unfolds it, then a tile per member once unfolded.
   _groupTile(g) {
-    const foldable = this._config.show_members !== false;
+    const foldable = this._config.show_members !== false && g.members.length > 0;
     const open = foldable && this._openGroups.has(g.id);
     const lock = g.locked ? ` · ${this._t("locked")}` : "";
     const tile = this._tile(g, {

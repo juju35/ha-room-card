@@ -75,7 +75,7 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
     const rooms = {};
     const room = (aid) => {
       if (!rooms[aid]) {
-        rooms[aid] = { id: aid, outdoor: outdoor(aid), sensors: [], presence: [], lights: [], plugs: [] };
+        rooms[aid] = { id: aid, outdoor: outdoor(aid), sensors: [], presence: [], lights: [], plugs: [], plugGroups: [] };
       }
       return rooms[aid];
     };
@@ -122,10 +122,12 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
         (powerByArea[aid] ||= []).push(id);
       }
     }
-    // A member already counted, in its own room or by another group, is not counted again.
+    // A member already counted, in its own room, by another group or as a light (named like one), is not counted
+    // again. The group's room keeps the group, for its details, even when it counts none of its plugs.
     if (plugGroups.length) {
-      const seen = new Set([...Object.values(rooms).flatMap((x) => x.plugs.map((e) => e.id)), ...(c.exclude || [])]);
+      const seen = new Set([...Object.values(rooms).flatMap((x) => [...x.plugs, ...x.lights].map((e) => e.id)), ...(c.exclude || [])]);
       for (const [id, aid] of plugGroups) {
+        room(aid).plugGroups.push(id);
         for (const m of rcSwitchMembers(h, id)) {
           if (seen.has(m) || !h.states[m]) continue;
           seen.add(m);
@@ -709,7 +711,7 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
     const temperatures = this._config.individual_temperatures
       ? x.readings.filter((i) => i.kind === "temperature").map(({ id, name }) => ({ entity: id, name }))
       : [];
-    const key = JSON.stringify([x.id, x.sensors.length, x.presence.length, x.lights.length, x.plugs.length, temperatures]);
+    const key = JSON.stringify([x.id, x.sensors.length, x.presence.length, x.lights.length, x.plugs.length, x.plugGroups.length, temperatures]);
     if (this._panelArea === key) return;
     this._panelArea = key;
     panel.innerHTML = "";
@@ -726,7 +728,7 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
     // (a cover, a climate or a reading included from elsewhere too, #168: the Room card sorts them into its sections).
     // A room with no sensors, lights nor plugs (covers, climate or readings only, #168) gets its Room card too, which
     // shows them.
-    const bare = !x.sensors.length && !x.presence.length && !x.lights.length && !x.plugs.length;
+    const bare = !x.sensors.length && !x.presence.length && !x.lights.length && !x.plugs.length && !x.plugGroups.length;
     const all = rcIncludesOf(this._included || new Map(), x.id);
     const parts =
       (this._config.details === "room" || bare) && customElements.get("room-card")
@@ -734,7 +736,7 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
         : [
             ["room-sensors-card", x.sensors.length + x.presence.length, { title: this._t("sensors"), presence: this._config.presence, outdoor: x.outdoor, ...inc("sensors", "presence") }],
             ["room-lights-card", x.lights.length, { title: this._t("lights"), ...inc("lights") }],
-            ["room-switch-card", x.plugs.length, { title: this._t("plugs"), all_off_button: this._config.plugs_off_button === true, ...inc("plugs") }],
+            ["room-switch-card", x.plugs.length + x.plugGroups.length, { title: this._t("plugs"), all_off_button: this._config.plugs_off_button === true, ...inc("plugs") }],
           ];
     if (temperatures.length) {
       parts.push(["room-environment-card", temperatures.length, { layout: "tiles", entities: temperatures, show_history: false }]);

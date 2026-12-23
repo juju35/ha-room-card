@@ -1,6 +1,6 @@
 // ── Base card ────────────────────────────────────────────────────────────────
 import { RC_HOLD_MS, RC_MOVE_PX, RC_REPEAT_MS } from "./discovery-rules.js";
-import { rcBindFold, rcBindNav, rcEsc, rcLang, rcMoreInfo, rcPluralKey, rcT, textWidth } from "./helpers.js";
+import { rcBindFold, rcBindNav, rcEsc, rcLang, rcList, rcMoreInfo, rcPluralKey, rcT, textWidth } from "./helpers.js";
 import { rcCall, rcMemo, rcMorph } from "./in-place-redraw.js";
 import { RC_BASE_STYLES } from "./common-styles.js";
 
@@ -84,7 +84,7 @@ export class RcCard extends HTMLElement {
   }
 
   setConfig(config) {
-    if (this.constructor.needsArea && !config.area && !this.constructor.sources.some((k) => config[k]?.length)) {
+    if (this.constructor.needsArea && !config.area && !this.constructor.sources.some((k) => rcList(config[k]).length)) {
       throw new Error(rcT(this.constructor.i18n, rcLang(this.constructor.i18n, this._hass, config), "err_config"));
     }
     this._config = { ...this.constructor.defaults, ...config };
