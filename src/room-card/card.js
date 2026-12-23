@@ -1,7 +1,7 @@
 // ── Card ─────────────────────────────────────────────────────────────────────
 import { RM_CONTROLS, RM_ENV, RM_ORDER, RM_SECTIONS, rmRoute, rmTitle } from "./sections.js";
 import { rmColor, rmIndicatorActive, rmIndicators } from "./indicators.js";
-import { rmApplianceMatch, rmSceneClimate, rmSceneOpening, rmSceneShutter } from "./controls.js";
+import { rmApplianceMatch, rmOpenGarages, rmSceneClimate, rmSceneOpening, rmSceneShutter } from "./controls.js";
 import { RM_I18N } from "./i18n/rm-i18n.js";
 
 // The `hide_status` name of an environment reading out of range, by its kind: too_cold / too_hot, too_dry / too_humid,
@@ -208,13 +208,16 @@ export class RoomCard extends RcCard {
     };
   }
 
-  // The banner's state, its icon and status: a lock jammed first (#127), then an open door or window, then a reading
+  // The banner's state, its icon and status: a lock jammed first (#127), then an open door or window (a garage door
+  // known by its cover alone too, #193), then a reading
   // needing a look, then someone there, then the lights on.
   _summary(x) {
     const { sens, worst, lit } = x;
     const envWarn = worst && (worst.sev === "warn" || worst.sev === "alert");
     const area = this._hass.areas?.[this._config.area];
     if (x.controls.locks?.some((i) => i.jammed)) return { level: "alert", key: "lock_jammed", icon: "mdi:lock-alert", status: this._t("st_lock_jammed") };
+    const garages = rmOpenGarages(x.controls, x.sensors);
+    if (garages) return { level: "warn", key: "open", icon: "mdi:home-alert-outline", status: this._tn("open", (sens?.open || 0) + garages) };
     if (sens?.level === "warn") return { level: "warn", key: "open", icon: "mdi:home-alert-outline", status: sens.status };
     if (envWarn) return { level: worst.sev, key: rmEnvKey(worst), icon: "mdi:home-alert-outline", status: this._kids.environment._status(x.env, worst) };
     // The room's badge: `icon` from the config (#132), else the area's, else a house.

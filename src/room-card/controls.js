@@ -104,6 +104,12 @@ export const rmSceneOpening = (hass, config, type, ctl = {}, sensors = []) => {
   const pos = shown.length ? Math.max(...shown.map(rmCoverPos)) : known.length ? (known.some((i) => i.on) ? 100 : 0) : null;
   return { windowless: false, garage: { pos, moving: shown.some((st) => st.state === "opening" || st.state === "closing") } };
 };
+// The garage covers not closed (#193), for the status pill. A garage_door sensor that reports already counts there: the
+// covers count only in a room without one, so a door with both is never counted twice.
+export const rmOpenGarages = (ctl = {}, sensors = []) =>
+  sensors.some((i) => i.kind === "garage" && !i.unavailable)
+    ? 0
+    : (ctl.covers || []).filter(({ st }) => rmIsGarage(st) && !rcUnavailable(st) && st.state !== "closed").length;
 // The heating: the first climate heating or cooling, else the first one; drawn as a split unit when it is an air
 // conditioner or a heat pump — it can cool, dry or only fan (modes no radiator has), or it is cooling.
 const RM_SPLIT_MODES = ["cool", "heat_cool", "dry", "fan_only"];

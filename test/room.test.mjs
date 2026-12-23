@@ -753,3 +753,35 @@ test("Room card: a garage's door takes the window's place in the banner (#193)",
   h.states["cover.second"].attributes.current_position = 100;
   assert.doesNotMatch(card()._bannerParts().art, /sc-gdoor/);
 });
+
+test("Room card: a garage door open by its cover alone counts in the status pill (#193)", () => {
+  const h = kitchen();
+  const add = (id, device_class, state) => {
+    h.states[id] = { entity_id: id, state, attributes: { friendly_name: id, device_class } };
+    h.entities[id] = { area_id: "kitchen" };
+  };
+  const summary = (config = {}) => {
+    const card = room(config, h);
+    const { level, key, status } = card._summary(card._items);
+    return `${level} ${key} ${status}`;
+  };
+  add("cover.garage", "garage", "closed");
+  assert.equal(summary(), "on lights_on 1 light on");
+  for (const state of ["open", "opening", "closing"]) {
+    h.states["cover.garage"].state = state;
+    assert.equal(summary(), "warn open 1 open");
+  }
+  // With another opening, both count; a shutter or a door that does not report never does.
+  h.states["binary_sensor.door"].state = "on";
+  assert.equal(summary(), "warn open 2 open");
+  h.states["binary_sensor.door"].state = "off";
+  h.states["cover.garage"].state = "unavailable";
+  add("cover.shutter", "shutter", "open");
+  assert.equal(summary(), "on lights_on 1 light on");
+  // A door with its sensor too counts once.
+  h.states["cover.garage"].state = "open";
+  add("binary_sensor.garage", "garage_door", "on");
+  assert.equal(summary(), "warn open 1 open");
+  // Left out of the card: not counted.
+  assert.equal(summary({ exclude: ["cover.garage", "binary_sensor.garage"] }), "on lights_on 1 light on");
+});
