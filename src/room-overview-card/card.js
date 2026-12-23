@@ -66,13 +66,16 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
     const sensorOf = (id) => rcDevicePower(h, power, reg[id]?.device_id);
     const plug = (id, st) => ({ id, st, sensor: sensorOf(id), watts: rcWattsOf(h, sensorOf(id)) });
 
+    // `switch` groups of plugs (#188), [id, area]: their members count, not the group.
+    const plugGroups = [];
+
     const overrides = Object.fromEntries((c.rooms || []).map((x) => [x.area, x]));
     const outdoor = (aid) => overrides[aid]?.outdoor ?? rcIsOutdoor(h.areas?.[aid]);
 
     const rooms = {};
     const room = (aid) => {
       if (!rooms[aid]) {
-        rooms[aid] = { id: aid, outdoor: outdoor(aid), sensors: [], presence: [], lights: [], plugs: [] };
+        rooms[aid] = { id: aid, outdoor: outdoor(aid), sensors: [], presence: [], lights: [], plugs: [], plugGroups: [] };
       }
       return rooms[aid];
     };
@@ -99,7 +102,7 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
         room(aid).lights.push({ id, st });
       } else if (rcMatchPlug(h, id)) {
         room(aid).plugs.push(plug(id, st));
-      }
+      } else if (rcMatchPlugGroup(h, id)) plugGroups.push([id, aid]);
     }
     // `rooms[].include`, sorted by domain whatever its device class: a binary sensor is an opening unless it is a
     // presence one, a switch a light when named as one and a plug otherwise; other domains are left out.
@@ -111,10 +114,25 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
         else if (c.presence !== false) room(aid).presence.push({ id, st });
       } else if (domain === "light" || (domain === "switch" && rcMatchLight(h, id))) {
         room(aid).lights.push({ id, st });
+      } else if (domain === "switch" && rcSwitchMembers(h, id)) {
+        plugGroups.push([id, aid]);
       } else if (domain === "switch") {
         room(aid).plugs.push(plug(id, st));
       } else if (domain === "sensor" && isPower(st)) {
         (powerByArea[aid] ||= []).push(id);
+      }
+    }
+    // A member already counted, in its own room, by another group or as a light (named like one), is not counted
+    // again. The group's room keeps the group, for its details, even when it counts none of its plugs.
+    if (plugGroups.length) {
+      const seen = new Set([...Object.values(rooms).flatMap((x) => [...x.plugs, ...x.lights].map((e) => e.id)), ...(c.exclude || [])]);
+      for (const [id, aid] of plugGroups) {
+        room(aid).plugGroups.push(id);
+        for (const m of rcSwitchMembers(h, id)) {
+          if (seen.has(m) || !h.states[m]) continue;
+          seen.add(m);
+          room(aid).plugs.push(plug(m, h.states[m]));
+        }
       }
     }
     // A room with nothing of the above (#168) still gets its tile when it is listed under `rooms:`, includes an entity
@@ -522,7 +540,7 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
 
   // The plugs on in `rooms` that the header may turn off: those not in `locked` (#170).
   _switchablePlugs(rooms) {
-    const locked = new Set(rcLockedIds(this._config.locked));
+    const locked = new Set(rcLockedPlugs(this._hass, this._config.locked));
     return rooms.flatMap((x) => x.plugsLit.filter((e) => !locked.has(e.id)));
   }
 
@@ -530,7 +548,7 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
   // plugs only once the list is confirmed, since one of them may feed a fridge, a camera or the network.
   _headAction(kind) {
     // A plug listed in `locked` (#170) stays on: the router, a fridge, a camera.
-    const locked = new Set(kind === "plugs" ? rcLockedIds(this._config.locked) : []);
+    const locked = new Set(kind === "plugs" ? rcLockedPlugs(this._hass, this._config.locked) : []);
     const on = this._rooms.flatMap((x) =>
       x[kind].filter((e) => e.st.state === "on" && !locked.has(e.id)).map((e) => ({ ...e, room: x.name })),
     );
@@ -693,7 +711,7 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
     const temperatures = this._config.individual_temperatures
       ? x.readings.filter((i) => i.kind === "temperature").map(({ id, name }) => ({ entity: id, name }))
       : [];
-    const key = JSON.stringify([x.id, x.sensors.length, x.presence.length, x.lights.length, x.plugs.length, temperatures]);
+    const key = JSON.stringify([x.id, x.sensors.length, x.presence.length, x.lights.length, x.plugs.length, x.plugGroups.length, temperatures]);
     if (this._panelArea === key) return;
     this._panelArea = key;
     panel.innerHTML = "";
@@ -703,14 +721,14 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
     const has = (kind) => new Set(x[kind].map((e) => e.id));
     const inc = (...kinds) => {
       const ids = new Set(kinds.flatMap((k) => [...has(k)]));
-      const list = rcIncludesOf(this._included || new Map(), x.id, (id) => ids.has(id));
+      const list = rcIncludesOf(this._included || new Map(), x.id, (id) => ids.has(id) || (kinds.includes("plugs") && !!rcSwitchMembers(this._hass, id) && !rcMatchLight(this._hass, id)));
       return list.length ? { include: list } : {};
     };
     // `details: room` (#142): the room's Room card instead, every section of it, with every `include` item of the room
     // (a cover, a climate or a reading included from elsewhere too, #168: the Room card sorts them into its sections).
     // A room with no sensors, lights nor plugs (covers, climate or readings only, #168) gets its Room card too, which
     // shows them.
-    const bare = !x.sensors.length && !x.presence.length && !x.lights.length && !x.plugs.length;
+    const bare = !x.sensors.length && !x.presence.length && !x.lights.length && !x.plugs.length && !x.plugGroups.length;
     const all = rcIncludesOf(this._included || new Map(), x.id);
     const parts =
       (this._config.details === "room" || bare) && customElements.get("room-card")
@@ -718,7 +736,7 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
         : [
             ["room-sensors-card", x.sensors.length + x.presence.length, { title: this._t("sensors"), presence: this._config.presence, outdoor: x.outdoor, ...inc("sensors", "presence") }],
             ["room-lights-card", x.lights.length, { title: this._t("lights"), ...inc("lights") }],
-            ["room-switch-card", x.plugs.length, { title: this._t("plugs"), all_off_button: this._config.plugs_off_button === true, ...inc("plugs") }],
+            ["room-switch-card", x.plugs.length + x.plugGroups.length, { title: this._t("plugs"), all_off_button: this._config.plugs_off_button === true, ...inc("plugs") }],
           ];
     if (temperatures.length) {
       parts.push(["room-environment-card", temperatures.length, { layout: "tiles", entities: temperatures, show_history: false }]);

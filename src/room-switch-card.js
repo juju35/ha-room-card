@@ -26,6 +26,9 @@ const RW_I18N = {
     ed_include_helper: "From another room or without one, or a switch not recognised as a plug",
     ed_exclude: "Plugs to exclude",
     locked: "Locked: cannot be switched from the card",
+    members: "Plugs of the group",
+    ed_show_members: "Plugs of the groups",
+    ed_show_members_helper: "A chevron on each group unfolds its plugs, switchable one by one",
     ed_read_only: "Read only",
     ed_read_only_helper: "Plugs show their state and power draw, but cannot be switched from the card",
     ed_locked: "Plugs that cannot be switched",
@@ -53,6 +56,9 @@ const RW_I18N = {
     ed_include_helper: "D'une autre pièce ou sans pièce, ou un interrupteur non reconnu comme prise",
     ed_exclude: "Prises à exclure",
     locked: "Protégée : ne peut pas être commutée depuis la carte",
+    members: "Prises du groupe",
+    ed_show_members: "Prises des groupes",
+    ed_show_members_helper: "Un chevron sur chaque groupe déplie ses prises, commutables une par une",
     ed_read_only: "Lecture seule",
     ed_read_only_helper: "Les prises affichent leur état et leur consommation, sans pouvoir être allumées ou éteintes depuis la carte",
     ed_locked: "Prises protégées",
@@ -80,6 +86,9 @@ const RW_I18N = {
     ed_include_helper: "Aus einem anderen Raum oder ohne Raum, oder ein Schalter, der nicht als Steckdose erkannt wird",
     ed_exclude: "Auszuschließende Steckdosen",
     locked: "Gesperrt: kann nicht über die Karte geschaltet werden",
+    members: "Steckdosen der Gruppe",
+    ed_show_members: "Steckdosen der Gruppen",
+    ed_show_members_helper: "Ein Pfeil an jeder Gruppe klappt ihre Steckdosen aus, einzeln schaltbar",
     ed_read_only: "Nur lesen",
     ed_read_only_helper: "Die Steckdosen zeigen Zustand und Verbrauch, lassen sich aber nicht über die Karte schalten",
     ed_locked: "Gesperrte Steckdosen",
@@ -107,6 +116,9 @@ const RW_I18N = {
     ed_include_helper: "De otra habitación o sin habitación, o un interruptor no reconocido como enchufe",
     ed_exclude: "Enchufes a excluir",
     locked: "Bloqueado: no se puede conmutar desde la tarjeta",
+    members: "Enchufes del grupo",
+    ed_show_members: "Enchufes de los grupos",
+    ed_show_members_helper: "Una flecha en cada grupo despliega sus enchufes, conmutables uno a uno",
     ed_read_only: "Solo lectura",
     ed_read_only_helper: "Los enchufes muestran su estado y consumo, pero no se pueden encender ni apagar desde la tarjeta",
     ed_locked: "Enchufes bloqueados",
@@ -135,6 +147,9 @@ const RW_I18N = {
     ed_include_helper: "Из друге просторије или без ње, или прекидач који није препознат као утичница",
     ed_exclude: "Изостави утичнице",
     locked: "Закључано: не може се укључити ни искључити са картице",
+    members: "Утичнице групе",
+    ed_show_members: "Утичнице група",
+    ed_show_members_helper: "Стрелица на свакој групи приказује њене утичнице, које се укључују појединачно",
     ed_read_only: "Само читање",
     ed_read_only_helper: "Утичнице приказују стање и потрошњу, али се не могу укључити ни искључити са картице",
     ed_locked: "Закључане утичнице",
@@ -164,6 +179,9 @@ const RW_I18N = {
     ed_include_helper: "Iz druge prostorije ili bez nje, ili prekidač koji nije prepoznat kao utičnica",
     ed_exclude: "Izostavi utičnice",
     locked: "Zaključano: ne može se uključiti ni isključiti sa kartice",
+    members: "Utičnice grupe",
+    ed_show_members: "Utičnice grupa",
+    ed_show_members_helper: "Strelica na svakoj grupi prikazuje njene utičnice, koje se uključuju pojedinačno",
     ed_read_only: "Samo čitanje",
     ed_read_only_helper: "Utičnice prikazuju stanje i potrošnju, ali se ne mogu uključiti ni isključiti sa kartice",
     ed_locked: "Zaključane utičnice",
@@ -192,6 +210,9 @@ const RW_I18N = {
     ed_include_helper: "Da un'altra stanza o senza stanza, oppure un interruttore non riconosciuto come presa",
     ed_exclude: "Prese da escludere",
     locked: "Bloccata: non può essere commutata dalla scheda",
+    members: "Prese del gruppo",
+    ed_show_members: "Prese dei gruppi",
+    ed_show_members_helper: "Una freccia su ogni gruppo mostra le sue prese, commutabili una per una",
     ed_read_only: "Sola lettura",
     ed_read_only_helper: "Le prese mostrano stato e consumo, ma non possono essere accese o spente dalla scheda",
     ed_locked: "Prese bloccate",
@@ -219,6 +240,9 @@ const RW_I18N = {
     ed_include_helper: "Uit een andere ruimte of zonder ruimte, of een schakelaar die niet als stekker wordt herkend",
     ed_exclude: "Uit te sluiten stekkers",
     locked: "Vergrendeld: kan niet vanaf de kaart worden geschakeld",
+    members: "Stekkers van de groep",
+    ed_show_members: "Stekkers van de groepen",
+    ed_show_members_helper: "Een pijl op elke groep klapt de stekkers uit, die apart te schakelen zijn",
     ed_read_only: "Alleen-lezen",
     ed_read_only_helper: "De stekkers tonen hun status en verbruik, maar kunnen niet vanaf de kaart worden geschakeld",
     ed_locked: "Vergrendelde stekkers",
@@ -246,6 +270,9 @@ const RW_I18N = {
     ed_include_helper: "De outra divisão ou sem divisão, ou um interruptor não reconhecido como tomada",
     ed_exclude: "Tomadas a excluir",
     locked: "Bloqueada: não pode ser comutada a partir do cartão",
+    members: "Tomadas do grupo",
+    ed_show_members: "Tomadas dos grupos",
+    ed_show_members_helper: "Uma seta em cada grupo mostra as suas tomadas, comutáveis uma a uma",
     ed_read_only: "Só de leitura",
     ed_read_only_helper: "As tomadas mostram o estado e o consumo, mas não podem ser ligadas ou desligadas a partir do cartão",
     ed_locked: "Tomadas bloqueadas",
@@ -273,6 +300,9 @@ const RW_I18N = {
     ed_include_helper: "Z innego pomieszczenia lub bez pomieszczenia albo przełącznik nierozpoznany jako gniazdko",
     ed_exclude: "Gniazdka do wykluczenia",
     locked: "Zablokowane: nie można przełączyć z karty",
+    members: "Gniazdka grupy",
+    ed_show_members: "Gniazdka grup",
+    ed_show_members_helper: "Strzałka na każdej grupie rozwija jej gniazdka, przełączane pojedynczo",
     ed_read_only: "Tylko odczyt",
     ed_read_only_helper: "Gniazdka pokazują stan i pobór mocy, ale nie można ich włączyć ani wyłączyć z karty",
     ed_locked: "Zablokowane gniazdka",
@@ -300,6 +330,9 @@ const RW_I18N = {
     ed_include_helper: "Din altă cameră sau fără cameră, ori un întrerupător nerecunoscut ca priză",
     ed_exclude: "Prize excluse",
     locked: "Blocată: nu poate fi comutată din card",
+    members: "Prizele grupului",
+    ed_show_members: "Prizele grupurilor",
+    ed_show_members_helper: "O săgeată pe fiecare grup îi desfășoară prizele, comutabile una câte una",
     ed_read_only: "Doar citire",
     ed_read_only_helper: "Prizele își arată starea și consumul, dar nu pot fi pornite sau oprite din card",
     ed_locked: "Prize blocate",
@@ -327,6 +360,9 @@ const RW_I18N = {
     ed_include_helper: "Fra et andet rum eller uden rum, eller en kontakt, der ikke genkendes som stikkontakt",
     ed_exclude: "Stikkontakter, der udelades",
     locked: "Låst: kan ikke slås til eller fra fra kortet",
+    members: "Gruppens stikkontakter",
+    ed_show_members: "Gruppernes stikkontakter",
+    ed_show_members_helper: "En pil på hver gruppe folder dens stikkontakter ud, som kan tændes og slukkes enkeltvis",
     ed_read_only: "Skrivebeskyttet",
     ed_read_only_helper: "Stikkontakterne viser tilstand og forbrug, men kan ikke slås til eller fra fra kortet",
     ed_locked: "Låste stikkontakter",
@@ -354,6 +390,9 @@ const RW_I18N = {
     ed_include_helper: "Från ett annat rum eller utan rum, eller en brytare som inte känns igen som uttag",
     ed_exclude: "Uttag att utesluta",
     locked: "Låst: kan inte slås på eller av från kortet",
+    members: "Gruppens uttag",
+    ed_show_members: "Gruppernas uttag",
+    ed_show_members_helper: "En pil på varje grupp fäller ut dess uttag, som kan slås på och av ett i taget",
     ed_read_only: "Skrivskyddad",
     ed_read_only_helper: "Uttagen visar tillstånd och förbrukning men kan inte slås på eller av från kortet",
     ed_locked: "Låsta uttag",
@@ -381,6 +420,9 @@ const RW_I18N = {
     ed_include_helper: "От друга стая или без стая, или ключ, който не е разпознат като контакт",
     ed_exclude: "Контакти за пропускане",
     locked: "Заключен: не може да се превключва от картата",
+    members: "Контакти в групата",
+    ed_show_members: "Контакти в групите",
+    ed_show_members_helper: "Стрелка на всяка група разгъва контактите ѝ, които се превключват поотделно",
     ed_read_only: "Само за четене",
     ed_read_only_helper: "Контактите показват състоянието и консумацията си, но не могат да се включват или изключват от картата",
     ed_locked: "Заключени контакти",
@@ -408,6 +450,9 @@ const RW_I18N = {
     ed_include_helper: "Из другой комнаты или без комнаты, либо выключатель, не распознанный как розетка",
     ed_exclude: "Исключить розетки",
     locked: "Заблокировано: нельзя переключить с карточки",
+    members: "Розетки группы",
+    ed_show_members: "Розетки групп",
+    ed_show_members_helper: "Стрелка на каждой группе раскрывает её розетки, которые переключаются по отдельности",
     ed_read_only: "Только чтение",
     ed_read_only_helper: "Розетки показывают состояние и потребление, но их нельзя включить или выключить с карточки",
     ed_locked: "Заблокированные розетки",
@@ -435,6 +480,9 @@ const RW_I18N = {
     ed_include_helper: "З іншої кімнати або без кімнати, або вимикач, не розпізнаний як розетка",
     ed_exclude: "Виключити розетки",
     locked: "Заблоковано: не можна перемкнути з картки",
+    members: "Розетки групи",
+    ed_show_members: "Розетки груп",
+    ed_show_members_helper: "Стрілка на кожній групі розгортає її розетки, які перемикаються окремо",
     ed_read_only: "Лише читання",
     ed_read_only_helper: "Розетки показують стан і споживання, але їх не можна ввімкнути чи вимкнути з картки",
     ed_locked: "Заблоковані розетки",
@@ -462,6 +510,9 @@ const RW_I18N = {
     ed_include_helper: "Másik helyiségből vagy helyiség nélkül, illetve konnektorként fel nem ismert kapcsoló",
     ed_exclude: "Kihagyott konnektorok",
     locked: "Zárolva: a kártyáról nem kapcsolható",
+    members: "A csoport konnektorai",
+    ed_show_members: "A csoportok konnektorai",
+    ed_show_members_helper: "Minden csoporton egy nyíl nyitja le a konnektorokat, amelyek egyenként kapcsolhatók",
     ed_read_only: "Csak olvasható",
     ed_read_only_helper: "A konnektorok mutatják állapotukat és fogyasztásukat, de a kártyáról nem kapcsolhatók",
     ed_locked: "Zárolt konnektorok",
@@ -489,6 +540,9 @@ const RW_I18N = {
     ed_include_helper: "Z inej miestnosti alebo bez miestnosti, alebo vypínač nerozpoznaný ako zásuvka",
     ed_exclude: "Vynechané zásuvky",
     locked: "Zamknutá: z karty sa nedá prepnúť",
+    members: "Zásuvky skupiny",
+    ed_show_members: "Zásuvky skupín",
+    ed_show_members_helper: "Šípka na každej skupine rozbalí jej zásuvky, ktoré sa dajú prepínať jednotlivo",
     ed_read_only: "Iba na čítanie",
     ed_read_only_helper: "Zásuvky zobrazujú stav a spotrebu, ale z karty sa nedajú zapnúť ani vypnúť",
     ed_locked: "Zamknuté zásuvky",
@@ -516,6 +570,9 @@ const RW_I18N = {
     ed_include_helper: "Z jiné místnosti nebo bez místnosti, nebo vypínač nerozpoznaný jako zásuvka",
     ed_exclude: "Vynechané zásuvky",
     locked: "Zamčená: z karty ji nelze přepnout",
+    members: "Zásuvky skupiny",
+    ed_show_members: "Zásuvky skupin",
+    ed_show_members_helper: "Šipka u každé skupiny rozbalí její zásuvky, které lze přepínat jednotlivě",
     ed_read_only: "Jen pro čtení",
     ed_read_only_helper: "Zásuvky zobrazují stav a spotřebu, ale z karty je nelze zapnout ani vypnout",
     ed_locked: "Zamčené zásuvky",
@@ -543,6 +600,9 @@ const RW_I18N = {
     ed_include_helper: "Iz drugega prostora ali brez prostora ali stikalo, ki ni prepoznano kot vtičnica",
     ed_exclude: "Izpuščene vtičnice",
     locked: "Zaklenjena: ni je mogoče preklopiti s kartice",
+    members: "Vtičnice skupine",
+    ed_show_members: "Vtičnice skupin",
+    ed_show_members_helper: "Puščica na vsaki skupini razpre njene vtičnice, ki se preklapljajo posamično",
     ed_read_only: "Samo za branje",
     ed_read_only_helper: "Vtičnice prikazujejo stanje in porabo, vendar jih s kartice ni mogoče vklopiti ali izklopiti",
     ed_locked: "Zaklenjene vtičnice",
@@ -570,6 +630,9 @@ const RW_I18N = {
     ed_include_helper: "No citas telpas vai bez telpas, vai slēdzis, kas nav atpazīts kā kontaktligzda",
     ed_exclude: "Izslēdzamās kontaktligzdas",
     locked: "Bloķēta: no kartītes to nevar pārslēgt",
+    members: "Grupas kontaktligzdas",
+    ed_show_members: "Grupu kontaktligzdas",
+    ed_show_members_helper: "Bultiņa pie katras grupas izvērš tās kontaktligzdas, kuras var pārslēgt pa vienai",
     ed_read_only: "Tikai lasīšanai",
     ed_read_only_helper: "Kontaktligzdas rāda stāvokli un patēriņu, bet no kartītes tās nevar ieslēgt vai izslēgt",
     ed_locked: "Bloķētās kontaktligzdas",
@@ -597,6 +660,9 @@ const RW_I18N = {
     ed_include_helper: "Από άλλο δωμάτιο ή χωρίς δωμάτιο, ή διακόπτης που δεν αναγνωρίζεται ως πρίζα",
     ed_exclude: "Πρίζες προς εξαίρεση",
     locked: "Κλειδωμένη: δεν αλλάζει κατάσταση από την κάρτα",
+    members: "Πρίζες της ομάδας",
+    ed_show_members: "Πρίζες των ομάδων",
+    ed_show_members_helper: "Ένα βέλος σε κάθε ομάδα εμφανίζει τις πρίζες της, που αλλάζουν κατάσταση μία μία",
     ed_read_only: "Μόνο ανάγνωση",
     ed_read_only_helper: "Οι πρίζες δείχνουν κατάσταση και κατανάλωση, αλλά δεν ανάβουν ούτε σβήνουν από την κάρτα",
     ed_locked: "Κλειδωμένες πρίζες",
@@ -610,6 +676,9 @@ const RW_I18N = {
 const RW_PREFIX = /^(prise|multiprise|plug|smart plug|outlet)\s+/i;
 const RW_SUFFIX = /\s+(prise|plug|smart plug|outlet|socket)$/i;
 
+// What is on first, the most power-hungry first, then by name.
+const RW_ORDER = (a, b) => b.on - a.on || (b.watts ?? -1) - (a.watts ?? -1) || a.name.localeCompare(b.name);
+
 // ── Card ─────────────────────────────────────────────────────────────────────
 // Default power drawn by the plugs of a room together from which the header warns of an overload (`overload_power`).
 const RW_OVERLOAD_W = 3000;
@@ -618,6 +687,7 @@ class RoomSwitchCard extends RcToggleCard {
   static tag = "room-switch-card";
   static i18n = RW_I18N;
   static needsArea = true;
+  static sources = ["entities", "include", "groups"];
   static includeDomains = ["switch"];
   static headIcons = ["mdi:power-socket-fr", "mdi:power-plug-off-outline"];
   static emptyKey = "no_plugs";
@@ -631,27 +701,148 @@ class RoomSwitchCard extends RcToggleCard {
     overload_power: RW_OVERLOAD_W,
     all_off_button: false,
     read_only: false,
+    show_members: true,
+    groups: [],
     locked: [],
     exclude: [],
   };
+
+  constructor() {
+    super();
+    // The groups unfolded (#188): a click anywhere else folds them back.
+    this._openGroups = new Set();
+    this._onFoldGroups = (ev) => {
+      if (rcOutside(this, ev)) this._foldGroups();
+    };
+  }
+
+  connectedCallback() {
+    super.connectedCallback?.();
+    this._groupsOutside ??= watchOutside(this, this._onFoldGroups);
+    this._groupsOutside.on();
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback?.();
+    this._groupsOutside?.off();
+    this._foldGroups();
+  }
+
+  _foldGroups() {
+    if (!this._openGroups.size) return;
+    this._openGroups.clear();
+    this._render();
+  }
+
+  _toggleGroup(id) {
+    if (!this._openGroups.delete(id)) this._openGroups.add(id);
+    this._render();
+  }
 
   // A plug that cannot be switched from the card (#170): every plug with `read_only`, or one listed in `locked` (the
   // router, a fridge, a camera). It keeps its state and power draw; a tap opens its details, and the
   // turn-everything-off pill leaves it on.
   _isLocked(id) {
     const c = this._config || {};
-    return c.read_only === true || rcLockedIds(c.locked).includes(id);
+    return c.read_only === true || rcLockedPlugs(this._hass, c.locked).includes(id);
   }
 
   _candidate(id) {
-    return rcMatchPlug(this._hass, id);
+    return rcMatchPlug(this._hass, id) || rcMatchPlugGroup(this._hass, id);
   }
 
+  // The plugs of the card, each once, and its groups (#188): the `groups` of the config (`entities`, or the `entity` of
+  // a Home Assistant group), then the `switch` groups found or listed. A group stands for its members, whatever their
+  // room; the ones in `exclude` stay out of a Home Assistant group.
+  _plan() {
+    const h = this._hass;
+    const c = this._config;
+    const base = super._entries();
+    const plugs = new Map(base.filter((e) => !rcSwitchMembers(h, e.entity)).map((e) => [e.entity, e]));
+    const exclude = new Set(c.exclude || []);
+    const groups = [];
+    const add = (id, g, list) => {
+      const members = [];
+      for (const e of list.map((m) => (typeof m === "string" ? { entity: m } : m))) {
+        if (!e?.entity || !h.states[e.entity] || members.includes(e.entity)) continue;
+        // The member's own `name`, `icon` and `power` win over the ones it has outside the group.
+        plugs.set(e.entity, { ...(c.names?.[e.entity] ? { name: c.names[e.entity] } : {}), ...plugs.get(e.entity), ...e });
+        members.push(e.entity);
+      }
+      // A Home Assistant group whose members are not known yet (unavailable since the page loaded) keeps its tile.
+      if (members.length || (g.entity && h.states[g.entity].state === "unavailable")) groups.push({ id, entity: g.entity, name: g.name, icon: g.icon, members });
+    };
+    const helper = (g) => add(g.entity, g, rcSwitchMembers(h, g.entity).filter((m) => !exclude.has(m)));
+    rcList(c.groups).forEach((item, n) => {
+      const g = typeof item === "string" ? { entity: item } : item;
+      const entities = rcList(g?.entities);
+      if (entities.length) {
+        add(`group:${n}`, { name: g.name, icon: g.icon }, entities.flatMap((m) => rcSwitchMembers(h, m?.entity ?? m) ?? [m]));
+      } else if (g?.entity && rcSwitchMembers(h, g.entity)) helper({ ...g, name: g.name ?? c.names?.[g.entity] });
+    });
+    for (const e of base) if (rcSwitchMembers(h, e.entity) && !groups.some((g) => g.id === e.entity)) helper(e);
+    return { plugs: [...plugs.values()], groups };
+  }
+
+  // Every plug, and the Home Assistant groups, for the editor's lists (exclude, locked, names).
+  _entries() {
+    const { plugs, groups } = this._plan();
+    return [...plugs, ...groups.filter((g) => g.entity).map((g) => ({ entity: g.entity, name: g.name, icon: g.icon }))];
+  }
+
+  // The plugs, counted once each whatever their groups (the header, the Room card), then the groups made of them.
   _collect() {
+    const { plugs, groups } = this._plan();
+    const items = this._plugItems(plugs);
+    const byId = new Map(items.map((i) => [i.id, i]));
+    this._groups = groups.map((g) => this._groupItem(g, g.members.map((id) => byId.get(id)))).sort(RW_ORDER);
+    return items;
+  }
+
+  // A group as a tile: on when one of its members is, their count and power draw together.
+  _groupItem(g, members) {
+    const st = this._hass.states[g.entity];
+    members.sort(RW_ORDER);
+    const lit = members.filter((i) => i.on);
+    const on = lit.length > 0;
+    const watts = rcSumWatts(lit);
+    const unavailable = members.every((i) => i.unavailable);
+    const count = `${lit.length}/${members.length}`;
+    const name = g.name ?? (st ? rcCleanName(st.attributes.friendly_name, this._areaName(), RW_PREFIX, RW_SUFFIX) : members.map((i) => i.name).join(", "));
+    const label = on ? this._t(rcPluralKey(RW_I18N, this._lang(), "on", lit.length), { n: count }) : this._t("off");
+    return {
+      id: g.id,
+      entity: g.entity,
+      group: true,
+      members,
+      on,
+      unavailable,
+      locked: members.length > 0 && members.every((i) => i.locked),
+      watts,
+      count,
+      name,
+      icon: g.icon ?? this._hass.entities?.[g.entity]?.icon ?? st?.attributes.icon ?? (on ? "mdi:power-socket-fr" : "mdi:power-plug-off-outline"),
+      state: unavailable ? this._t("unavailable") : `${label}${watts != null ? ` · ${rcWatts(watts, this._lang())}` : ""}`,
+    };
+  }
+
+  _sigExtra() {
+    return (this._groups || []).map((g) => [g.id, g.name, g.icon, g.members.map((i) => i.id), this._openGroups.has(g.id)]);
+  }
+
+  // The groups among the plugs that are in none, what is on first.
+  _laidOut(items) {
+    const groups = this._groups || [];
+    if (!groups.length) return items;
+    const grouped = new Set(groups.flatMap((g) => g.members.map((i) => i.id)));
+    return [...groups, ...items.filter((i) => !grouped.has(i.id))].sort(RW_ORDER);
+  }
+
+  _plugItems(entries) {
     const h = this._hass;
     const areaName = this._areaName();
     const power = rcPowerSensors(h);
-    return this._entries()
+    return entries
       .map((e) => {
         const st = h.states[e.entity];
         const unavailable = rcUnavailable(st);
@@ -677,7 +868,7 @@ class RoomSwitchCard extends RcToggleCard {
           : `${this._t(on ? "on" : "off")}${on && watts != null ? ` · ${rcWatts(watts, this._lang())}` : ""}`;
         return item;
       })
-      .sort((a, b) => b.on - a.on || (b.watts ?? -1) - (a.watts ?? -1) || a.name.localeCompare(b.name));
+      .sort(RW_ORDER);
   }
 
   _sigOf(i) {
@@ -685,6 +876,7 @@ class RoomSwitchCard extends RcToggleCard {
   }
 
   _tileOf(i) {
+    if (i.group) return this._groupTile(i);
     return this._tile(i, {
       cls: i.locked ? " locked" : "",
       ...(i.locked ? { title: `${i.name} — ${i.state} · ${this._t("locked")}` } : {}),
@@ -693,8 +885,54 @@ class RoomSwitchCard extends RcToggleCard {
     });
   }
 
+  // A group (#188): its tile, the chevron that unfolds it, then a tile per member once unfolded.
+  _groupTile(g) {
+    const foldable = this._config.show_members !== false && g.members.length > 0;
+    const open = foldable && this._openGroups.has(g.id);
+    const lock = g.locked ? ` · ${this._t("locked")}` : "";
+    const tile = this._tile(g, {
+      cls: ` grp${g.locked ? " locked" : ""}`,
+      title: `${g.name} — ${g.state}${lock}`,
+      extra: g.locked ? `<ha-icon class="lock" icon="mdi:lock" title="${rcEsc(this._t("locked"))}"></ha-icon>` : "",
+      state: rcEsc(g.state),
+    });
+    const label = rcEsc(`${this._t("members")} — ${g.name}`);
+    const more = foldable
+      ? `<button class="more" data-group="${rcEsc(g.id)}" aria-expanded="${open}" aria-label="${label}" title="${label}"><span class="chev"></span></button>`
+      : "";
+    return `
+      <div class="group${foldable ? " foldable" : ""}${open ? " open" : ""}" data-id="${rcEsc(g.id)}">
+        <div class="gh">${tile}${more}</div>
+        ${open ? `<div class="grid members">${g.members.map((i) => this._tileOf(i)).join("")}</div>` : ""}
+      </div>`;
+  }
+
+  // A tap on a group: its plugs off when one is on, on otherwise. The service is called on the members themselves, so
+  // that the locked ones are never switched, even in a Home Assistant group.
+  _switchGroup(g) {
+    const free = g.members.filter((i) => !i.locked && !i.unavailable);
+    const off = free.some((i) => i.on);
+    const ids = free.filter((i) => i.on === off).map((i) => i.id);
+    if (ids.length) rcCall(this._hass, "homeassistant", off ? "turn_off" : "turn_on", { entity_id: ids });
+  }
+
+  // A hold, or a tap on a group whose plugs are all locked: a Home Assistant group's details, else its members.
+  _groupDetails(g) {
+    if (g.entity) rcMoreInfo(this, g.entity);
+    else if (this._config.show_members !== false) this._toggleGroup(g.id);
+  }
+
+  _bindAfter(root) {
+    for (const el of root.querySelectorAll(".more")) el.addEventListener("click", () => this._toggleGroup(el.dataset.group), this._on);
+  }
+
   // Tap toggles, unless the plug is locked: then, like a hold, it opens the details.
   _bindTile(el, item) {
+    const g = item ? null : this._groups?.find((x) => x.id === el.dataset.id);
+    if (g) {
+      this._bindPress(el, { onTap: () => (g.locked ? this._groupDetails(g) : this._switchGroup(g)), onHold: () => this._groupDetails(g) });
+      return;
+    }
     if (!item?.locked) return super._bindTile(el, item);
     this._bindPress(el, { onTap: () => rcMoreInfo(this, el.dataset.id), onHold: () => rcMoreInfo(this, el.dataset.id) });
   }
@@ -743,6 +981,22 @@ class RoomSwitchCard extends RcToggleCard {
     .tile.off .ic { background: color-mix(in srgb, var(--t) 12%, transparent); }
     .tile.locked { padding-right: 22px; }
     .tile .lock { position: absolute; top: 4px; right: 4px; --mdc-icon-size: 14px; color: var(--secondary-text-color); opacity: .8; }
+    /* A group (#188): one tile and its chevron; unfolded, it takes the whole row, its members under it. */
+    .group { min-width: 0; }
+    .gh { position: relative; display: flex; height: 100%; }
+    .gh > .tile { flex: 1; }
+    .group.foldable .tile.grp { padding-right: 34px; }
+    .group.foldable .tile.grp.locked .lock { right: 30px; }
+    .group.open { grid-column: 1 / -1; padding: 5px; border-radius: 10px; border: 1px solid var(--divider-color, rgba(127,127,127,.2)); }
+    .group.open .gh { height: auto; }
+    .group .members { margin-top: 6px; }
+    .more { all: unset; position: absolute; inset: 0 0 0 auto; width: 32px; display: grid; place-items: center; cursor: pointer; border-radius: 10px; }
+    .more:hover { background: color-mix(in srgb, var(--rc-idle) 16%, transparent); }
+    .more:focus-visible { outline: 2px solid var(--primary-color); outline-offset: -2px; }
+    .chev { width: 7px; height: 7px; border-right: 2px solid var(--secondary-text-color); border-bottom: 2px solid var(--secondary-text-color);
+            transform: translateX(-2px) rotate(-45deg); transition: transform .2s; }
+    .group.open .chev { transform: translateY(-2px) rotate(45deg); }
+    @media (prefers-reduced-motion: reduce) { .chev { transition: none; } }
   `;
 }
 
@@ -761,11 +1015,11 @@ const rwLockedField = (card, hass, config) => {
 
 const RoomSwitchCardEditor = rcEditor({
   card: RoomSwitchCard,
-  helpers: ["title", "navigation_path", "layout", "only_on", "hide_when_off", "show_power", "overload_power", "all_off_button", "read_only", "include", "locked", "names", ...RC_ADVANCED_HELPERS],
+  helpers: ["title", "navigation_path", "layout", "only_on", "hide_when_off", "show_power", "overload_power", "all_off_button", "read_only", "show_members", "include", "locked", "names", ...RC_ADVANCED_HELPERS],
   schema: (lang, hass, config) => [
     ...rcAreaFields(true),
     rcLayoutField(RW_I18N, lang),
-    ...rcBooleans("show_title", "only_on", "hide_when_off", "show_power", "all_off_button", "read_only"),
+    ...rcBooleans("show_title", "only_on", "hide_when_off", "show_power", "all_off_button", "read_only", "show_members"),
     { name: "overload_power", selector: { number: { min: 0, step: 100, mode: "box", unit_of_measurement: "W" } } },
     ...rcIllustrationFields(RW_I18N, lang, true),
     ...rcIncludeField(RoomSwitchCard, hass, config),
@@ -792,20 +1046,37 @@ class RoomSwitchMiniCard extends rcToggleMini(
   "room-switch-mini-card",
   ".r.on { --t: var(--rc-plug); } .r .lock { --mdc-icon-size: 11px; opacity: .7; }",
 ) {
-  // A plug that is on: its power draw, and a lock when it cannot be switched (#170).
+  // A plug that is on: its power draw, and a lock when it cannot be switched (#170). A group (#188): how many of its
+  // plugs are on first.
   _chipExtra(i) {
-    const watts = i.watts != null ? `<small>${rcEsc(rcWatts(i.watts, this._lang()))}</small>` : "";
+    const draw = i.watts != null ? rcWatts(i.watts, this._lang()) : "";
+    const text = [i.group ? i.count : "", draw].filter(Boolean).join(" · ");
+    const watts = text ? `<small>${rcEsc(text)}</small>` : "";
     return `${watts}${i.locked ? `<ha-icon class="lock" icon="mdi:lock" title="${rcEsc(this._t("locked"))}"></ha-icon>` : ""}`;
+  }
+
+  // A group of the config has no entity to open: the card zooms in, the group unfolded.
+  _chipTap(id) {
+    const g = this._groups?.find((x) => x.id === id);
+    if (!g || g.entity) {
+      super._chipTap(id);
+      return;
+    }
+    if (this._config.zoom === false) return;
+    this._zoomed = true;
+    this._openGroups.add(id);
+    this._sig = null;
+    this._render();
   }
 }
 
 const RoomSwitchMiniCardEditor = rcEditor({
   card: RoomSwitchMiniCard,
-  helpers: ["title", "navigation_path", "layout", "columns", "only_on", "hide_when_off", "show_power", "overload_power", "all_off_button", "read_only", "zoom", "include", "locked", "names", ...RC_ADVANCED_HELPERS],
+  helpers: ["title", "navigation_path", "layout", "columns", "only_on", "hide_when_off", "show_power", "overload_power", "all_off_button", "read_only", "show_members", "zoom", "include", "locked", "names", ...RC_ADVANCED_HELPERS],
   schema: (lang, hass, config) => [
     ...rcAreaFields(true),
     rcLayoutField(RW_I18N, lang),
-    ...rcBooleans("show_title", "only_on", "hide_when_off", "show_power", "all_off_button", "read_only", "zoom"),
+    ...rcBooleans("show_title", "only_on", "hide_when_off", "show_power", "all_off_button", "read_only", "show_members", "zoom"),
     { name: "overload_power", selector: { number: { min: 0, step: 100, mode: "box", unit_of_measurement: "W" } } },
     ...rcIllustrationFields(RW_I18N, lang, true),
     ...rcIncludeField(RoomSwitchMiniCard, hass, config),

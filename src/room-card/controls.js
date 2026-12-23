@@ -211,7 +211,9 @@ export class RoomControlsSection extends RcCard {
       } else {
         const on = st.state === "on" || st.state === "open" || st.state === "playing";
         // A `locked` entity (#170) shows its state, with no toggle.
-        const locked = rcLockedIds(this._config.locked).includes(e.entity);
+        // So does a `switch` group with a locked member (#188): its toggle would reach it.
+        const lockedIds = rcLockedPlugs(this._hass, this._config.locked);
+        const locked = [e.entity, ...(rcSwitchMembers(this._hass, e.entity) || [])].some((id) => lockedIds.includes(id));
         const kind = locked ? "value" : RM_TOGGLE.has(domain) ? "toggle" : RM_PRESS[domain] ? "press" : "value";
         Object.assign(item, { kind, cls: on ? "on" : "", icon: icon || "mdi:checkbox-blank-circle-outline", on });
       }
