@@ -31,6 +31,10 @@ export const rmSchema = (card, booleans) => (lang, hass, config) => [
   },
   ...rcIllustrationFields(RM_I18N, lang, true),
   { name: "illustration_window", selector: { boolean: {} } },
+  {
+    name: "illustration_opening",
+    selector: { select: { mode: "dropdown", options: ["auto", "window", "garage_door", "none"].map((value) => ({ value, label: rcT(RM_I18N, lang, `io_${value}`) })) } },
+  },
   { name: "picture", selector: { text: {} } },
   ...rcLightNavField(config),
   ...rcIncludeField(card, hass, config),
@@ -38,7 +42,7 @@ export const rmSchema = (card, booleans) => (lang, hass, config) => [
   ...rcRenameField(card, hass, config),
   ...rcAdvanced(RM_I18N, lang, "language"),
 ];
-export const RM_HELPERS = ["icon", "picture", "title", "navigation_path", "light_navigation_path", "layout", "columns", "show_environment", "auto_indicators", "confirm_unlock", "sections", "collapsed", "hide_status", "illustration_window", "include", "names", "language"];
+export const RM_HELPERS = ["icon", "picture", "title", "navigation_path", "light_navigation_path", "layout", "columns", "show_environment", "auto_indicators", "confirm_unlock", "sections", "collapsed", "hide_status", "illustration_window", "illustration_opening", "include", "names", "language"];
 
 rcRegister(
   RoomCard,

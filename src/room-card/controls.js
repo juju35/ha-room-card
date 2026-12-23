@@ -84,6 +84,26 @@ export const rmSceneShutter = (hass, config, ctl = {}) => {
     moving: list.some((st) => st.state === "opening" || st.state === "closing"),
   };
 };
+// The opening drawn in the banner (#193): `illustration_opening` (window, garage_door, none), else (auto) the window, or
+// the garage door in a garage that has one. `illustration_window: false` stands for none unless the option says otherwise.
+// The door: the garage cover `illustration_cover` picks, else the most open of the room's garage covers, else its
+// garage_door sensors (open or closed). `pos` null when none of them reports.
+const rmIsGarage = (st) => st?.attributes?.device_class === "garage";
+export const rmSceneOpening = (hass, config, type, ctl = {}, sensors = []) => {
+  const want = ["window", "garage_door", "none"].includes(config?.illustration_opening) ? config.illustration_opening : "auto";
+  if (want === "none" || (want !== "garage_door" && config?.illustration_window === false)) return { windowless: true, garage: null };
+  const id = config?.illustration_cover;
+  const pick = typeof id === "string" && id.startsWith("cover.") ? hass?.states?.[id] : null;
+  const picked = pick && (want === "garage_door" || rmIsGarage(pick)) ? [pick] : [];
+  const covers = [...picked, ...(ctl.covers || []).map((i) => i.st).filter((st) => rmIsGarage(st) && st !== pick)];
+  const contacts = sensors.filter((i) => i.kind === "garage");
+  if (want === "window" || (want === "auto" && (type !== "garage" || !(covers.length || contacts.length)))) return { windowless: false, garage: null };
+  const live = covers.filter((st) => !rcUnavailable(st));
+  const shown = live.includes(pick) ? [pick] : live;
+  const known = contacts.filter((i) => !i.unavailable);
+  const pos = shown.length ? Math.max(...shown.map(rmCoverPos)) : known.length ? (known.some((i) => i.on) ? 100 : 0) : null;
+  return { windowless: false, garage: { pos, moving: shown.some((st) => st.state === "opening" || st.state === "closing") } };
+};
 // The heating: the first climate heating or cooling, else the first one; drawn as a split unit when it is an air
 // conditioner or a heat pump — it can cool, dry or only fan (modes no radiator has), or it is cooling.
 const RM_SPLIT_MODES = ["cool", "heat_cool", "dry", "fan_only"];

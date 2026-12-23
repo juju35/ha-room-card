@@ -130,6 +130,16 @@ const roomHass = (mode) => {
   return inLivingRoom(states);
 };
 
+// Room mini card (#193): a garage and its door, closed until the recording opens it.
+const garageHass = {
+  states: { "cover.garage_door": { entity_id: "cover.garage_door", state: "closed", attributes: { friendly_name: "Garage Door", device_class: "garage", current_position: 0, supported_features: 15 } } },
+  entities: { "cover.garage_door": { entity_id: "cover.garage_door", area_id: "garage" } },
+  devices: {},
+  areas: { garage: { area_id: "garage", name: "Garage", icon: "mdi:garage" } },
+  language: "en",
+  locale: { language: "en" },
+};
+
 // ── The GIFs ─────────────────────────────────────────────────────────────────
 const browser = await launch();
 
@@ -199,6 +209,28 @@ for (const theme of ["light", "dark"]) {
     const dir = mkdtempSync(join(tmpdir(), "rc-frames-"));
     await recordCycle(page, dir, 2.8);
     encode(dir, `screenshots/${name}${suffix}.gif`);
+    rmSync(dir, { recursive: true });
+    await page.close();
+  }
+
+  // The garage door (#193) opening step by step, closed then open for a beat.
+  {
+    const page = await openPage(browser, { theme, width: WIDTH, icons: iconsFor(["mdi:garage"]), label: `room-garage${suffix}` });
+    await mountCard(page, { tag: "room-mini-card", hass: garageHass, config: { area: "garage" }, dark });
+    await page.waitForTimeout(300);
+    const dir = mkdtempSync(join(tmpdir(), "rc-frames-"));
+    const clip = await cardClip(page, WIDTH);
+    const steps = [...Array(8).fill(0), ...Array.from({ length: 19 }, (_, i) => 5 + i * 5), ...Array(10).fill(100)];
+    for (const [i, pos] of steps.entries()) {
+      await page.evaluate((current_position) => {
+        const el = document.querySelector("room-mini-card");
+        const door = el._hass.states["cover.garage_door"];
+        const state = current_position === 0 ? "closed" : current_position === 100 ? "open" : "opening";
+        el.hass = { ...el._hass, states: { ...el._hass.states, "cover.garage_door": { ...door, state, attributes: { ...door.attributes, current_position } } } };
+      }, pos);
+      await page.screenshot({ path: join(dir, frameName(i)), clip, animations: "disabled" });
+    }
+    encode(dir, `screenshots/room-garage${suffix}.gif`);
     rmSync(dir, { recursive: true });
     await page.close();
   }

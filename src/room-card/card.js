@@ -1,7 +1,7 @@
 // ── Card ─────────────────────────────────────────────────────────────────────
 import { RM_CONTROLS, RM_ENV, RM_ORDER, RM_SECTIONS, rmRoute, rmTitle } from "./sections.js";
 import { rmColor, rmIndicatorActive, rmIndicators } from "./indicators.js";
-import { rmApplianceMatch, rmSceneClimate, rmSceneShutter } from "./controls.js";
+import { rmApplianceMatch, rmSceneClimate, rmSceneOpening, rmSceneShutter } from "./controls.js";
 import { RM_I18N } from "./i18n/rm-i18n.js";
 
 // The `hide_status` name of an environment reading out of range, by its kind: too_cold / too_hot, too_dry / too_humid,
@@ -262,14 +262,15 @@ export class RoomCard extends RcCard {
   _sceneState() {
     const x = this._items;
     if (!x) return {};
+    // The window (with its shutter), a garage door in its place (#193) or neither (#140).
+    const opening = rmSceneOpening(this._hass, this._config, rcRoomType(this._config, this._hass.areas?.[this._config.area]), x.controls, x.sensors);
     return {
       lamp: x.lit[0] ? { on: true, color: x.lit[0].color } : { on: false },
       window: x.sensors.some((i) => !i.info && i.on),
       motion: !!x.sens?.occupied,
       plug: x.plugsOn.length > 0,
-      // `illustration_window: false` (#140): a room with no window, nor a shutter over it.
-      windowless: this._config.illustration_window === false,
-      shutter: this._config.illustration_window === false ? null : rmSceneShutter(this._hass, this._config, x.controls),
+      ...opening,
+      shutter: opening.windowless || opening.garage ? null : rmSceneShutter(this._hass, this._config, x.controls),
       climate: rmSceneClimate(x.controls),
     };
   }

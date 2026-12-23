@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.25.0 - 2026-12-23
+
+### Features
+- **Room and Room mini**: the picture of a garage shows its garage door in place of the window (#193). The door follows the `current_position` of the room's `garage` cover, its LED blinking blue while it opens or closes; without such a cover, a `garage_door` sensor draws it open or closed. Open, it shows the drive outside, by day or by night.
+- New `illustration_opening` option (`auto`, `window`, `garage_door` or `none`, also in the visual editor): `auto`, the default, draws the door only in a garage that has one. `illustration_cover` picks the door among several (the most open one otherwise), and `illustration_window: false` still draws neither.
+
 ## 2.24.0 - 2026-12-23
 
 ### Features
