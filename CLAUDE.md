@@ -46,6 +46,8 @@ carries the new version, updated together in one commit:
 - **Bump only when what users install changes** (shipped code, translations, assets of the
   release). CI, workflows, tests, screenshots, README, lint config, CLAUDE.md: no bump, no
   CHANGELOG entry, no version in the title (e.g. `ci: …`, `docs: …`, `test: …`, `chore: …`).
+- A change that waits for the next version goes under `## Unreleased` at the top of the changelog, without a
+  bump; the next bump turns that heading into its own `## X.Y.Z - YYYY-MM-DD` section.
 - A bumping PR/commit title carries the version in parentheses, e.g. `feat: new option (X.Y.Z)`.
 
 ## README layout
