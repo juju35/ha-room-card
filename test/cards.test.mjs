@@ -1737,3 +1737,31 @@ test("Overview editor #173: the French toggle saves only an explicit opt-in", ()
     assert.equal(sent.at(-1).hide_quiet, hide_quiet || undefined);
   }
 });
+
+test("SONOFF BASIC-ZB1GSP (#189): found by its device's model, its settings left out, with its power draw", () => {
+  const h = makeHass();
+  h.devices = { ...h.devices, zb: { area_id: "kitchen", manufacturer: "SONOFF", model: "Zigbee smart plug with power monitoring", model_id: "BASIC-ZB1GSP" } };
+  const add = (id, state, attributes, reg = {}) => {
+    h.entities[id] = { device_id: "zb", ...reg };
+    h.states[id] = { entity_id: id, state, attributes };
+  };
+  add("switch.freezer", "on", { friendly_name: "Freezer" });
+  add("switch.freezer_network_indicator", "on", { friendly_name: "Freezer Network indicator" }, { entity_category: "config" });
+  add("switch.freezer_outlet_control_protect", "on", { friendly_name: "Freezer Outlet control protect" });
+  add("switch.freezer_ac_power_max_overload_enable", "off", { friendly_name: "Freezer Ac power max overload enable" });
+  add("sensor.freezer_power", "85", { device_class: "power", unit_of_measurement: "W" });
+  const card = new cards["room-switch-card"]();
+  card.setConfig({ area: "kitchen", language: "en" });
+  card.hass = h;
+  assert.deepEqual(ids(card._items), ["switch.freezer", "switch.coffee_plug"]);
+  assert.equal(card._items[0].watts, 85);
+
+  // ZHA gives the model name in `model`; named like a light, it belongs to the lights.
+  h.devices.zb = { area_id: "kitchen", model: "BASIC-ZB1GSP" };
+  assert.equal(rc.rcMatchPlug(h, "switch.freezer"), true);
+  h.states["switch.freezer"].attributes.friendly_name = "Lampe";
+  assert.equal(rc.rcMatchPlug(h, "switch.freezer"), false);
+  assert.equal(rc.rcMatchLight(h, "switch.freezer"), true);
+  h.states["switch.freezer_outlet_control_protect"].attributes.friendly_name = "Lampe Outlet control protect";
+  assert.equal(rc.rcMatchLight(h, "switch.freezer_outlet_control_protect"), false);
+});

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.23.0 - 2026-12-23
+
+### Features
+- **Plugs, Room and Overview**: the SONOFF BASIC-ZB1GSP relay is found by the model of its device (Zigbee2MQTT, ZHA), whatever its name, with its power draw; its settings (network indicator, outlet protection, overload limits) are left out. Named like a light, it goes to the Lights cards (#189).
+
 ## 2.22.0 - 2026-12-22
 
 ### Features

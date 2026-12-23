@@ -35,18 +35,29 @@ export const rcMatchSensor = (hass, id, { presence = true, outdoor = false } = {
   if (RC_PET.test(name)) return false;
   return outdoor || !RC_VEHICLE.test(name);
 };
+// Devices that are plugs by their model, whatever the name and device class of their switch (#189): the SONOFF
+// BASIC-ZB1GSP has neither. Their settings are switches too, one of them named like a plug ("Outlet control protect"):
+// only the switch driving the load counts.
+export const RC_PLUG_MODELS = /\bBASIC-ZB1GSP\b/i;
+export const RC_PLUG_SETTING = /_(network_indicator|network_led|outlet_control_protect|\w+_overload_enable)(_\d+)?$/i;
+export const rcIsPlugModel = (hass, id) => {
+  const dev = hass.devices?.[hass.entities?.[id]?.device_id];
+  return !!dev && RC_PLUG_MODELS.test(`${dev.model_id || ""} ${dev.model || ""}`);
+};
 // Lights card: lights (groups excepted) and switches driving a light, configuration and diagnostic entities excepted.
 export const rcMatchLight = (hass, id) => {
   const st = hass.states[id];
   if (!st || hass.entities?.[id]?.entity_category) return false;
   if (id.startsWith("light.")) return !Array.isArray(st.attributes.entity_id);
-  return id.startsWith("switch.") && rcIsLightSwitch(st);
+  return id.startsWith("switch.") && rcIsLightSwitch(st) && !(rcIsPlugModel(hass, id) && RC_PLUG_SETTING.test(id));
 };
 // Plugs card: switches that are plugs, configuration and diagnostic entities excepted.
 export const rcMatchPlug = (hass, id) => {
   const st = hass.states[id];
   if (!st || !id.startsWith("switch.") || hass.entities?.[id]?.entity_category) return false;
-  return rcIsPlug(st);
+  const known = rcIsPlugModel(hass, id);
+  if (known && RC_PLUG_SETTING.test(id)) return false;
+  return rcIsPlug(st) || (known && !rcIsLightSwitch(st));
 };
 
 export const RC_ROOM_ICONS = [
