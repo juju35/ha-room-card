@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.26.0 - 2026-12-23
 
 ### Features
 - **Overview**: `rooms[].indicators` shows your own indicators on a room's tile (#195), any entity with its icon, colour, label and condition, with the options of the Room card. They are kept with `auto_indicators: false`, and reach the room's details with `details: room`.
