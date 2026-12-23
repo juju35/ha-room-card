@@ -37,6 +37,7 @@ export default {
   ed_exclude_helper: "Ignorées dans les tuiles, les totaux et le détail des pièces",
   other_rooms: "Autres pièces",
   power_draw: "Puissance consommée",
+  solar_production: "Production solaire",
   ed_group_by: "Regrouper les pièces",
   ed_group_by_none: "Sans regroupement",
   ed_group_by_floor: "Par étage",

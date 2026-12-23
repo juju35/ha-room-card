@@ -36,6 +36,7 @@ export default {
   ed_exclude_helper: "Не учитываются в плитках, итогах и подробностях комнат",
   other_rooms: "Другие комнаты",
   power_draw: "Потребляемая мощность",
+  solar_production: "Солнечная генерация",
   ed_group_by: "Группировать комнаты",
   ed_group_by_none: "Без группировки",
   ed_group_by_floor: "По этажам",

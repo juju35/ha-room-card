@@ -36,6 +36,7 @@ export default {
   ed_exclude_helper: "Netiek ņemtas vērā flīzēs, kopsummās un telpu detaļās",
   other_rooms: "Citas telpas",
   power_draw: "Patērētā jauda",
+  solar_production: "Saules enerģijas ražošana",
   ed_group_by: "Grupēt telpas",
   ed_group_by_none: "Bez grupēšanas",
   ed_group_by_floor: "Pa stāviem",

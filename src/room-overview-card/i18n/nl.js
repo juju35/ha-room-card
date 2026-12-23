@@ -36,6 +36,7 @@ export default {
   ed_exclude_helper: "Niet meegeteld in de tegels, de totalen en de ruimtedetails",
   other_rooms: "Overige ruimtes",
   power_draw: "Opgenomen vermogen",
+  solar_production: "Zonneproductie",
   ed_group_by: "Ruimtes groeperen",
   ed_group_by_none: "Niet groeperen",
   ed_group_by_floor: "Per verdieping",

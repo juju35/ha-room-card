@@ -36,6 +36,7 @@ export default {
   ed_exclude_helper: "Udelades fra felterne, totalerne og rummenes detaljer",
   other_rooms: "Andre rum",
   power_draw: "Effektforbrug",
+  solar_production: "Solproduktion",
   ed_group_by: "Gruppér rum",
   ed_group_by_none: "Ingen gruppering",
   ed_group_by_floor: "Efter etage",

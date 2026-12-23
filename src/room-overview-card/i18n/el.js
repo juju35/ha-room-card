@@ -36,6 +36,7 @@ export default {
   ed_exclude_helper: "Παραλείπονται από τα πλακίδια, τα σύνολα και τις λεπτομέρειες των δωματίων",
   other_rooms: "Άλλοι χώροι",
   power_draw: "Κατανάλωση ισχύος",
+  solar_production: "Ηλιακή παραγωγή",
   ed_group_by: "Ομαδοποίηση χώρων",
   ed_group_by_none: "Χωρίς ομαδοποίηση",
   ed_group_by_floor: "Ανά όροφο",

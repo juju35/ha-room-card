@@ -36,6 +36,7 @@ export default {
   ed_exclude_helper: "Bei den Kacheln, den Summen und den Raumdetails nicht berücksichtigt",
   other_rooms: "Weitere Räume",
   power_draw: "Leistungsaufnahme",
+  solar_production: "Solarproduktion",
   ed_group_by: "Räume gruppieren",
   ed_group_by_none: "Keine Gruppierung",
   ed_group_by_floor: "Nach Etage",

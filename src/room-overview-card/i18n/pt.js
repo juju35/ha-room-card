@@ -36,6 +36,7 @@ export default {
   ed_exclude_helper: "Ignoradas nos mosaicos, nos totais e no detalhe das divisões",
   other_rooms: "Outras divisões",
   power_draw: "Potência consumida",
+  solar_production: "Produção solar",
   ed_group_by: "Agrupar divisões",
   ed_group_by_none: "Sem agrupar",
   ed_group_by_floor: "Por piso",

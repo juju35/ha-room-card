@@ -36,6 +36,7 @@ export default {
   ed_exclude_helper: "Pomijane w kafelkach, sumach i szczegółach pomieszczeń",
   other_rooms: "Pozostałe pomieszczenia",
   power_draw: "Pobór mocy",
+  solar_production: "Produkcja solarna",
   ed_group_by: "Grupuj pomieszczenia",
   ed_group_by_none: "Bez grupowania",
   ed_group_by_floor: "Według pięter",

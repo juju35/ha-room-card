@@ -72,7 +72,7 @@ export const rmIndicators = (card, x) => {
     for (const a of running)
       out.push({ id: a.id, cls: "run", icon: a.icon, label: a.name, text: a.remaining ? t("ctl_minutes", { n: a.remaining }) : "" });
   }
-  for (const raw of c.indicators || []) {
+  for (const raw of rcList(c.indicators)) {
     const ind = typeof raw === "string" ? { entity: raw } : raw;
     const st = ind?.entity && h.states[ind.entity];
     if (!st || !rmIndicatorActive(st, ind)) continue;

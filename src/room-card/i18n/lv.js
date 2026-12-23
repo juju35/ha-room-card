@@ -7,6 +7,7 @@ export default {
   chip_lights: "Ieslēgtas gaismas",
   chip_plugs: "Ieslēgtas kontaktligzdas",
   power_draw: "Patērētā jauda",
+  solar_production: "Saules enerģijas ražošana",
   no_entities: "Šajā telpā nekas netika atrasts",
   ed_icon: "Ikona",
   ed_icon_helper: "Telpas nozīmīte; tukšs: zonas ikona",

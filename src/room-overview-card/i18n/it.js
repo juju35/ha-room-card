@@ -36,6 +36,7 @@ export default {
   ed_exclude_helper: "Ignorate nei riquadri, nei totali e nei dettagli delle stanze",
   other_rooms: "Altre stanze",
   power_draw: "Potenza assorbita",
+  solar_production: "Produzione solare",
   ed_group_by: "Raggruppa le stanze",
   ed_group_by_none: "Nessun raggruppamento",
   ed_group_by_floor: "Per piano",

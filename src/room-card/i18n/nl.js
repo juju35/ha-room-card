@@ -7,6 +7,7 @@ export default {
   chip_lights: "Lampen aan",
   chip_plugs: "Stekkers aan",
   power_draw: "Opgenomen vermogen",
+  solar_production: "Zonneproductie",
   no_entities: "Niets gevonden in deze ruimte",
   ed_icon: "Pictogram",
   ed_icon_helper: "Badge van de ruimte; leeg: het pictogram van het gebied",

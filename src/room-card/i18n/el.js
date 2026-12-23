@@ -7,6 +7,7 @@ export default {
   chip_lights: "Αναμμένα φώτα",
   chip_plugs: "Ενεργές πρίζες",
   power_draw: "Κατανάλωση ισχύος",
+  solar_production: "Ηλιακή παραγωγή",
   no_entities: "Δεν βρέθηκε τίποτα σε αυτό το δωμάτιο",
   ed_icon: "Εικονίδιο",
   ed_icon_helper: "Σήμα του χώρου· κενό: το εικονίδιο της περιοχής",

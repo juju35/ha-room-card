@@ -36,6 +36,7 @@ export default {
   ed_exclude_helper: "Пропускат се в плочките, общите суми и подробностите за стаите",
   other_rooms: "Други стаи",
   power_draw: "Консумирана мощност",
+  solar_production: "Слънчево производство",
   ed_group_by: "Групиране на стаите",
   ed_group_by_none: "Без групиране",
   ed_group_by_floor: "По етажи",

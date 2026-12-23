@@ -1,5 +1,5 @@
 // ── Base card ────────────────────────────────────────────────────────────────
-import { RC_HOLD_MS, RC_MOVE_PX, RC_REPEAT_MS } from "./discovery-rules.js";
+import { RC_HOLD_MS, RC_MOVE_PX, RC_REPEAT_MS, rcPowerKind } from "./discovery-rules.js";
 import { rcBindFold, rcBindNav, rcEsc, rcLang, rcList, rcMoreInfo, rcPluralKey, rcT, textWidth } from "./helpers.js";
 import { rcCall, rcMemo, rcMorph } from "./in-place-redraw.js";
 import { RC_BASE_STYLES } from "./common-styles.js";
@@ -19,7 +19,8 @@ export class RcCard extends HTMLElement {
           this._upstream = Object.fromEntries(
             devices.filter((d) => d.stat_rate && rateOf[d.included_in_stat]).map((d) => [d.stat_rate, rateOf[d.included_in_stat]]),
           );
-          if (Object.keys(this._upstream).length) this._render();
+          this._solarRates = (prefs?.energy_sources || []).filter((s) => s.type === "solar" && s.stat_rate).map((s) => s.stat_rate);
+          if (Object.keys(this._upstream).length || this._solarRates.length) this._render();
         })
         .catch(() => {});
     }
@@ -35,6 +36,26 @@ export class RcCard extends HTMLElement {
     return {
       id: read.reduce((top, x) => (top && top.w >= x.w ? top : x), null)?.id,
       watts: read.length ? read.reduce((t, x) => t + Math.max(0, x.w), 0) : null,
+    };
+  }
+
+  // A room's power sensors told apart (#197): { use, solar }, the consumption and the solar production. The room's own
+  // lists win (`power`, `solar`: entity IDs, from any room; `solar: false` for none); else the Energy dashboard's solar
+  // power, alone when the room has some (its micro-inverters are in that figure), else each sensor's name.
+  _powerSplit(ids, own = {}) {
+    this._powerUpstream();
+    const listed = (v) => rcList(v).filter((id) => typeof id === "string" && id.startsWith("sensor.") && this._hass.states[id]);
+    const manual = (v) => v != null && v !== "all" && v !== "plugs" && v !== true;
+    const solarList = manual(own.solar) ? listed(own.solar) : null;
+    const useList = manual(own.power) ? listed(own.power) : null;
+    const rated = new Set(this._solarRates || []);
+    const kindOf = (id) => (rated.has(id) ? "solar" : rcPowerKind(this._hass, id));
+    const kinds = ids.filter((id) => !solarList?.includes(id) && !useList?.includes(id)).map((id) => [id, kindOf(id)]);
+    const found = kinds.filter(([, k]) => k === "solar").map(([id]) => id);
+    const known = found.filter((id) => rated.has(id));
+    return {
+      use: useList ?? kinds.filter(([, k]) => k === "use").map(([id]) => id),
+      solar: solarList ?? (known.length ? known : found),
     };
   }
 

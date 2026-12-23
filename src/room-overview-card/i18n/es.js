@@ -36,6 +36,7 @@ export default {
   ed_exclude_helper: "Se ignoran en los mosaicos, los totales y el detalle de las habitaciones",
   other_rooms: "Otras estancias",
   power_draw: "Consumo",
+  solar_production: "Producción solar",
   ed_group_by: "Agrupar estancias",
   ed_group_by_none: "Sin agrupar",
   ed_group_by_floor: "Por planta",

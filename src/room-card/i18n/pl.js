@@ -7,6 +7,7 @@ export default {
   chip_lights: "Włączone światła",
   chip_plugs: "Włączone gniazdka",
   power_draw: "Pobór mocy",
+  solar_production: "Produkcja solarna",
   no_entities: "Nic nie znaleziono w tym pomieszczeniu",
   ed_icon: "Ikona",
   ed_icon_helper: "Plakietka pomieszczenia; puste: ikona obszaru",

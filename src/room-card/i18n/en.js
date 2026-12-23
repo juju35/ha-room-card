@@ -7,6 +7,7 @@ export default {
   chip_lights: "Lights on",
   chip_plugs: "Plugs on",
   power_draw: "Power draw",
+  solar_production: "Solar production",
   no_entities: "Nothing found in this room",
   ed_icon: "Icon",
   ed_icon_helper: "Room badge; empty: the area's icon",

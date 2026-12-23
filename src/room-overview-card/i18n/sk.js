@@ -36,6 +36,7 @@ export default {
   ed_exclude_helper: "Vynechané z dlaždíc, súčtov a podrobností miestností",
   other_rooms: "Ostatné miestnosti",
   power_draw: "Odoberaný výkon",
+  solar_production: "Solárna výroba",
   ed_group_by: "Zoskupiť miestnosti",
   ed_group_by_none: "Bez zoskupenia",
   ed_group_by_floor: "Podľa poschodí",

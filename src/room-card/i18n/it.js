@@ -7,6 +7,7 @@ export default {
   chip_lights: "Luci accese",
   chip_plugs: "Prese accese",
   power_draw: "Potenza assorbita",
+  solar_production: "Produzione solare",
   no_entities: "Nessun elemento trovato in questa stanza",
   ed_icon: "Icona",
   ed_icon_helper: "Badge della stanza; vuoto: l'icona dell'area",

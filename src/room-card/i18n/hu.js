@@ -7,6 +7,7 @@ export default {
   chip_lights: "Bekapcsolt lámpák",
   chip_plugs: "Bekapcsolt aljzatok",
   power_draw: "Felvett teljesítmény",
+  solar_production: "Napelemes termelés",
   no_entities: "Ebben a helyiségben nem található semmi",
   ed_icon: "Ikon",
   ed_icon_helper: "A helyiség jelvénye; üres: a terület ikonja",

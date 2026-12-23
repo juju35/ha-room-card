@@ -14,6 +14,7 @@ export class RoomMiniCard extends rcMini(
     .r.cold    { --t: var(--rc-info); }
     .r.light   { --t: var(--rc-light); }
     .r.plug, .r.power { --t: var(--rc-plug); }
+    .r.solar { --t: var(--rc-light); }
     .r.info    { --t: var(--rc-info); }
     .r.k-illuminance { --t: var(--rc-idle); }
     .r.heat, .r.unlock { --t: var(--rc-warn); }
@@ -52,6 +53,7 @@ export class RoomMiniCard extends rcMini(
       // running, the configured ones.
       ...this._indicators(x).map((i) => pill(i.cls, i.id, i.icon, i.label, i.text, i.style)),
       x.draw ? pill("power", x.meter, "mdi:flash", this._t("power_draw"), rcWatts(x.watts, this._lang())) : "",
+      x.solar ? pill("solar", x.solarMeter, "mdi:solar-power", this._t("solar_production"), rcWatts(x.solar, this._lang())) : "",
     ].join("");
     this._shown = x.env.length;
     this._paintMini({ level: sum.level, icon: sum.icon, status: sum.status, chips: readings + pills, hideStatus: !this._statusShown(sum) });

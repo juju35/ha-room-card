@@ -7,6 +7,7 @@ export default {
   chip_lights: "Увімкнені світильники",
   chip_plugs: "Увімкнені розетки",
   power_draw: "Споживана потужність",
+  solar_production: "Сонячна генерація",
   no_entities: "У цій кімнаті нічого не знайдено",
   ed_icon: "Значок",
   ed_icon_helper: "Значок кімнати; порожньо: значок зони",

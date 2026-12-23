@@ -37,6 +37,7 @@ export default {
   ed_exclude_helper: "Izostavljeno iz pločica, ukupnih vrednosti i detalja prostorije",
   other_rooms: "Ostale prostorije",
   power_draw: "Potrošnja snage",
+  solar_production: "Solarna proizvodnja",
   ed_group_by: "Grupiši prostorije",
   ed_group_by_none: "Bez grupisanja",
   ed_group_by_floor: "Po spratovima",

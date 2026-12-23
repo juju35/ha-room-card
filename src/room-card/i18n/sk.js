@@ -7,6 +7,7 @@ export default {
   chip_lights: "Zapnuté svetlá",
   chip_plugs: "Zapnuté zásuvky",
   power_draw: "Odoberaný výkon",
+  solar_production: "Solárna výroba",
   no_entities: "V tejto miestnosti sa nič nenašlo",
   ed_icon: "Ikona",
   ed_icon_helper: "Odznak miestnosti; prázdne: ikona oblasti",
