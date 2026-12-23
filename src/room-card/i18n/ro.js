@@ -7,6 +7,7 @@ export default {
   chip_lights: "Lumini aprinse",
   chip_plugs: "Prize pornite",
   power_draw: "Putere consumată",
+  solar_production: "Producție solară",
   no_entities: "Nimic găsit în această cameră",
   ed_icon: "Pictogramă",
   ed_icon_helper: "Insigna camerei; gol: pictograma zonei",

@@ -36,6 +36,7 @@ export default {
   ed_exclude_helper: "Kimaradnak a csempékből, az összesítésekből és a helyiségek részleteiből",
   other_rooms: "Egyéb helyiségek",
   power_draw: "Felvett teljesítmény",
+  solar_production: "Napelemes termelés",
   ed_group_by: "Helyiségek csoportosítása",
   ed_group_by_none: "Nincs csoportosítás",
   ed_group_by_floor: "Szintenként",

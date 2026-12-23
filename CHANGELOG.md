@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Features
+- **Overview**: `rooms[].indicators` shows your own indicators on a room's tile (#195), any entity with its icon, colour, label and condition, with the options of the Room card. They are kept with `auto_indicators: false`, and reach the room's details with `details: room`.
+- **Overview, Room and Room mini**: the solar production is told apart from the consumption (#197). It has an amber chip of its own with a solar panel, on the tile and in the header, and no longer adds up to the power draw; solar forecasts and the installed power count nowhere. It is found from the Energy dashboard's solar power, else from the sensors' names.
+- `power` and `solar` pick a room's consumption and production sensors by hand, from any room: under `rooms` on the Overview, on the card itself for the Room cards; `solar: false` shows none (#197).
+
 ## 2.25.0 - 2026-12-23
 
 ### Features

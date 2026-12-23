@@ -44,7 +44,8 @@ All the cards share the same look (header with a status pill, compact tiles), a 
 `custom:room-overview-card` — Every room at a glance: one tile per room, tap a room to unfold its sensors, lights and plugs.
 
 - One compact tile per room, coloured by what matters most: *1 open* (orange), *Presence* (blue), otherwise *All closed* / *All quiet*. Set `hide_quiet: true` to hide *All quiet* in both the header and room tiles. Other statuses stay visible.
-- Small chips on each tile for the lights that are on, the room's power draw (every power sensor of the room; `power: plugs` for the plugs on only), the **indicators** of the Room card: a lock unlocked or jammed, heating, cooling, covers open, playing, an appliance running ([#142](https://github.com/juju35/ha-room-card/issues/142)), and presence, always last so that the others keep their place
+- Small chips on each tile for the lights that are on, the room's power draw (every power sensor of the room; `power: plugs` for the plugs on only), the **indicators** of the Room card: a lock unlocked or jammed, heating, cooling, covers open, playing, an appliance running ([#142](https://github.com/juju35/ha-room-card/issues/142)), your own ones per room (`rooms[].indicators`, [#195](https://github.com/juju35/ha-room-card/issues/195)), and presence, always last so that the others keep their place
+- **Solar production** ([#197](https://github.com/juju35/ha-room-card/issues/197)) in a chip of its own, amber with a solar panel, on the room's tile and in the header: never added to the power draw, and neither are the solar forecasts and the installed power; `rooms[].power` and `rooms[].solar` pick a room's sensors by hand
 - The room's **temperature and humidity** under its state, the mean of its ambient sensors as the Environment cards find them (appliance sensors left out), coloured when they need a look (`show_environment: false` to hide them)
 - Set `individual_temperatures: true` to show each available temperature on the tile, wrapping as needed, and named sensor tiles in the expanded details. Humidity stays averaged. Use `rooms[].include` to assign a sensor to a room and `names` to label it. Requires `show_environment: true` (the default).
 - **Tiles layout** (`layout: tiles`): larger room tiles, the size of Home Assistant's Tile card (40 px icon, name 14 px, state, readings and chips 12 px), easier to read and tap on a phone; two rooms per row on a phone or a narrow column (up to 560 px), one on a small phone (up to 340 px), `columns` elsewhere ([#146](https://github.com/juju35/ha-room-card/issues/146))
@@ -336,7 +337,15 @@ exclude:
   - light.living_room_camera_floodlight
 rooms:
   - area: living_room
+    indicators:
+      - entity: media_player.tv
+        icon: mdi:television-ambient-light
+        color: green
   - area: kitchen
+    power:
+      - sensor.kitchen_circuit_power
+  - area: terrace
+    solar: sensor.solar_production
   - area: bedroom_1
     name: Bedroom
     icon: mdi:bed-king-outline
@@ -359,7 +368,7 @@ rooms:
 | `show_environment` | ❌ | `true` | The room's mean temperature and humidity under its state, coloured when they need a look |
 | `light_navigation_path` | ❌ | — | Dashboard opened by a tap on a light instead of toggling it, e.g. `/lights/living` for a view with a detailed light card: one path for every light, or a map of entity ID to path (YAML only), a light left out of the map still toggling. The tile's icon (or Space from the keyboard) still switches the light, a drag still dims it and a hold opens its details ([#178](https://github.com/juju35/ha-room-card/issues/178)) |
 | `auto_indicators` | ❌ | `true` | The Room card's indicators among the tile's chips: a lock unlocked or jammed, heating, cooling, covers open, playing, an appliance running |
-| `power` | ❌ | `all` | `all`: the room's power draw is the sum of every power sensor of the room, in a chip of its own on the tile and in the header — a sensor whose *Upstream device* in the Energy dashboard is measured in the same room is already in that figure and is not counted twice; leave others out with `exclude`; `plugs`: the plugs on only, as before 2.11 |
+| `power` | ❌ | `all` | `all`: the room's power draw is the sum of every power sensor of the room, in a chip of its own on the tile and in the header — a sensor whose *Upstream device* in the Energy dashboard is measured in the same room is already in that figure and is not counted twice; leave others out with `exclude`, or pick the room's sensors by hand with `rooms[].power`; the solar production has its own chip and the forecasts count nowhere ([how they are told apart](#solar-production)); `plugs`: the plugs on only, as before 2.11 |
 | `details` | ❌ | `cards` | What a tap on a room unfolds: `cards` (its Sensors, Lights and Plugs cards) or `room` (its [Room card](#room), every section); a room with none of the three (covers, climate or readings only) always unfolds its Room card, which gets every `include` item of the room |
 | `names` | ❌ | — | Rename entities in the room details (`names: {light.kitchen: "Ceiling"}`), as on the room cards; also in the plugs confirmation. YAML only |
 | `presence` | ❌ | `true` | Include the presence and motion sensors, camera detections included (pets never, vehicles only in outdoor rooms) |
@@ -383,6 +392,9 @@ rooms:
 | `icon` | Room icon; defaults to the area icon, or one picked from the name |
 | `picture` | A photo of the room in the tile's round badge, in place of the icon (ringed in the colour of the room's state): a URL or a `/local/` path, or `area` for the area's own picture ([#131](https://github.com/juju35/ha-room-card/issues/131)) |
 | `navigation_path` | Dashboard opened on tap instead of the details, e.g. `/dashboard-home/office` |
+| `power` | The room's consumption sensors, picked by hand: an entity ID or a list, from any room; nothing else counts in its power draw. YAML only ([#197](https://github.com/juju35/ha-room-card/issues/197)) |
+| `solar` | The room's solar production sensors, picked by hand: an entity ID or a list, from any room; `false` for none. YAML only |
+| `indicators` | Your own indicators on the room's tile, after the automatic ones, with the options of the [Room card's](#room) `indicators` (`{entity, icon, color, label, state, state_not, above, below, show_state}`); shown with `auto_indicators: false` too. YAML only ([#195](https://github.com/juju35/ha-room-card/issues/195)) |
 | `outdoor` | Outdoor room (camera vehicle detections count); defaults to a guess from the area name |
 | `include` | Entities added to the room: from another room, without one, or not recognised (a template gate with no area nor device class, say); each item is an entity ID or `{entity, name, icon}`. They count in this room only, in its tile, the totals and its details, sorted by domain whatever their device class: a `binary_sensor` is an opening (a presence one, with a presence or motion class, unless `presence: false`), a `light` a light, a `switch` a light when named as one and a plug otherwise, a power `sensor` counts in the room's power draw; other domains (a `cover`, a `climate`, a temperature `sensor`…) are not counted on the tile, but still make the room show and reach its Room card in the details. YAML only |
 
@@ -447,7 +459,8 @@ In addition to the [common options](#common-options) (`area`, `include`, `title`
 | `collapsed` | ❌ | — | Sections folded at first (`[plugs, sensors]`, say); a tap on a section's header unfolds it, and the card comes back as configured when it leaves the page |
 | `show_environment` | ❌ | `true` | The environment readings under the header |
 | `presence` | ❌ | `true` | Sensors section: presence and motion sensors (YAML only) |
-| `power` | ❌ | `all` | `all`: the room's power draw is the sum of every power sensor of the room, whether a plug or a meter on its own, counted as on the [Overview](#overview) (a sensor whose *Upstream device* in the Energy dashboard is measured in the same room is not counted twice), in a chip of its own from 1 W; add a sensor with `include`, leave one out with `exclude`; `plugs`: the plugs on only, as before 2.17 ([#176](https://github.com/juju35/ha-room-card/issues/176)) |
+| `power` | ❌ | `all` | `all`: the room's power draw is the sum of every power sensor of the room, whether a plug or a meter on its own, counted as on the [Overview](#overview) (a sensor whose *Upstream device* in the Energy dashboard is measured in the same room is not counted twice), in a chip of its own from 1 W; add a sensor with `include`, leave one out with `exclude`; `plugs`: the plugs on only, as before 2.17 ([#176](https://github.com/juju35/ha-room-card/issues/176)); or the consumption sensors picked by hand, as a list (YAML only) |
+| `solar` | ❌ | Auto | The solar production sensors, in a chip of their own, never in the power draw: found by themselves ([how](#solar-production)), or an entity ID or a list; `false` for none (YAML only, [#197](https://github.com/juju35/ha-room-card/issues/197)) |
 | `custom_entities` | ❌ | — | Entities of the **More** section, each an entity ID or `{entity, name, icon}`: a toggle for `switch`, `light`, `fan`, `input_boolean`, `automation`, a button for `script`, `scene`, `button`, the state otherwise (YAML only) |
 | `hide_status` | ❌ | — | Statuses left out of the header, the pill showing only for the others: `quiet` (*All quiet*), `lights_on`, `occupied`, `open` (a door or window open, a sensor unavailable), `too_cold`, `too_hot`, `too_dry`, `too_humid`, `high_co2` (*Ventilate*), `poor_air`, `noisy`; e.g. `hide_status: [quiet]`. An alert (a jammed lock, a reading at alert level) always shows; the badge's colour and tooltip still follow the status |
 | `auto_indicators` | ❌ | `true` | Indicators found in the room: a lock unlocked or jammed, heating, cooling, covers open, playing, an appliance running |
@@ -988,7 +1001,7 @@ A garage shows its door in place of the window, following the position of its co
 | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/overview-active.png" alt="Active rooms" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/overview-all.png" alt="Every room" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/overview-details.png" alt="Room details" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/overview-active-dark.png" alt="Active rooms dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/overview-all-dark.png" alt="Every room dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/overview-details-dark.png" alt="Room details dark" width="400"> |
 
-**Grouped by floor** (`group_by: floor`): each room's temperature and humidity, its power draw and its indicators.
+**Grouped by floor** (`group_by: floor`): each room's temperature and humidity, its power draw, the solar production and its indicators.
 
 | Light | Dark |
 |---|---|
@@ -1130,6 +1143,10 @@ The card goes through every entity with an area (set on the entity or on its dev
 - **Presence**: `binary_sensor` with device class `occupancy`, `presence` or `motion`, camera detections included except pets, and vehicles outside the outdoor rooms
 - **Lights**: every `light` except light groups, and every `switch` whose name contains *lumière*, *lampe*, *lamp*, *light*, *veilleuse* or *guirlande*
 - **Plugs**: every other `switch` with device class `outlet`, or whose name contains *prise*, *multiprise*, *plug*, *outlet* or *socket*, or driven by a SONOFF BASIC-ZB1GSP, with the power sensor of the same device
+
+#### Solar production
+
+A `power` sensor of the room is a **production** when the Energy dashboard uses it as the power of a solar source — the room's other solar sensors are then left out, its micro-inverters being in that figure — or, failing that, when its entity ID or name says *solar*, *solaire*, *photovoltaic*, *PV* or *production*, without a word for another figure of the system (*load*, *grid*, *battery*, *consumption*, *router*…). It **counts nowhere** when it comes from a solar forecast integration or its name says *forecast*, *prévision*, *installed*, *crête* or *kWp* (or *peak*, *rated*, *estimated* for a solar one). Anything else is a consumption. When the names mislead, `power` and `solar` (under `rooms` on the Overview, on the card itself for the Room cards) say which is which.
 
 A Home Assistant `switch` group of plugs is not counted itself: its members are, each once.
 

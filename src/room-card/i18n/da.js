@@ -7,6 +7,7 @@ export default {
   chip_lights: "Tændte lys",
   chip_plugs: "Tændte stikkontakter",
   power_draw: "Effektforbrug",
+  solar_production: "Solproduktion",
   no_entities: "Intet fundet i dette rum",
   ed_icon: "Ikon",
   ed_icon_helper: "Rummets badge; tom: områdets ikon",

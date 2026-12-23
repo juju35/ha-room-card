@@ -37,6 +37,7 @@ export default {
   ed_exclude_helper: "Left out of the tiles, the totals and the room details",
   other_rooms: "Other rooms",
   power_draw: "Power draw",
+  solar_production: "Solar production",
   ed_group_by: "Group rooms",
   ed_group_by_none: "No grouping",
   ed_group_by_floor: "By floor",

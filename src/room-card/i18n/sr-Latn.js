@@ -8,6 +8,7 @@ export default {
   chip_lights: "Uključena svetla",
   chip_plugs: "Uključene utičnice",
   power_draw: "Potrošnja snage",
+  solar_production: "Solarna proizvodnja",
   no_entities: "U ovoj prostoriji ništa nije pronađeno",
   ed_icon: "Ikona",
   ed_icon_helper: "Značka prostorije; prazno: ikona oblasti",

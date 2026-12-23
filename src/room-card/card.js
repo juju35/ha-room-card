@@ -189,7 +189,9 @@ export class RoomCard extends RcCard {
     const env = items("environment");
     const lit = lights.filter((i) => i.on);
     const plugsOn = plugs.filter((i) => i.on);
-    const power = this._config.power === "plugs" ? { watts: rcSumWatts(plugsOn) } : this._areaPower(this._meters(plugs));
+    const { use, solar } = this._powerSplit(this._meters(plugs), this._config);
+    const power = this._config.power === "plugs" ? { watts: rcSumWatts(plugsOn) } : this._areaPower(use);
+    const sun = this._areaPower(solar);
     const controls = Object.fromEntries(RM_CONTROLS.map((k) => [k, items(k)]));
     return {
       controls,
@@ -203,6 +205,9 @@ export class RoomCard extends RcCard {
       // `power: all` (#176): the room's draw in a chip of its own from 1 W, in place of the plugs' one, as on the overview.
       draw: this._config.power !== "plugs" && power.watts != null && power.watts >= 1,
       meter: power.id,
+      // The solar production (#197), out of the draw.
+      solar: sun.watts >= 1 ? sun.watts : null,
+      solarMeter: sun.id,
       sens: sensors.length ? this._kids.sensors._summary(sensors) : null,
       worst: env.length ? this._kids.environment._worst(env) : null,
     };
@@ -259,6 +264,7 @@ export class RoomCard extends RcCard {
         : "",
       ...this._indicators(x).map((i) => chip(i.cls, i.icon, i.label, i.text, i.style)),
       x.draw ? chip("power", "mdi:flash", this._t("power_draw"), rcWatts(x.watts, this._lang())) : "",
+      x.solar ? chip("solar", "mdi:solar-power", this._t("solar_production"), rcWatts(x.solar, this._lang())) : "",
     ].join("");
   }
 
@@ -286,6 +292,7 @@ export class RoomCard extends RcCard {
       x.watts == null ? null : Math.round(x.watts),
       x.draw,
       x.meter,
+      x.solar && Math.round(x.solar),
       this._sceneState(),
       this._indicators(x),
       ...["lights", "plugs", "sensors", "environment", ...RM_CONTROLS].map((k) => this._kids[k]?._items?.length ?? -1),
@@ -382,6 +389,7 @@ export class RoomCard extends RcCard {
     .chip.heat, .chip.unlock { --k: var(--rc-warn); }
     .chip.cool, .chip.cover { --k: var(--rc-info); }
     .chip.power { --k: var(--rc-plug); }
+    .chip.solar { --k: var(--rc-light); }
     .chip.media { --k: var(--rc-media, #9c6ade); }
     .chip.run { --k: var(--rc-ok); }
     .chip.alert { --k: var(--rc-alert); }

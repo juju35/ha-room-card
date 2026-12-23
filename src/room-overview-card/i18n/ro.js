@@ -36,6 +36,7 @@ export default {
   ed_exclude_helper: "Ignorate în dale, în totaluri și în detaliile camerelor",
   other_rooms: "Alte camere",
   power_draw: "Putere consumată",
+  solar_production: "Producție solară",
   ed_group_by: "Grupează camerele",
   ed_group_by_none: "Fără grupare",
   ed_group_by_floor: "Pe etaje",

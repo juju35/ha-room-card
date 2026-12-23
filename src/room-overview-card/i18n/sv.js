@@ -36,6 +36,7 @@ export default {
   ed_exclude_helper: "Utelämnas från rutorna, summorna och rummens detaljer",
   other_rooms: "Övriga rum",
   power_draw: "Effektuttag",
+  solar_production: "Solproduktion",
   ed_group_by: "Gruppera rum",
   ed_group_by_none: "Ingen gruppering",
   ed_group_by_floor: "Per våning",

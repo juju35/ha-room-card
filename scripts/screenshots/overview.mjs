@@ -49,6 +49,10 @@ const CLIMATE = {
   bathroom: ["first", 23.5, 72],
 };
 
+const SOLAR_ROOMS = [
+  { area: "living_room", solar: "sensor.roof_production", indicators: [{ entity: "media_player.tv", icon: "mdi:television-ambient-light", color: "green" }] },
+];
+
 const mockHass = (lang) => {
   const states = {}, entities = {}, devices = {}, areas = {}, floors = {};
   for (const [floor_id, f] of Object.entries(FLOORS)) floors[floor_id] = { floor_id, name: f[lang], level: f.level };
@@ -79,6 +83,8 @@ const mockHass = (lang) => {
       }
     }
   }
+  states["sensor.roof_production"] = { entity_id: "sensor.roof_production", state: "1850", attributes: { device_class: "power", unit_of_measurement: "W", friendly_name: "Roof production" } };
+  states["media_player.tv"] = { entity_id: "media_player.tv", state: "on", attributes: { friendly_name: "TV" } };
   return { states, entities, devices, areas, floors, language: lang, locale: { language: lang }, config: { unit_system: { temperature: "°C" } } };
 };
 
@@ -92,7 +98,9 @@ await shoot({
   shots: [...pair("all", { zoom: true }), ...pair("active"), ...pair("details", { open: "living_room" }), ...pair("floors", { zoom: true, group: true }), ...pair("lights", { hold: "living_room" }), ...pair("tiles", { zoom: true, group: true, tiles: true, width: 380 })],
   setup: (s, lang) => ({
     hass: mockHass(lang),
-    config: { plugs_off_button: true, ...(s.group ? { group_by: "floor" } : {}), ...(s.tiles ? { layout: "tiles" } : {}) },
+    config: { plugs_off_button: true, ...(s.group ? { group_by: "floor" } : {}),
+      // The floors: a room's own indicator (#195), the solar production picked by hand (#197).
+      ...(s.group && !s.tiles ? { rooms: SOLAR_ROOMS } : {}), ...(s.tiles ? { layout: "tiles" } : {}) },
     open: s.zoom ? ".zoom" : s.hold ? `hold:.room[data-area="${s.hold}"] .chip.light` : s.open && `.room[data-area="${s.open}"]`,
     wait: s.hold ? 600 : 0,
   }),

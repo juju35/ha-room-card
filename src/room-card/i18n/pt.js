@@ -7,6 +7,7 @@ export default {
   chip_lights: "Luzes acesas",
   chip_plugs: "Tomadas ligadas",
   power_draw: "Potência consumida",
+  solar_production: "Produção solar",
   no_entities: "Nada encontrado nesta divisão",
   ed_icon: "Ícone",
   ed_icon_helper: "Distintivo da divisão; vazio: o ícone da área",

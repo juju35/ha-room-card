@@ -201,3 +201,20 @@ export const rcWattsOf = (hass, sensorId) => {
   if (!Number.isFinite(v)) return null;
   return st.attributes.unit_of_measurement === "kW" ? v * 1000 : v;
 };
+
+// What a power sensor measures (#197), from the integration behind it and its words: "none" for a figure that is no
+// live power (a solar forecast, the installed or peak power of the panels), "solar" for a production, "use" otherwise.
+// A solar system's other figures (its load, the grid, the battery, a solar router feeding a water heater) stay a use.
+export const RC_FORECAST_PLATFORMS = ["forecast_solar", "solcast_solar", "open_meteo_solar_forecast"];
+export const RC_NO_POWER = /forecast|pr[ée]vision|vorhersage|prognos|previs|install(ed|[ée]e?s?)( |$)|cr[êe]te|kwc|kwp/i;
+export const RC_SOLAR = /solar|solaire|photovolta|(^| )pv\d*( |$)|(^| )production( |$)/i;
+export const RC_SOLAR_RATING = /peak|nominal|rated|estimat/i;
+export const RC_NOT_SOLAR =
+  /(^| )(load|grid|battery|batterie|consumption|consumed|charg\w*|import\w*|export\w*|r[ée]seau|conso\w*|maison|house|home|routeur|router|divert\w*|verbrauch|netz)( |$)/i;
+export const rcPowerKind = (hass, id) => {
+  if (RC_FORECAST_PLATFORMS.includes(hass.entities?.[id]?.platform)) return "none";
+  const name = `${id.split(".")[1]} ${hass.states[id]?.attributes.friendly_name || ""}`.replace(/[^\p{L}\p{M}\d]+/gu, " ");
+  if (RC_NO_POWER.test(name)) return "none";
+  if (!RC_SOLAR.test(name) || RC_NOT_SOLAR.test(name)) return "use";
+  return RC_SOLAR_RATING.test(name) ? "none" : "solar";
+};
