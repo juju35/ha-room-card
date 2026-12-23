@@ -22,6 +22,7 @@ export class RoomCard extends RcCard {
   static tag = "room-card";
   static i18n = RM_I18N;
   static needsArea = true;
+  static sources = ["entities", "include", "groups"];
   // Sensors offered: the readings (to the environment line) and the text sensors the Sensors section shows (#118).
   static includeDomains = ["light", "switch", "binary_sensor", "input_boolean", "sensor", "lock", "climate", "cover", "media_player", "select"];
   // A select only as an appliance's machine state (Appliances), the room card has no other section for it.
@@ -103,6 +104,9 @@ export class RoomCard extends RcCard {
         // Plugs that cannot be switched (#170): `locked` ones, or all of them with `read_only`.
         ...(key === "plugs" && rcLockedIds(c.locked).length ? { locked: rcLockedIds(c.locked) } : {}),
         ...(key === "plugs" && c.read_only === true ? { read_only: true } : {}),
+        // Groups of plugs (#188).
+        ...(key === "plugs" && c.groups?.length ? { groups: c.groups } : {}),
+        ...(key === "plugs" && c.show_members === false ? { show_members: false } : {}),
       };
     }
     if (c.show_environment !== false) {

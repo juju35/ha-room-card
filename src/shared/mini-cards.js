@@ -106,8 +106,13 @@ export const rcMini = (Base, tag, styles, { alertsOnly = false } = {}) =>
       const on = this._rewire();
       if (nav) rcBindNav(root.querySelector(".head"), nav, on);
       root.querySelector(".st.action")?.addEventListener("click", (ev) => this._allOff(ev), on);
-      for (const el of root.querySelectorAll(".r")) el.addEventListener("click", () => rcMoreInfo(this, el.dataset.id), on);
+      for (const el of root.querySelectorAll(".r")) el.addEventListener("click", () => this._chipTap(el.dataset.id), on);
       this._fitPill();
+    }
+
+    // A tap on a chip: the details of its entity.
+    _chipTap(id) {
+      rcMoreInfo(this, id);
     }
 
     // Zoom button at the end of the header, top right in both views, added once per render.

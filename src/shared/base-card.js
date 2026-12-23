@@ -74,6 +74,9 @@ export class RcCard extends HTMLElement {
     return { area: areas[0] ?? "" };
   }
 
+  // The options that can stand for the area (`needsArea`).
+  static sources = ["entities", "include"];
+
   // Subclasses set: static i18n, static defaults, static tag, static styles.
   static getConfigElement() {
     // biome-ignore lint/complexity/noThisInStatic: each subclass opens its own editor.
@@ -81,7 +84,7 @@ export class RcCard extends HTMLElement {
   }
 
   setConfig(config) {
-    if (this.constructor.needsArea && !config.area && !config.entities?.length && !config.include?.length) {
+    if (this.constructor.needsArea && !config.area && !this.constructor.sources.some((k) => config[k]?.length)) {
       throw new Error(rcT(this.constructor.i18n, rcLang(this.constructor.i18n, this._hass, config), "err_config"));
     }
     this._config = { ...this.constructor.defaults, ...config };
@@ -624,16 +627,27 @@ export class RcToggleCard extends RcCard {
     return "";
   }
 
+  // What the card draws beyond its items, for the redraw check, and what it lays out for the items shown (the Plugs
+  // card's groups, #188).
+  _sigExtra() {
+    return null;
+  }
+
+  _laidOut(shown) {
+    return shown;
+  }
+
   // What the header shows, on the full card and the mini card: level, icon, status (`ofTotal`: *2/5 on*) and whether
   // the "turn everything off" button is there. Null when nothing changed, or when the card hides itself.
   _summary(items, ofTotal = false) {
     const c = this._config;
     const lit = items.filter((i) => i.on);
     const level = lit.length ? "on" : "off";
-    if (!this._changed([ofTotal, items.map((i) => this._sigOf(i))])) return null;
+    if (!this._changed([ofTotal, items.map((i) => this._sigOf(i)), this._sigExtra()])) return null;
     if (this._hide(c.hide_when_off && level === "off")) return null;
 
-    const shown = c.only_on ? items.filter((i) => i.on || i.unavailable) : items;
+    const laid = this._laidOut(items);
+    const shown = c.only_on ? laid.filter((i) => i.on || i.unavailable) : laid;
     this._shown = shown.length;
     const [onIcon, offIcon] = this.constructor.headIcons;
     const n = ofTotal ? `${lit.length}/${items.length}` : lit.length;

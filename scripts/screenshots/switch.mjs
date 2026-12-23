@@ -34,6 +34,21 @@ const setup = (s, lang) => {
 await shoot({ prefix: "switch", tag: "room-switch-card", icons, shots, setup });
 // The tiles layout at a phone's width: one large tile per plug, two columns.
 await shootTiles({ prefix: "switch", tag: "room-switch-card", icons, setup }, { on: DAY });
+// Two groups (#188), one unfolded by its chevron, a locked plug in it: switch-groups, switch-groups-open and
+// switch-mini-groups.
+const GROUPS = {
+  groups: [
+    { name: "Kitchen corner", icon: "mdi:countertop-outline", entities: ["switch.coffee_machine", "switch.microwave"] },
+    { name: "Always on", icon: "mdi:lan", entities: ["switch.network_switch", "switch.weather_station"] },
+  ],
+  locked: ["switch.network_switch"],
+};
+const grouped = (s, lang) => {
+  const base = setup(s, lang);
+  return { ...base, config: { ...base.config, ...GROUPS }, open: s.unfold && '.more[data-group="group:1"]' };
+};
+await shoot({ prefix: "switch", tag: "room-switch-card", icons: [...icons, "mdi:countertop-outline", "mdi:lan"], shots: [...pair("groups", { on: DAY }), ...pair("groups-open", { on: DAY, unfold: true })], setup: grouped });
+await shoot({ prefix: "switch-mini", tag: "room-switch-mini-card", icons: [...icons, "mdi:countertop-outline", "mdi:lan"], shots: pair("groups", { on: DAY }), setup: grouped });
 // The mini card, and the same card zoomed in (its zoom button clicked).
 await shoot({
   prefix: "switch-mini",

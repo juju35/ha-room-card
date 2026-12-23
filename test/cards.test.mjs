@@ -1765,3 +1765,112 @@ test("SONOFF BASIC-ZB1GSP (#189): found by its device's model, its settings left
   h.states["switch.freezer_outlet_control_protect"].attributes.friendly_name = "Lampe Outlet control protect";
   assert.equal(rc.rcMatchLight(h, "switch.freezer_outlet_control_protect"), false);
 });
+
+// Four plugs of the kitchen and a Home Assistant group of two of them (#188).
+const groupHass = (calls = []) => {
+  const h = makeHass();
+  for (const [name, state, watts] of [["tv", "on", 80], ["box", "on", 10], ["amp", "off", 0]]) {
+    h.devices[name] = { area_id: "kitchen" };
+    h.entities[`switch.${name}`] = { device_id: name };
+    h.entities[`sensor.${name}_power`] = { device_id: name };
+    h.states[`switch.${name}`] = { entity_id: `switch.${name}`, state, attributes: { friendly_name: name.toUpperCase(), device_class: "outlet" } };
+    h.states[`sensor.${name}_power`] = { entity_id: `sensor.${name}_power`, state: String(watts), attributes: { device_class: "power", unit_of_measurement: "W" } };
+  }
+  return { ...h, callService: (...a) => calls.push(a) };
+};
+const withHelper = (h, name = "Cinema", members = ["switch.tv", "switch.box"]) => {
+  h.entities["switch.cinema"] = { area_id: "kitchen" };
+  h.states["switch.cinema"] = { entity_id: "switch.cinema", state: "on", attributes: { friendly_name: name, entity_id: members } };
+  return h;
+};
+const plugsCard = (options, h, tag = "room-switch-card") => {
+  const card = new cards[tag]();
+  card.setConfig({ area: "kitchen", language: "en", ...options });
+  card.hass = h;
+  return card;
+};
+const press = (card, id, item) => {
+  const tile = fakeTile();
+  tile.dataset = { id };
+  card._bindTile(tile, item);
+  tile.fire("pointerdown");
+  tile.fire("pointerup");
+};
+const plain = (v) => JSON.parse(JSON.stringify(v));
+
+test("groups of plugs (#188): one tile for the members, each plug counted once", () => {
+  const card = plugsCard({ groups: [{ name: "Media", icon: "mdi:television", entities: ["switch.tv", "switch.box", "switch.amp", "switch.gone"] }] }, groupHass());
+  assert.equal(card._items.length, 4);
+  const [g] = card._groups;
+  assert.equal(g.state, "2/3 on · 90 W");
+  assert.deepEqual(ids(g.members), ["switch.tv", "switch.box", "switch.amp"]);
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, />3 on · 102 W</, "the header counts the plugs, not the group");
+  assert.deepEqual([...html.matchAll(/class="tile [^"]*" data-id="([^"]+)"/g)].map((m) => m[1]), ["group:0", "switch.coffee_plug"]);
+  // Unfolded: a tile per member, the locked look and the state of each.
+  card._toggleGroup("group:0");
+  assert.match(card.shadowRoot.innerHTML, /class="group foldable open"[\s\S]*data-id="switch.tv"[\s\S]*data-id="switch.amp"/);
+  card.disconnectedCallback();
+  assert.doesNotMatch(card.shadowRoot.innerHTML, /data-id="switch.tv"/, "folded back once off the page");
+  assert.doesNotMatch(plugsCard({ show_members: false, groups: [{ entities: ["switch.tv"] }] }, groupHass()).shadowRoot.innerHTML, /class="more"/);
+});
+
+test("groups of plugs (#188): a tap switches the members that are not locked", () => {
+  const calls = [];
+  const groups = [{ name: "Media", entities: ["switch.tv", "switch.box", "switch.amp"] }];
+  press(plugsCard({ groups }, groupHass(calls)), "group:0");
+  press(plugsCard({ groups, locked: ["switch.tv"] }, groupHass(calls)), "group:0");
+  // Only locked plugs are on: the tap turns the others on.
+  press(plugsCard({ groups, locked: ["switch.tv", "switch.box"] }, groupHass(calls)), "group:0");
+  press(plugsCard({ groups, read_only: true }, groupHass(calls)), "group:0");
+  assert.deepEqual(plain(calls), [
+    ["homeassistant", "turn_off", { entity_id: ["switch.tv", "switch.box"] }],
+    ["homeassistant", "turn_off", { entity_id: ["switch.box"] }],
+    ["homeassistant", "turn_on", { entity_id: ["switch.amp"] }],
+  ]);
+});
+
+test("groups of plugs (#188): Home Assistant switch groups, found with their members", () => {
+  const calls = [];
+  const card = plugsCard({ locked: "switch.box" }, withHelper(groupHass(calls)));
+  assert.deepEqual(card._items.length, 4);
+  assert.equal(card._groups[0].name, "Cinema");
+  press(card, "switch.cinema");
+  assert.deepEqual(plain(calls), [["homeassistant", "turn_off", { entity_id: ["switch.tv"] }]], "never the group itself");
+  // The group locked: so are its members. Listed under `groups`: renamed, not doubled.
+  const locked = plugsCard({ locked: ["switch.cinema"], groups: [{ entity: "switch.cinema", name: "Den" }] }, withHelper(groupHass()));
+  assert.deepEqual(plain(locked._groups.map((g) => [g.name, g.locked])), [["Den", true]]);
+  assert.ok(locked._entries().some((e) => e.entity === "switch.cinema"), "offered in the editor's lists");
+  // Members that are not plugs: left out unless included; a group in a group is followed, a loop stops.
+  const h = withHelper(groupHass(), "Boiler and co", ["switch.tv", "switch.boiler"]);
+  h.states["switch.boiler"] = { entity_id: "switch.boiler", state: "on", attributes: { friendly_name: "Boiler" } };
+  assert.equal(plugsCard({}, h)._groups.length, 0);
+  assert.equal(plugsCard({ include: ["switch.cinema"] }, h)._groups.length, 1);
+  h.states["switch.nest"] = { entity_id: "switch.nest", state: "on", attributes: { entity_id: ["switch.cinema", "switch.amp", "switch.nest"] } };
+  assert.deepEqual([...rc.rcSwitchMembers(h, "switch.nest")], ["switch.tv", "switch.boiler", "switch.amp"]);
+});
+
+test("groups of plugs (#188): the mini card, the Room card and the Overview", () => {
+  const groups = [{ name: "Media", entities: ["switch.tv", "switch.box", "switch.amp"] }];
+  const mini = plugsCard({ groups }, groupHass(), "room-switch-mini-card");
+  assert.match(mini.shadowRoot.innerHTML, /data-id="group:0"[^>]*>\s*<ha-icon[^>]*><\/ha-icon><span>Media<\/span><small>2\/3 · 90 W<\/small>/);
+  assert.match(mini.shadowRoot.innerHTML, />3\/4 on · 102 W</);
+  mini._chipTap("group:0");
+  assert.ok(mini._zoomed && mini._openGroups.has("group:0"), "a tap on the pill unfolds the group in the full card");
+
+  const room = new cards["room-card"]();
+  room.setConfig({ area: "kitchen", groups, show_members: false });
+  room._hass = groupHass();
+  assert.deepEqual(plain(room._kidConfigs().plugs.groups), groups);
+  assert.equal(room._kidConfigs().plugs.show_members, false);
+
+  // "Prise TV" named like a plug: its members count, not the group; a member with no area counts in the group's room.
+  const h = withHelper(groupHass(), "Prise TV", ["switch.tv", "switch.attic"]);
+  h.states["switch.attic"] = { entity_id: "switch.attic", state: "on", attributes: { friendly_name: "Attic", device_class: "outlet" } };
+  const overview = new cards["room-overview-card"]();
+  overview._config = { ...cards["room-overview-card"].defaults, locked: ["switch.cinema"] };
+  overview._hass = h;
+  const rooms = overview._collect();
+  assert.deepEqual(ids(rooms[0].plugs).sort(), ["switch.amp", "switch.attic", "switch.box", "switch.coffee_plug", "switch.tv"]);
+  assert.deepEqual(ids(overview._switchablePlugs(rooms)).sort(), ["switch.box", "switch.coffee_plug"]);
+});
