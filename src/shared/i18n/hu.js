@@ -10,7 +10,7 @@ export default {
   ed_room_type: "Helyiség típusa",
   ed_room_type_helper: "A kép falszíne, bútorai és padlója; automatikus: a terület neve vagy ikonja alapján",
   room_auto: "Automatikus",
-  room_none: "Nincs (csak a kártya témája)",
+  room_none: "Semleges",
   room_living: "Nappali",
   room_bedroom: "Hálószoba",
   room_kids: "Gyerekszoba",

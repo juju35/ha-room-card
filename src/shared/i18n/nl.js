@@ -10,7 +10,7 @@ export default {
   ed_room_type: "Kamertype",
   ed_room_type_helper: "Wandkleur, meubels en vloer van de afbeelding; automatisch: uit de naam of het pictogram van de ruimte",
   room_auto: "Automatisch",
-  room_none: "Geen (alleen kaartthema)",
+  room_none: "Neutraal",
   room_living: "Woonkamer",
   room_bedroom: "Slaapkamer",
   room_kids: "Kinderkamer",

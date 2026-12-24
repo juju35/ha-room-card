@@ -10,7 +10,7 @@ export default {
   ed_room_type: "Tipo di stanza",
   ed_room_type_helper: "Colore delle pareti, mobili e pavimento dell'immagine; automatico: dal nome o dall'icona dell'area",
   room_auto: "Automatico",
-  room_none: "Nessuno (solo il tema della scheda)",
+  room_none: "Neutro",
   room_living: "Soggiorno",
   room_bedroom: "Camera da letto",
   room_kids: "Cameretta",

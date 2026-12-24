@@ -10,7 +10,7 @@ export default {
   ed_room_type: "Typ místnosti",
   ed_room_type_helper: "Barva stěn, nábytek a podlaha obrázku; automaticky: podle názvu nebo ikony oblasti",
   room_auto: "Automaticky",
-  room_none: "Žádný (jen téma karty)",
+  room_none: "Neutrální",
   room_living: "Obývací pokoj",
   room_bedroom: "Ložnice",
   room_kids: "Dětský pokoj",

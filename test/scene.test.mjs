@@ -14,6 +14,7 @@ test("Room type: guessed from the area's name, then its icon; room_type wins, no
   assert.equal(rc.rcGuessRoomType({ name: "Kitchen" }), "kitchen");
   for (const name of ["Loggia", "Loggia salon", "Logia", "Lógia", "Logie", "Lodžie", "Lodžija", "Loža", "Lođa", "Лоджия", "Лоджія", "Лођа", "Λότζια"]) assert.equal(rc.rcGuessRoomType({ name }), "loggia", name);
   assert.equal(rc.rcGuessRoomType({ name: "Zone 3", icon: "mdi:balcony" }), "loggia");
+  for (const name of ["Balcon", "Balcony", "Balcón", "Balcone", "Varanda", "Balkon", "Balkong", "Balkón", "Balkons", "Altan", "Erkély", "Балкон", "Μπαλκόνι"]) assert.equal(rc.rcGuessRoomType({ name }), "loggia", name);
   assert.equal(rc.rcGuessRoomType({ name: "Zone 3", icon: "mdi:sofa-outline" }), "living");
   assert.equal(rc.rcGuessRoomType({ name: "Zone 3" }), "none");
   assert.equal(rc.rcRoomType({ room_type: "garage" }, { name: "Kitchen" }), "garage");

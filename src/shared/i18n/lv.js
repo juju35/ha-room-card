@@ -10,7 +10,7 @@ export default {
   ed_room_type: "Telpas veids",
   ed_room_type_helper: "Attēla sienu krāsa, mēbeles un grīda; automātiski: pēc apgabala nosaukuma vai ikonas",
   room_auto: "Automātiski",
-  room_none: "Nav (tikai kartītes tēma)",
+  room_none: "Neitrāls",
   room_living: "Dzīvojamā istaba",
   room_bedroom: "Guļamistaba",
   room_kids: "Bērnistaba",

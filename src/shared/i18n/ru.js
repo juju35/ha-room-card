@@ -10,7 +10,7 @@ export default {
   ed_room_type: "Тип комнаты",
   ed_room_type_helper: "Цвет стен, мебель и пол изображения; автоматически: по названию или значку зоны",
   room_auto: "Автоматически",
-  room_none: "Нет (только тема карточки)",
+  room_none: "Нейтральный фон",
   room_living: "Гостиная",
   room_bedroom: "Спальня",
   room_kids: "Детская",

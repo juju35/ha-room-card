@@ -4,6 +4,8 @@
 
 ### Fixes
 - **Sensors**: an open patio door or sliding door opens the door of the picture, a glazed one towards the garden; it opened the window.
+- An area named *Balcony* (in any language of the cards) shows the loggia in the illustrated headers; only its icon did.
+- **Visual editors**: `room_type: none` is called *Neutral*, as in the other cards.
 
 ## 2.28.0 - 2026-12-24
 
