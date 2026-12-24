@@ -141,7 +141,7 @@ Replace the dashboard URL prefix with yours (for example `/lovelace`). The last 
 `custom:room-lights-card` — Lights of a room: tap to toggle, drag to dim, turn everything off from the header.
 
 - Header with an icon and a status pill: *All off*, or *2 on* with a power button that turns every light of the room off
-- Illustrated header showing the room with its furniture and its lamps (`room_type`, guessed from the area): a floor lamp by the sofa, a bedside lamp, a light over the bathroom mirror, tubes in the garage… The first three lights, the ones on first, light them in their own colour; the room gets darker when everything is off
+- Illustrated header showing the room with its furniture and its lamps (`room_type`, guessed from the area): a floor lamp by the sofa, a bedside lamp, a light over the bathroom mirror, tubes in the garage… The first four lights, the ones on first, light them in their own colour, in front of the furniture; the room goes dim when everything is off
 - Lights that are on listed first, tinted with their actual colour, brightness shown as a bar behind the tile
 - **Tap** a light to toggle it, **drag** it sideways to set its brightness, **hold** it to open its details and history (the Home Assistant more-info dialog, its *History* tab included — no need to go through settings or the entity list); from the keyboard: Enter or Space toggles, Shift+Enter or the context-menu key opens the details, ← / → dim by 10 % (the light is set once, when the key is released or after a short pause)
 - Lights and light switches: a `switch` whose name says it drives a light (*Lumière Canapé*, *Desk Lamp*) is picked up too

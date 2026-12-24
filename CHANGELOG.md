@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.27.0 - 2026-12-24
+
+### Features
+- **The subject first** in every illustrated header: what the card is about is larger, more detailed and in full colour, the room's furniture drawn quietly behind it on textured walls and floors.
+  - **Lights**: one lamp for each light, up to four (three before), the ones on first, each lighting its corner of the room in its own colour.
+  - **Room**: a larger lamp, window, wall plug, person and heating; the shutter, the garage door, the split unit and the radiator keep following their state. In a loggia, open to the outside, the door to the house takes the window's place.
+  - **Sensors**: a door, a window and a presence of the same size, each clearly at rest or not, in the room they are in.
+  - **Plugs**: three large wall plugs, the ones on showing what they feed, the first one red on an overload. The electrical panel and its gauge leave the picture.
+  - **Environment**: the reading in large figures, with flakes, warm air, drops or dust around it.
+  - **Overview**: a larger cutaway house, its rooms furnished.
+
 ## 2.26.0 - 2026-12-23
 
 ### Features

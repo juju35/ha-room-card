@@ -748,7 +748,7 @@ test("Room card: a garage's door takes the window's place in the banner (#193)",
   assert.deepEqual(opening({ room_type: "kitchen" }), window);
   // The drawing: the door, no window; the leaf gone when fully open.
   const html = card()._bannerParts().art;
-  assert.match(html, /sc-garage.*translate\(0 -44\.8\)/s);
+  assert.match(html, /sc-garage.*translate\(0 -48\)/s);
   assert.doesNotMatch(html, /sc-window/);
   h.states["cover.second"].attributes.current_position = 100;
   assert.doesNotMatch(card()._bannerParts().art, /sc-gdoor/);

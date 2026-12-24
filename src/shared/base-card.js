@@ -203,7 +203,7 @@ export class RcCard extends HTMLElement {
       const floor = banner.querySelector(".ground")?.getBoundingClientRect().top ?? box.bottom;
       if (r.bottom > floor + 0.5 || r.top < box.top - 0.5 || natural > r.width + 0.5) host.setAttribute("data-dot", "");
     }
-    fitScene(root, ".titles :is(.title, .sub, .pill, .st, .chip)", 0.55);
+    fitScene(root, ".titles :is(.title, .sub, .pill, .st, .chip)", 0.42);
   }
 
   disconnectedCallback() {
@@ -361,7 +361,7 @@ export class RcCard extends HTMLElement {
     else if (this._openArea) this._fillPanel();
   }
 
-  // ── Illustrated header (src/scene.js) ──
+  // ── Illustrated header (src/scene/) ──
   _illustrated() {
     return this._config?.illustration !== false;
   }
@@ -390,7 +390,7 @@ export class RcCard extends HTMLElement {
       };
     }
     const s = rcScene(this.constructor.sceneTheme || "lights", rcRoomType(this._config, area), this._sceneState(), n);
-    return { cls: `banner${n ? " night" : ""}`, style: `background:${s.wall}`, art: `${s.svg}<div class="ground g-${s.floor}"></div>` };
+    return { cls: `banner f-${s.floor}${n ? " night" : ""}`, style: `background:${s.wall}`, art: `${s.walls}${s.svg}` };
   }
 
   // The banner around `inner` (its .head), for the cards that rewrite their whole content.
