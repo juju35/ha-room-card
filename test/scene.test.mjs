@@ -139,7 +139,7 @@ test("Sensors: an open door opens the door of the picture", () => {
   card.hass = hass;
   assert.equal(card._sceneState().door, true);
   const open = card.shadowRoot.innerHTML;
-  assert.match(open, /class="sc-blink" cx="283.5"/, "its contact blinks");
+  assert.match(open, /class="sc-blink" cx="272.1"/, "its contact blinks");
   hass.states["binary_sensor.door"].state = "off";
   card.hass = { ...hass };
   assert.notEqual(card.shadowRoot.innerHTML.match(/<svg class="rc-scene"[\s\S]*/)[0], open.match(/<svg class="rc-scene"[\s\S]*/)[0]);
