@@ -21,6 +21,43 @@ test("Room type: guessed from the area's name, then its icon; room_type wins, no
   assert.equal(rc.rcRoomType({ room_type: "auto" }, { name: "Kitchen" }), "kitchen");
 });
 
+test("Room type: every room is guessed from its name", () => {
+  const names = {
+    nursery: ["Nursery", "Chambre bébé", "Baby's room"],
+    teen: ["Chambre ado", "Teen bedroom", "Jugendzimmer"],
+    guest: ["Chambre d'amis", "Guest room", "Gästezimmer"],
+    cinema: ["Home cinéma", "Heimkino", "Sala de cine", "Cinema"],
+    gym: ["Salle de sport", "Gym", "Palestra"],
+    games: ["Games room", "Billard", "Sala giochi"],
+    workshop: ["Atelier", "Workshop", "Werkstatt"],
+    cellar: ["Cave", "Basement", "Keller"],
+    attic: ["Grenier", "Attic", "Dachboden"],
+    veranda: ["Véranda", "Conservatory", "Wintergarten", "Jardin d'hiver"],
+    terrace: ["Terrasse", "Patio", "Terraza"],
+    garden: ["Jardin", "Garden", "Garten", "Jardín"],
+    pool: ["Piscine", "Swimming pool", "Pool"],
+  };
+  for (const [type, list] of Object.entries(names)) for (const name of list) assert.equal(rc.rcGuessRoomType({ name }), type, name);
+  // What was guessed before stays: a room is not outdoors for a word of its name.
+  for (const [name, type] of [["Salle de bain amis", "bathroom"], ["Guest toilet", "toilets"], ["Salon terrasse", "living"], ["Garden bedroom", "bedroom"], ["Salle de jeux", "kids"], ["Garage atelier", "garage"]])
+    assert.equal(rc.rcGuessRoomType({ name }), type, name);
+  assert.equal(rc.rcGuessRoomType({ name: "Zone 3", icon: "mdi:pool" }), "pool");
+});
+
+test("Every card of a room draws its furniture, the neutral room's when there is none", () => {
+  const states = { lights: { lamps: [{ on: true }] }, sensors: {}, environment: { tone: "ok" }, plugs: { on: [true] }, room: {} };
+  for (const [theme, s] of Object.entries(states)) {
+    const drawn = ["none", ...rc.RC_ROOM_TYPES].map((type) => rc.rcScene(theme, type, s, false).svg);
+    assert.equal(new Set(drawn).size, drawn.length, `${theme}: a picture for each room`);
+    assert.equal(rc.rcScene(theme, "unknown", s, false).svg, drawn[0], `${theme}: neutral`);
+  }
+});
+
+test("Outdoors: no lamp hangs from the sky, the door to the house takes the window's place", () => {
+  for (const type of ["terrace", "garden", "pool"]) assert.doesNotMatch(rc.rcScene("room", type, { lamp: { on: true } }, false).svg, /class="sc-window"/, type);
+  assert.equal(rc.rcScene("room", "garden", {}, false).floor, "lawn");
+});
+
 test("Night: illustration_theme, else the dark mode alone", () => {
   const sun = (state, darkMode = false) => ({ states: { "sun.sun": { state } }, themes: { darkMode } });
   // The theme decides: a dark theme takes the night picture even while the sun is up, a light theme keeps the day

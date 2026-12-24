@@ -59,8 +59,8 @@ const roomHass = ({ name }) => {
 };
 
 await shoot({ prefix: "lights", tag: "room-lights-card", icons, shots, setup });
-// The picture of other room types, their furniture and lamps: lights-bedroom, lights-kitchen, lights-bathroom and
-// lights-garage.
+// The picture of other room types, their furniture and lamps: lights-bedroom, lights-kitchen…, and the neutral
+// one, lights-neutral.
 await shoot({
   prefix: "lights",
   tag: "room-lights-card",
@@ -70,6 +70,20 @@ await shoot({
     ...pair("kitchen", { on: EVENING, room: "kitchen", name: "Kitchen" }),
     ...pair("bathroom", { on: EVENING, room: "bathroom", name: "Bathroom" }),
     ...pair("garage", { on: EVENING, room: "garage", name: "Garage" }),
+    ...pair("nursery", { on: EVENING, room: "nursery", name: "Baby's room" }),
+    ...pair("teen", { on: EVENING, room: "teen", name: "Teenager's room" }),
+    ...pair("guest", { on: EVENING, room: "guest", name: "Guest room" }),
+    ...pair("cinema", { on: EVENING, room: "cinema", name: "Home cinema" }),
+    ...pair("gym", { on: EVENING, room: "gym", name: "Gym" }),
+    ...pair("games", { on: EVENING, room: "games", name: "Games room" }),
+    ...pair("workshop", { on: EVENING, room: "workshop", name: "Workshop" }),
+    ...pair("cellar", { on: EVENING, room: "cellar", name: "Cellar" }),
+    ...pair("attic", { on: EVENING, room: "attic", name: "Attic" }),
+    ...pair("veranda", { on: EVENING, room: "veranda", name: "Conservatory" }),
+    ...pair("terrace", { on: EVENING, room: "terrace", name: "Terrace" }),
+    ...pair("garden", { on: EVENING, room: "garden", name: "Garden" }),
+    ...pair("pool", { on: EVENING, room: "pool", name: "Pool" }),
+    ...pair("neutral", { on: EVENING, room: "none", name: "Room" }),
   ],
   setup: (s) => ({ hass: roomHass(s), config: { area: "room", room_type: s.room } }),
 });

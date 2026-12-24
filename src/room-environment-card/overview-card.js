@@ -649,7 +649,7 @@ export const RoomEnvironmentOverviewCardEditor = rcEditor({
     return [
       ...rcOverviewFields(REO_I18N, lang),
       ...rcBooleans("show_title", "zoom", "hide_when_clear"),
-      ...rcIllustrationFields(REO_I18N, lang),
+      ...rcIllustrationFields(REO_I18N, lang, true),
       {
         name: "exclude_areas",
         selector: { select: { multiple: true, mode: "dropdown", options: rooms.map((x) => ({ value: x.id, label: x.name })) } },

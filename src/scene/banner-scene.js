@@ -22,6 +22,19 @@ const RC_PLACES = {
   laundry: ["cool", "tiles"],
   loggia: ["deck", "deck"],
   garage: ["ice", "concrete"],
+  nursery: ["mint", "parquet"],
+  teen: ["ice", "parquet"],
+  guest: ["warm", "parquet"],
+  cinema: ["lilac", "parquet"],
+  gym: ["aqua", "concrete"],
+  games: ["peach", "parquet"],
+  workshop: ["hall", "concrete"],
+  cellar: ["stone", "concrete"],
+  attic: ["attic", "parquet"],
+  veranda: ["deck", "tiles"],
+  terrace: ["deck", "deck"],
+  garden: ["deck", "lawn"],
+  pool: ["deck", "concrete"],
 };
 const RC_FLOORS = { parquet: "warm", tiles: "cool", concrete: "front", deck: "deck", lawn: "sky" };
 
@@ -43,7 +56,7 @@ const RC_THEMES = {
   lights: (k, s, room) => lightsScene(k, room, rcLamps(s.lamps)),
   sensors: (k, s, room) => sensorsScene(k, room, s),
   environment: (k, s, room) => environmentScene(k, room, { ...s, top: s.top ?? "—", bottom: s.bottom ?? "" }),
-  plugs: (k, s) => plugsScene(k, s),
+  plugs: (k, s, room) => plugsScene(k, room, s),
   overview: (k, s) => houseScene(k, s.slots || []),
   room: (k, s, room) => roomScene(k, room, { ...s, lamp: rcLamps([s.lamp || {}])[0] }),
 };
