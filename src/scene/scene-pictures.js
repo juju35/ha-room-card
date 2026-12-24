@@ -2,17 +2,18 @@
 // The pictures of the header, one for each kind of card: its subject in front, in full colour, from its real state
 // ---------------------------------------------------------------------------
 import { rcEsc } from "./../shared/helpers.js";
+import { RC_OPEN_AIR } from "./room-types.js";
 import { decorSvg } from "./scene-furniture.js";
 import { cloudSvg, dotSvg, fadeSvg, glowSvg, glyphSvg, labelSvg, mixHex, muted, nextId, pairs, pathSvg, rectSvg, seq, shadowSvg, treeSvg } from "./scene-kit.js";
 
 // The coffee machine, the lamp and the computer the plugs feed (Material Design Icons).
 export const GLYPHS = {"coffee": "M18 6V4H20V2H6C4.9 2 4 2.9 4 4V20C4 21.1 4.9 22 6 22H20V20H15.97C17.2 19.09 18 17.64 18 16V11H8V16C8 17.64 8.81 19.09 10.03 20H6V4H8V6C8 6.55 8.45 7 9 7H17C17.55 7 18 6.55 18 6M13 8C13.55 8 14 8.45 14 9S13.55 10 13 10 12 9.55 12 9 12.45 8 13 8Z", "lampdesk": "M10.85,2L9.18,4.5L10.32,5.25L7.14,10C7.1,10 7.05,10 7,10A2,2 0 0,0 5,12C5,12.94 5.66,13.75 6.58,13.95L10.62,20H7V22H17V20H13L8.53,13.28C8.83,12.92 9,12.47 9,12C9,11.7 8.93,11.4 8.8,11.13L12,6.37C11.78,8.05 12.75,9.89 14.45,11L18.89,4.37C17.2,3.24 15.12,3.04 13.65,3.87L10.85,2M18.33,7L16.67,9.5C17.35,9.95 18.29,9.77 18.75,9.08C19.21,8.39 19,7.46 18.33,7Z", "laptop": "M4,6H20V16H4M20,18A2,2 0 0,0 22,16V6C22,4.89 21.1,4 20,4H4C2.89,4 2,4.89 2,6V16A2,2 0 0,0 4,18H0V20H24V18H20Z"};
 
-// Its lamps, in the order they are given to the lights: pendant, floor lamp, table lamp, ceiling light, garland, lantern.
-const ROOM_LAMPS = {"none": "pppp", "living": "fppt", "kitchen": "pppp", "dining": "pppp", "bedroom": "fppt", "kids": "pfpt", "bathroom": "cccc", "toilets": "cccc", "hallway": "pcpc", "entry": "pppp", "office": "pfpt", "laundry": "cccc", "loggia": "gltt", "garage": "cccc"};
+// Its lamps, in the order they are given to the lights: pendant, floor lamp, table lamp, ceiling light, garland, lantern, bollard.
+const ROOM_LAMPS = {"none": "pppp", "living": "fppt", "kitchen": "pppp", "dining": "pppp", "bedroom": "fppt", "kids": "pfpt", "bathroom": "cccc", "toilets": "cccc", "hallway": "pcpc", "entry": "pppp", "office": "pfpt", "laundry": "cccc", "loggia": "gltt", "garage": "cccc", "nursery": "pfpt", "teen": "pfpt", "guest": "fppt", "cinema": "pcpc", "gym": "cccc", "games": "pppp", "workshop": "cccc", "cellar": "pppp", "attic": "pfpt", "veranda": "pfpt", "terrace": "lbbb", "garden": "lbbb", "pool": "lbbb"};
 
 // How far right the furniture of each room moves.
-const FURNITURE_SHIFT = {"living": 0, "kitchen": 4, "dining": 14, "bedroom": 6, "kids": 2, "bathroom": 6, "toilets": 22, "hallway": 10, "entry": 4, "office": 4, "laundry": 8, "loggia": 0, "garage": 4};
+const FURNITURE_SHIFT = {"living": 0, "kitchen": 4, "dining": 14, "bedroom": 6, "kids": 2, "bathroom": 6, "toilets": 22, "hallway": 10, "entry": 4, "office": 4, "laundry": 8, "loggia": 0, "garage": 4, "nursery": 6, "teen": 4, "guest": 6, "cinema": 6, "gym": 2, "games": 4, "workshop": 4, "cellar": 4, "attic": 2, "veranda": 0, "terrace": 0, "garden": 0, "pool": 0};
 
 // The bulbs of the loggia's string lights.
 const STRING_BULBS = [[227, 18], [240, 24], [254, 26], [268, 22], [282, 23], [296, 25], [309, 20]];
@@ -58,6 +59,39 @@ export const roomFurniture = (k, r, quiet = 0) => {
   if (r === "garage") {
     o += g(rectSvg(396, 34, 36, 46, "#c0473c", 2) + pathSvg("M396 44h36M396 54h36M396 64h36", "none", "#8f342b", 1.2) + [38, 48, 58, 69].map((y) => rectSvg(409, y, 10, 2, "#ffd257", 1)).join("") + pathSvg("M402 34v-14M412 34v-18M422 34v-12", "none", "#8b98a8", 2.4));
   }
+  if (r === "nursery") {
+    o += g(rectSvg(382, 50, 48, 30, "#ffffff", 2, 'stroke="#c3ccd6" stroke-width="1"') + pathSvg("M382 60h48M382 70h48", "none", "#c3ccd6", 1) + [55, 65, 75].map((y) => dotSvg(406, y, 1.4, "#ff9fb5")).join("") + pathSvg("M390 50q-2 -10 6 -10t6 10Z", "#ffe08a") + rectSvg(412, 42, 12, 8, "#8fb4f0", 1));
+  }
+  if (r === "teen") {
+    o += g(rectSvg(380, 54, 52, 3.5, "#c99a68", 1) + pathSvg("M384 57v23M428 57v23", "none", "#8a5a34", 2.6) + rectSvg(388, 32, 32, 19, "#24303d", 1.5) + rectSvg(390, 34, 28, 15, "#7f77dd", 1) + pathSvg("M404 51v3", "none", "#24303d", 3) + rectSvg(400, 70, 18, 10, "#ff8a5c", 2));
+  }
+  if (r === "guest") {
+    o += g(rectSvg(384, 4, 44, 76, "#c99a68", 1.5) + pathSvg("M406 6v72", "none", "#8a5a34", 1.2) + rectSvg(388, 9, 14, 64, "#d9b48a", 1) + rectSvg(410, 9, 14, 64, "#d9b48a", 1) + pathSvg("M403.5 40v7M408.500 40v7", "none", "#59636f", 1.8));
+  }
+  if (r === "cinema") {
+    o += g(rectSvg(384, 34, 18, 46, "#24303d", 2) + dotSvg(393, 45, 4.5, "#59636f") + dotSvg(393, 64, 7, "#59636f") + dotSvg(393, 64, 3, "#8b98a8") + rectSvg(412, 10, 20, 28, "#c23d4a", 1, 'stroke="#c99a68" stroke-width="1.6"') + pathSvg("M418 18l9 6l-9 6Z", "#ffe9a8"));
+  }
+  if (r === "gym") {
+    o += g(rectSvg(382, 56, 50, 3, "#59636f", 1) + rectSvg(382, 70, 50, 3, "#59636f", 1) + pathSvg("M385 54v26M429 54v26", "none", "#59636f", 2.4) + [[392, 52], [407, 52], [421, 52], [399, 66], [415, 66]].map(([x, y]) => pathSvg(`M${x - 4} ${y}h8`, "none", "#8b98a8", 1.8) + rectSvg(x - 6, y - 4, 3.4, 8, "#e2574c", 1) + rectSvg(x + 2.6, y - 4, 3.4, 8, "#e2574c", 1)).join(""));
+  }
+  if (r === "games") {
+    o += g(pathSvg("M386 80V22q0 -8 8 -8h24q8 0 8 8v14l-6 12v32Z", "#4f86c6") + rectSvg(391, 22, 27, 20, "#24303d", 1.5) + dotSvg(399, 31, 3, "#ffc531") + pathSvg("M406 31h1M411 31h1", "none", "#ffffff", 2) + pathSvg("M388 52h30l4 -5h-32Z", "#ffc531") + dotSvg(397, 48, 1.8, "#e2574c") + dotSvg(409, 48, 1.8, "#6bb04f"));
+  }
+  if (r === "workshop") {
+    o += g([22, 42, 62].map((y) => rectSvg(382, y, 50, 3, "#c99a68", 0.6)).join("") + pathSvg("M384 18v62M430 18v62", "none", "#8a5a34", 2.4) + [[388, 12, 12, "#4f86c6"], [403, 9, 9, "#f2b03d"], [415, 13, 12, "#8b98a8"], [388, 30, 16, "#e2574c"], [408, 32, 18, "#6bb04f"], [388, 51, 22, "#d8b98a"], [414, 49, 11, "#4f86c6"]].map(([x, y, w, c]) => rectSvg(x, y, w, (y < 22 ? 22 : y < 42 ? 42 : 62) - y, c, 1)).join(""));
+  }
+  if (r === "cellar") {
+    o += g([20, 40, 60].map((y) => rectSvg(382, y, 50, 3, "#a57a4e", 0.6) + pairs(["#e2574c", "#f2b03d", "#6bb04f", "#b48cff"]).map(([i, c]) => rectSvg(385 + i * 12, y - 11, 8, 11, c, 1.6) + rectSvg(385 + i * 12, y - 13, 8, 2.6, "#f3e3c0", 0.6)).join("")).join("") + pathSvg("M384 8v72M430 8v72", "none", "#8a5a34", 2.4));
+  }
+  if (r === "attic") {
+    o += g(rectSvg(386, 56, 40, 24, "#d9b27c", 1) + pathSvg("M406 56v9M392 73h9", "none", "#a57a4e", 1.8) + rectSvg(392, 38, 28, 18, "#e3c08d", 1) + pathSvg("M406 38v7", "none", "#a57a4e", 1.8));
+  }
+  if (r === "veranda") {
+    o += plantSvg(k, 430, m, 1.7);
+  }
+  if (RC_OPEN_AIR.includes(r)) {
+    o += plantSvg(k, 434, m, 1.2);
+  }
   return o;
 };
 export const glowing = (i, inner) =>
@@ -76,6 +110,14 @@ export const wallLantern = (x, y, l, i, k) => {
   return (l.on ? glowing(i, glowSvg(x, y + 7, 58, c, 0.8)) : "") + pathSvg(`M${x - 8} ${y - 5}h8v4`, "none", m, 2) +
     pathSvg(`M${x - 7} ${y + 1}l7 -5l7 5Z`, m) + pathSvg(`M${x - 6} ${y + 1}h12l-2 15h-8Z`, l.on ? mixHex(c, "#ffffff", 0.45) : k("#efeae0", "#66708a"), m, 1.4) +
     rectSvg(x - 2, y + 5, 4, 7, l.on ? "#ffffff" : "#b9b4aa", 1.4);
+};
+// A bollard light, along a path or a pool.
+export const bollardLamp = (x, l, i, k) => {
+  const m = k("#39424e", "#8a93a3");
+  const c = l.color;
+  return (l.on ? glowing(i, glowSvg(x, 54, 34, c, k(0.95, 0.75)) + glowSvg(x, 81, 30, c, 0.7, 6)) : "") + rectSvg(x - 3, 56, 6, 25, m, 1) + rectSvg(x - 6, 79, 12, 2.4, m, 1) +
+    rectSvg(x - 5, 46, 10, 11, l.on ? mixHex(c, "#ffffff", 0.45) : k("#efeae0", "#66708a"), 1.4, `stroke="${m}" stroke-width="1.2"`) + rectSvg(x - 1.4, 48, 2.8, 8, l.on ? "#ffffff" : "#b9b4aa", 1.2) +
+    pathSvg(`M${x - 7} 46.500q7 -6 14 0Z`, m);
 };
 export const ceilingTube = (x, w, l, i, k) => {
   const c = l.color;
@@ -139,6 +181,8 @@ export const lightsScene = (k, room, lamps) => {
     } else {
       if (t === "l") {
         o += wallLantern(344, 18, l, i, k);
+      } else if (t === "b") {
+        o += bollardLamp([0, 288, 236, 424][i], l, i, k);
       } else {
         if (t === "c") {
           o += ceilingTube(x, n > 3 ? 46 : 60, l, i, k);
@@ -239,11 +283,13 @@ export const rollerShutter = (x, y, w, h, sh_, k) => {
   }
   return `<g class="sc-shutter">${o}${rectSvg(x - 5, y - 10, w + 10, 9, k("#eef1f5", "#8a96a8"), 2.4, 'stroke="#aab4c1" stroke-width=".8"')}<circle class="${sh_.moving ? "sc-blink" : ""}" cx="${x + w}" cy="${y - 5.5}" r="1.8" fill="${sh_.moving ? "#2f80ed" : "#a9b4c0"}"/></g>`;
 };
-export const casement = (x, y, w, h, k, op, swing) => {
+// The house seen from outside through an opening: lit when it is open.
+export const indoorsView = (x, y, w, h, k, lit) => rectSvg(x, y, w, h, lit ? "#ffd97a" : k("#a9c9dd", "#41597c")) + (lit ? fadeSvg(`M${x} ${y}h${w}v${h}h${-w}Z`, "#fff6d8", 0.7, 0) : pathSvg(`M${x + 4} ${y + h * 0.55}l${w * 0.3} ${-h * 0.35}`, "none", "#ffffff", 1.6, 'opacity=".6"'));
+export const casement = (x, y, w, h, k, op, swing, view = outdoorsView) => {
   const f = k("#ffffff", "#9aa6b8");
   const g = mixHex(f, "#5b6778", 0.35);
   let o = op ? glowSvg(x + w / 2, y + h / 2, w * 1.15, k("#fff2b8", "#9fb8ea"), k(0.9, 0.3)) : "";
-  o += `<g class="sc-window">${rectSvg(x - 5, y - 5, w + 10, h + 10, g, 2)}${rectSvg(x - 4, y - 4, w + 8, h + 8, f, 2)}${outdoorsView(x, y, w, h, k)}</g>`;
+  o += `<g class="sc-window">${rectSvg(x - 5, y - 5, w + 10, h + 10, g, 2)}${rectSvg(x - 4, y - 4, w + 8, h + 8, f, 2)}${view(x, y, w, h, k, op)}</g>`;
   if (swing) {
     o += pathSvg(`M${x} ${y}l-15 -5v${h + 10}l15 -5ZM${x + w} ${y}l15 -5v${h + 10}l-15 -5Z`, k("#d8effc", "#4b6a96"), f, 3.2);
   } else {
@@ -286,13 +332,15 @@ export const personSvg = (x, k, c = "#1e88e5", h = 52, skin = "#f0b994", hair = 
     pathSvg("M-4.4 -59.2h2.8M1.6 -59.2h2.8", "none", hair, 0.8) + "</g>";
 };
 
-// Room: the lamp in the colour of the first light on, the window (or the loggia's door, or the garage's door) with its contact
+// Room: the lamp in the colour of the first light on, the window (or the door to the house outdoors, or the garage's door) with its contact
 // behind its roller shutter, the heating or the cooling, a plug and its current, someone walking in on a presence.
 export const roomScene = (k, room, s) => {
   let x, f, gl_, low;
   let o = roomFurniture(k, room);
   const rad = s.climate && !s.climate.cool;
   const gd = s.garage;
+  // Outdoors, the wall is the house's: a door to it instead of a window.
+  const houseWall = room === "loggia" || RC_OPEN_AIR.includes(room);
   if (s.motion) {
     o += motionBeam("M322 6H338L354 80H288Z");
   }
@@ -302,7 +350,7 @@ export const roomScene = (k, room, s) => {
   if (gd) {
     o += garageDoor(370, 20, 54, 60, gd, k);
   } else {
-    if (room === "loggia") {
+    if (houseWall) {
       if (!s.windowless) {
         x = 368;
         f = k("#ffffff", "#9aa6b8");
@@ -325,11 +373,11 @@ export const roomScene = (k, room, s) => {
     }
   }
   if (rad) {
-    o += radiator(gd || room === "loggia" ? 312 : 374, 57, s.climate.action === "heat", k);
+    o += radiator(gd || houseWall ? 312 : 374, 57, s.climate.action === "heat", k);
   }
-  o += wallPlug(344, 42, s.plug, k) + pendantLamp(256, 4, s.lamp, 0, k, 1.25) + motionEye(!(s.climate?.cool) ? 330 : 276, s.motion, k);
+  o += wallPlug(344, 42, s.plug, k) + (RC_OPEN_AIR.includes(room) ? wallLantern(344, 16, s.lamp, 0, k) : pendantLamp(256, 4, s.lamp, 0, k, 1.25)) + motionEye(!(s.climate?.cool) ? 330 : 276, s.motion, k);
   if (s.motion) {
-    o += personSvg(!(rad && (gd || room === "loggia")) ? 320 : 288, k, "#1e88e5", 56);
+    o += personSvg(!(rad && (gd || houseWall)) ? 320 : 288, k, "#1e88e5", 56);
   }
   return o;
 };
@@ -355,19 +403,74 @@ export const woodenDoor = (x, y, w, h, k, c = "#8f5d33") => {
   return o + sheenSvg(x, y, w, h, 0, 0.14, 0.12);
 };
 
-// Sensors: a door, a window and a presence, of the same weight; each at rest or not, in its room.
-export const sensorsScene = (k, room, s) => {
-  const x = 231;
-  let o = roomFurniture(k, room, 0.16);
-  if (s.door) {
-    o += glowSvg(x + 20, 46, 58, k("#fff2b8", "#9fb8ea"), k(0.9, 0.3)) + doorFrame(x, 38, k, 8) + outdoorsView(x, 13, 38, 67, k) +
-      pathSvg(`M${x} 13l-20 -4V87L${x} 80Z`, k("#8f5d33", "#744a28")) + pathSvg(`M${x - 3} 18l-14 -2.4v12l14 1.4Z`, k("#bfe2f7", "#ffd86b"), k("#5b3a20", "#4a2f19"), 1.2) +
-      pathSvg(`M${x - 3} 34l-14 -.6v18l14 0ZM${x - 3} 58l-14 .8v19l14 -3Z`, k("#83552e", "#694324"), k("#5b3a20", "#4a2f19"), 1) +
-      dotSvg(x - 16, 48, 2.3, "#f0cf86") + fadeSvg(`M${x} 80h38L${x + 12} 90H${x - 46}Z`, k("#fff3b5", "#a9c0f0"), k(1, 0.5), 0.4);
-  } else {
-    o += doorFrame(x, 38, k, 8) + woodenDoor(x, 13, 38, 67, k) + dotSvg(x + 33, 47, 2.6, "#f0cf86");
+// The door of each room: the front door in the entrance, a steel one in the garage, the workshop and the cellar, a glazed one
+// towards the garden, an inner door everywhere else.
+const roomDoor = (room) =>
+  room === "entry" ? "front" : ["garage", "workshop", "cellar"].includes(room) ? "steel" : room === "loggia" || room === "veranda" || RC_OPEN_AIR.includes(room) ? "glazed" : "inner";
+const DOOR_COLORS = { front: ["#8f5d33", "#744a28"], inner: ["#fbfaf6", "#98a2b2"], steel: ["#8fa0b0", "#5d6b7b"], glazed: ["#ffffff", "#9aa6b8"] };
+
+// The landing behind an inner door, its light on.
+const landingView = (x, y, w, h, k) =>
+  rectSvg(x, y, w, h, k("#ffe9b8", "#c9a765")) + fadeSvg(`M${x} ${y}h${w}v${h}h${-w}Z`, "#fff8e0", 0.75, 0) + rectSvg(x, y + h - 9, w, 9, k("#c99a68", "#7a5a40")) + rectSvg(x, y + h - 11.5, w, 2.6, k("#ffffff", "#d9cdb0")) +
+  rectSvg(x + w * 0.4, y + 14, 14, 17, "#ffffff", 0.8, 'stroke="#c99a68" stroke-width="1.4"') + pathSvg(`M${x + w * 0.4 + 2} ${y + 29}l4 -7l3 4l2 -2l2 5Z`, "#7fb58e");
+
+// A closed door, its handle at the right.
+const closedDoor = (kind, x, y, w, h, k) => {
+  if (kind === "front") {
+    return woodenDoor(x, y, w, h, k) + dotSvg(x + w - 5, y + 34, 2.6, "#f0cf86");
   }
-  o += contactSvg(281, 14, s.door) + casement(311, 18, 44, 38, k, s.window, s.window) + contactSvg(s.window ? 374 : 366, 14, s.window) + (s.window ? breezeSvg(300, 28, k) : "");
+  const c = k(...DOOR_COLORS[kind]);
+  const d = mixHex(c, "#39424e", 0.28);
+  const handle = rectSvg(x + w - 7, y + 32, 3, 8, "#8d98a6", 1) + pathSvg(`M${x + w - 5.5} ${y + 35}h-7`, "none", "#6b7788", 2.2);
+  let o = rectSvg(x, y, w, h, c);
+  if (kind === "inner") {
+    o += [[y + 6, 23], [y + 36, 25]].map(([yy, hh]) => rectSvg(x + 6, yy, w - 12, hh, mixHex(c, "#39424e", 0.05), 1, `stroke="${d}" stroke-width="1"`) + pathSvg(`M${x + 7.4} ${yy + hh - 1.4}H${x + w - 7.4}V${yy + 1.4}`, "none", "#ffffff", 0.9, 'opacity=".7"')).join("");
+  } else if (kind === "steel") {
+    o += rectSvg(x + 9, y + 7, w - 18, 14, k("#cfe6f3", "#ffd86b"), 1, `stroke="${d}" stroke-width="1.6"`) + pathSvg(`M${x + 12} ${y + 18}l5 -8`, "none", "#ffffff", 1.2, 'opacity=".7"') +
+      pathSvg(seq(4).map((i) => `M${x + 9} ${y + h - 17 + i * 3.4}h${w - 18}`).join(""), "none", d, 1.4) + rectSvg(x + 1.5, y + h - 4.5, w - 3, 3.5, mixHex(c, "#000000", 0.3));
+  } else {
+    o += rectSvg(x + 5, y + 5, w - 10, h - 17, k("#b9d8ea", "#48658f"), 1, `stroke="${d}" stroke-width="1"`) + pathSvg(`M${x + 9} ${y + 32}l13 -20M${x + 14} ${y + 38}l13 -20`, "none", "#ffffff", 1.8, 'opacity=".55"') + pathSvg(`M${x + 5} ${y + h - 6}h${w - 10}`, "none", d, 1);
+  }
+  return o + sheenSvg(x, y, w, h, 0, 0.12, 0.08) + handle;
+};
+
+// The same door open towards us, hinged at x.
+const openDoor = (kind, x, k) => {
+  const c = k(...DOOR_COLORS[kind]);
+  const d = kind === "front" ? k("#5b3a20", "#4a2f19") : mixHex(c, "#39424e", 0.35);
+  let o = pathSvg(`M${x} 13l-20 -4V87L${x} 80Z`, c, kind === "front" ? null : d, 0.9);
+  if (kind === "front") {
+    o += pathSvg(`M${x - 3} 18l-14 -2.4v12l14 1.4Z`, k("#bfe2f7", "#ffd86b"), d, 1.2) + pathSvg(`M${x - 3} 34l-14 -.6v18l14 0ZM${x - 3} 58l-14 .8v19l14 -3Z`, k("#83552e", "#694324"), d, 1);
+  } else if (kind === "inner") {
+    o += pathSvg(`M${x - 3.5} 19l-13 -2.4v24l13 .4ZM${x - 3.5} 48l-13 .6v29l13 -3.4Z`, mixHex(c, "#39424e", 0.07), d, 0.9);
+  } else if (kind === "steel") {
+    o += pathSvg(`M${x - 4} 20l-12 -2v14l12 .8Z`, k("#cfe6f3", "#ffd86b"), d, 1.3) + pathSvg(seq(4).map((i) => `M${x - 4} ${64 + i * 3.2}l-12 ${1.6 + i * 0.4}`).join(""), "none", d, 1.3);
+  } else {
+    o += pathSvg(`M${x - 3.5} 18l-13 -2.4v59l13 -5Z`, k("#d3ecfb", "#48658f"), d, 0.9);
+  }
+  return o + dotSvg(x - 16.5, 48, 2.1, kind === "front" ? "#f0cf86" : "#6b7788");
+};
+
+// Sensors: a door, a window and a presence, of the same weight; each at rest or not, in its room.
+// Outdoors, the door and the window are the house's, on its wall, and the presence is in front of it.
+export const sensorsScene = (k, room, s) => {
+  const out = room === "loggia" || RC_OPEN_AIR.includes(room);
+  const x = out ? 342 : 231;
+  let o = roomFurniture(k, room, 0.06);
+  const kind = roomDoor(room);
+  o += s.door ? glowSvg(x + 20, 46, 58, k("#fff2b8", "#9fb8ea"), k(0.9, 0.3)) : "";
+  o += doorFrame(x, 38, k, 8);
+  if (s.door) {
+    o += (out ? indoorsView : kind === "inner" || room === "cellar" ? landingView : outdoorsView)(x, 13, 38, 67, k, true) + openDoor(kind, x, k) + fadeSvg(`M${x} 80h38L${x + 12} 90H${x - 46}Z`, k("#fff3b5", "#a9c0f0"), k(1, 0.5), 0.4);
+  } else {
+    o += closedDoor(kind, x, 13, 38, 67, k);
+  }
+  o += contactSvg(out ? 390 : 281, out ? 62 : 14, s.door);
+  o += out ? casement(405, 14, 34, 34, k, s.window, s.window, indoorsView) + contactSvg(446, 62, s.window) : casement(311, 18, 44, 38, k, s.window, s.window) + contactSvg(s.window ? 374 : 366, 14, s.window);
+  o += s.window ? breezeSvg(out ? 432 : 300, out ? 62 : 28, k) : "";
+  if (out) {
+    return o + (s.motion ? motionBeam("M318 6H330L304 80H232Z") + personSvg(268, k, "#1e88e5", 56) : pathSvg("M318 7L234 79M330 7L302 79", "none", k.t2, 1.4, 'stroke-dasharray="3 5"')) + motionEye(324, !!s.motion, k);
+  }
   if (s.motion) {
     o += motionBeam("M390 6H406L432 80H364Z") + motionEye(398, true, k) + personSvg(398, k, "#1e88e5", 56);
   } else {
@@ -418,10 +521,11 @@ export const environmentScene = (k, room, s) => {
 export const screwSvg = (x, y, r = 1.5) =>
   dotSvg(x, y, r, "#dfe5eb", 'stroke="#7a8594" stroke-width=".5"') + pathSvg(`M${x - r * 0.6} ${y - r * 0.6}l${r * 1.2} ${r * 1.2}`, "none", "#5b6778", 0.5);
 
-// Plugs: three wall plugs, the current running to the ones on, what they feed; the first one red on an overload.
-export const plugsScene = (k, s) => {
+// Plugs: three wall plugs in their room, the current running to the ones on, what they feed; the first one red on an
+// overload.
+export const plugsScene = (k, room, s) => {
   let on, bad, c;
-  let o = decorSvg(k, "none", -14, k(0.6, 0.66), [318, 42, 120, 44]);
+  let o = room === "none" ? decorSvg(k, "none", -14, k(0.6, 0.66), [318, 42, 120, 44]) : roomFurniture(k, room, 0.12);
   const hi = s.high;
   for (const [i, [x, ic]] of pairs([[274, "coffee"], [332, "lampdesk"], [390, "laptop"]])) {
     on = s.on?.[i];

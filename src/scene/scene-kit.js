@@ -94,10 +94,12 @@ export const WALLS = {
   ice: ["#e6ecfa", "#1e2538", "#c99a68", "#5b4130"],
   deck: ["#dbeefb", "#16233d", "#c08a5b", "#59402c"],
   sky: ["#dbeefb", "#16233d", "#67b946", "#2c5a3f"],
+  stone: ["#e4e3df", "#26282d", "#98a1ab", "#4b535e"],
+  attic: ["#f4e4c9", "#2c2419", "#c08a5b", "#59402c"],
   front: ["#fbdcae", "#3a3027", "#98a1ab", "#4b535e"],
 };
 const SKY_WALLS = ["sky", "deck"];
-const WALL_COVERS = { warm: "stripes", cool: "bricks", peach: "stripes", lilac: "stripes", aqua: "bricks", hall: "stripes" };
+const WALL_COVERS = { warm: "stripes", cool: "bricks", peach: "stripes", lilac: "stripes", aqua: "bricks", hall: "stripes", stone: "bricks", attic: "boards" };
 export const band = (y, h, c) =>
   rectSvg(-1200, y, 1656, h, c);
 export const tiled = (w, h, inner, x, y, ww, hh, e = "") => {

@@ -97,7 +97,7 @@ export const rmSceneOpening = (hass, config, type, ctl = {}, sensors = []) => {
   const picked = pick && (want === "garage_door" || rmIsGarage(pick)) ? [pick] : [];
   const covers = [...picked, ...(ctl.covers || []).map((i) => i.st).filter((st) => rmIsGarage(st) && st !== pick)];
   const contacts = sensors.filter((i) => i.kind === "garage");
-  if (want === "window" || (want === "auto" && (type !== "garage" || !(covers.length || contacts.length)))) return { windowless: false, garage: null };
+  if (want === "window" || (want === "auto" && (!["garage", "workshop"].includes(type) || !(covers.length || contacts.length)))) return { windowless: false, garage: null };
   const live = covers.filter((st) => !rcUnavailable(st));
   const shown = live.includes(pick) ? [pick] : live;
   const known = contacts.filter((i) => !i.unavailable);
