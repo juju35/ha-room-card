@@ -259,8 +259,13 @@ export const doorFrame = (x, w, k, top = 5) => {
 };
 export const ledSvg = (x, y, on) =>
   `<circle class="${on ? "sc-blink" : ""}" cx="${x}" cy="${y}" r="1.7" fill="${on ? "#ff9d1f" : "#2fb457"}"/>`;
-export const contactSvg = (x, y, on) =>
-  rectSvg(x, y, 5, 12, "#ffffff", 1.2, 'stroke="#b9c5d1" stroke-width=".7"') + ledSvg(x + 2.5, y + 3.4, on);
+const CASING = 'stroke="#7f8c9b" stroke-width=".8"';
+// The contact of a door hung at `x`: its sensor on the frame, its magnet on the leaf, away with it when it opens.
+export const doorContact = (x, w, y, open) =>
+  rectSvg(x + w + 0.4, y, 5.4, 13, "#ffffff", 1.3, CASING) + ledSvg(x + w + 3.1, y + 3.8, open) + rectSvg(open ? x - 18.6 : x + w - 3.6, open ? y - 2.5 : y + 2, 2.8, 9, "#ffffff", 0.8, CASING);
+// The contact of a window: on the bottom rail of its frame, where its leaves meet.
+export const windowContact = (x, y, w, h, open) =>
+  rectSvg(x + w / 2 - 6.5, y + h - 1, 13, 5.4, "#ffffff", 1.3, CASING) + ledSvg(x + w / 2 + 2.8, y + h + 1.7, open);
 
 // A roller shutter down to its position, the LED of its box blinking while it moves.
 export const rollerShutter = (x, y, w, h, sh_, k) => {
@@ -347,7 +352,7 @@ export const roomScene = (k, room, s) => {
         f = k("#ffffff", "#9aa6b8");
         gl_ = k("#d3ecfb", "#48658f");
         o += doorFrame(x, 40, k, 6) + (s.window ? glowSvg(388, 44, 70, "#ffd97a", k(0.9, 0.45)) + rectSvg(x, 11, 40, 69, "#ffd97a") + pathSvg(`M${x} 11L${x - 24} 6V86L${x} 80Z`, gl_, f, 3) : rectSvg(x, 11, 40, 69, f) + rectSvg(x + 6, 18, 28, 54, gl_, 1) + rectSvg(x + 33, 44, 3, 10, "#8d98a6", 1)) +
-          contactSvg(x + 46, 14, s.window);
+          doorContact(x, 40, 16, s.window);
         if (s.shutter && s.shutter.pos !== null) {
           o += rollerShutter(x, 14, 40, 66, s.shutter, k);
         }
@@ -359,7 +364,7 @@ export const roomScene = (k, room, s) => {
         if (s.shutter && s.shutter.pos !== null) {
           o += rollerShutter(378, 14, 38, 34, s.shutter, k);
         }
-        o += contactSvg(!(s.window && !low) ? 424 : 434, 38, s.window) + (s.window ? breezeSvg(358, s.climate?.cool ? 56 : 22, k) : "");
+        o += windowContact(378, 14, 38, 34, s.window) + (s.window ? breezeSvg(358, s.climate?.cool ? 56 : 22, k) : "");
       }
     }
   }
@@ -456,9 +461,9 @@ export const sensorsScene = (k, room, s) => {
   } else {
     o += closedDoor(kind, x, 13, 38, 67, k);
   }
-  o += contactSvg(out ? 390 : 281, out ? 62 : 14, s.door);
-  o += out ? casement(405, 14, 34, 34, k, s.window, s.window, indoorsView) + contactSvg(446, 62, s.window) : casement(311, 10, 44, 30, k, s.window, s.window) + contactSvg(s.window ? 374 : 366, 10, s.window);
-  o += s.window ? breezeSvg(out ? 432 : 300, out ? 62 : 20, k) : "";
+  o += doorContact(x, 38, 18, s.door);
+  o += out ? casement(405, 14, 34, 34, k, s.window, s.window, indoorsView) + windowContact(405, 14, 34, 34, s.window) : casement(311, 10, 44, 30, k, s.window, s.window) + windowContact(311, 10, 44, 30, s.window);
+  o += s.window ? breezeSvg(out ? 432 : 307, out ? 62 : 20, k) : "";
   if (out) {
     return o + (s.motion ? motionBeam("M318 6H330L304 80H232Z") + personSvg(268, k, "#1e88e5", 56) : pathSvg("M318 7L234 79M330 7L302 79", "none", k.t2, 1.4, 'stroke-dasharray="3 5"')) + motionEye(324, !!s.motion, k);
   }

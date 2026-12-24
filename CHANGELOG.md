@@ -4,6 +4,7 @@
 
 ### Fixes
 - Sensors and Room cards: the furniture of the illustrated header no longer runs behind the door and the window, cut in half. Each room is arranged around them: what is low stands under the window, the rest beside it. On the Sensors card, the window hangs a little higher.
+- The contact sensors are fixed on the door and the window, the sensor on the frame and the magnet on the leaf of the door. They floated on the wall beside them, near the ground outdoors.
 
 ## 2.29.0 - 2026-12-24
 
