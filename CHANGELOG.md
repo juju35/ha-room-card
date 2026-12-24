@@ -6,7 +6,7 @@
 - **Thirteen new rooms** for the illustrated headers (`room_type`, also in the visual editor): baby's room (`nursery`), teenager's room (`teen`), guest room (`guest`), home cinema (`cinema`), gym (`gym`), games room (`games`), workshop (`workshop`), cellar (`cellar`), attic (`attic`), conservatory (`veranda`), terrace (`terrace`), garden (`garden`) and pool (`pool`), each with its wall, floor, furniture and lamps, by day and by night. Outdoors, the lamps are a wall lantern and bollards, and the door to the house takes the window's place.
 - They are guessed from the area's name or icon. A baby's room was drawn as a child's room and a workshop as a garage: `room_type: kids` and `room_type: garage` bring those pictures back. A workshop with a garage door still shows it.
 - **Plugs**: the header now shows the furniture of its room, like the other cards; it kept the neutral room's whatever the room.
-- **Sensors**: the furniture of the room is easier to make out behind the door and the window. Outdoors, loggia included, both are on the wall of the house, with the light on inside when they open, and the presence is in front of it.
+- **Sensors**: the door is the room's: the front door in the entrance, a steel one in the garage, the workshop and the cellar, a glazed one towards the garden, an inner door opening on a lit landing everywhere else. The furniture of the room is easier to make out behind the door and the window. Outdoors, loggia included, both are on the wall of the house, with the light on inside when they open, and the presence is in front of it.
 - **Environment overview**: `room_type` is in the visual editor too.
 
 ## 2.27.0 - 2026-12-24

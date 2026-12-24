@@ -53,6 +53,12 @@ test("Every card of a room draws its furniture, the neutral room's when there is
   }
 });
 
+test("Sensors: each room has its kind of door, the front door in the entrance alone", () => {
+  const front = /#8f5d33|#83552e/;
+  for (const door of [false, true])
+    for (const type of ["none", ...rc.RC_ROOM_TYPES]) assert.equal(front.test(rc.rcScene("sensors", type, { door }, false).svg), type === "entry", `${type} ${door ? "open" : "closed"}`);
+});
+
 test("Outdoors: no lamp hangs from the sky, the door to the house takes the window's place", () => {
   for (const type of ["terrace", "garden", "pool"]) assert.doesNotMatch(rc.rcScene("room", type, { lamp: { on: true } }, false).svg, /class="sc-window"/, type);
   assert.equal(rc.rcScene("room", "garden", {}, false).floor, "lawn");

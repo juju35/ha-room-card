@@ -403,19 +403,67 @@ export const woodenDoor = (x, y, w, h, k, c = "#8f5d33") => {
   return o + sheenSvg(x, y, w, h, 0, 0.14, 0.12);
 };
 
+// The door of each room: the front door in the entrance, a steel one in the garage, the workshop and the cellar, a glazed one
+// towards the garden, an inner door everywhere else.
+const roomDoor = (room) =>
+  room === "entry" ? "front" : ["garage", "workshop", "cellar"].includes(room) ? "steel" : room === "loggia" || room === "veranda" || RC_OPEN_AIR.includes(room) ? "glazed" : "inner";
+const DOOR_COLORS = { front: ["#8f5d33", "#744a28"], inner: ["#fbfaf6", "#98a2b2"], steel: ["#8fa0b0", "#5d6b7b"], glazed: ["#ffffff", "#9aa6b8"] };
+
+// The landing behind an inner door, its light on.
+const landingView = (x, y, w, h, k) =>
+  rectSvg(x, y, w, h, k("#ffe9b8", "#c9a765")) + fadeSvg(`M${x} ${y}h${w}v${h}h${-w}Z`, "#fff8e0", 0.75, 0) + rectSvg(x, y + h - 9, w, 9, k("#c99a68", "#7a5a40")) + rectSvg(x, y + h - 11.5, w, 2.6, k("#ffffff", "#d9cdb0")) +
+  rectSvg(x + w * 0.4, y + 14, 14, 17, "#ffffff", 0.8, 'stroke="#c99a68" stroke-width="1.4"') + pathSvg(`M${x + w * 0.4 + 2} ${y + 29}l4 -7l3 4l2 -2l2 5Z`, "#7fb58e");
+
+// A closed door, its handle at the right.
+const closedDoor = (kind, x, y, w, h, k) => {
+  if (kind === "front") {
+    return woodenDoor(x, y, w, h, k) + dotSvg(x + w - 5, y + 34, 2.6, "#f0cf86");
+  }
+  const c = k(...DOOR_COLORS[kind]);
+  const d = mixHex(c, "#39424e", 0.28);
+  const handle = rectSvg(x + w - 7, y + 32, 3, 8, "#8d98a6", 1) + pathSvg(`M${x + w - 5.5} ${y + 35}h-7`, "none", "#6b7788", 2.2);
+  let o = rectSvg(x, y, w, h, c);
+  if (kind === "inner") {
+    o += [[y + 6, 23], [y + 36, 25]].map(([yy, hh]) => rectSvg(x + 6, yy, w - 12, hh, mixHex(c, "#39424e", 0.05), 1, `stroke="${d}" stroke-width="1"`) + pathSvg(`M${x + 7.4} ${yy + hh - 1.4}H${x + w - 7.4}V${yy + 1.4}`, "none", "#ffffff", 0.9, 'opacity=".7"')).join("");
+  } else if (kind === "steel") {
+    o += rectSvg(x + 9, y + 7, w - 18, 14, k("#cfe6f3", "#ffd86b"), 1, `stroke="${d}" stroke-width="1.6"`) + pathSvg(`M${x + 12} ${y + 18}l5 -8`, "none", "#ffffff", 1.2, 'opacity=".7"') +
+      pathSvg(seq(4).map((i) => `M${x + 9} ${y + h - 17 + i * 3.4}h${w - 18}`).join(""), "none", d, 1.4) + rectSvg(x + 1.5, y + h - 4.5, w - 3, 3.5, mixHex(c, "#000000", 0.3));
+  } else {
+    o += rectSvg(x + 5, y + 5, w - 10, h - 17, k("#b9d8ea", "#48658f"), 1, `stroke="${d}" stroke-width="1"`) + pathSvg(`M${x + 9} ${y + 32}l13 -20M${x + 14} ${y + 38}l13 -20`, "none", "#ffffff", 1.8, 'opacity=".55"') + pathSvg(`M${x + 5} ${y + h - 6}h${w - 10}`, "none", d, 1);
+  }
+  return o + sheenSvg(x, y, w, h, 0, 0.12, 0.08) + handle;
+};
+
+// The same door open towards us, hinged at x.
+const openDoor = (kind, x, k) => {
+  const c = k(...DOOR_COLORS[kind]);
+  const d = kind === "front" ? k("#5b3a20", "#4a2f19") : mixHex(c, "#39424e", 0.35);
+  let o = pathSvg(`M${x} 13l-20 -4V87L${x} 80Z`, c, kind === "front" ? null : d, 0.9);
+  if (kind === "front") {
+    o += pathSvg(`M${x - 3} 18l-14 -2.4v12l14 1.4Z`, k("#bfe2f7", "#ffd86b"), d, 1.2) + pathSvg(`M${x - 3} 34l-14 -.6v18l14 0ZM${x - 3} 58l-14 .8v19l14 -3Z`, k("#83552e", "#694324"), d, 1);
+  } else if (kind === "inner") {
+    o += pathSvg(`M${x - 3.5} 19l-13 -2.4v24l13 .4ZM${x - 3.5} 48l-13 .6v29l13 -3.4Z`, mixHex(c, "#39424e", 0.07), d, 0.9);
+  } else if (kind === "steel") {
+    o += pathSvg(`M${x - 4} 20l-12 -2v14l12 .8Z`, k("#cfe6f3", "#ffd86b"), d, 1.3) + pathSvg(seq(4).map((i) => `M${x - 4} ${64 + i * 3.2}l-12 ${1.6 + i * 0.4}`).join(""), "none", d, 1.3);
+  } else {
+    o += pathSvg(`M${x - 3.5} 18l-13 -2.4v59l13 -5Z`, k("#d3ecfb", "#48658f"), d, 0.9);
+  }
+  return o + dotSvg(x - 16.5, 48, 2.1, kind === "front" ? "#f0cf86" : "#6b7788");
+};
+
 // Sensors: a door, a window and a presence, of the same weight; each at rest or not, in its room.
 // Outdoors, the door and the window are the house's, on its wall, and the presence is in front of it.
 export const sensorsScene = (k, room, s) => {
   const out = room === "loggia" || RC_OPEN_AIR.includes(room);
   const x = out ? 342 : 231;
   let o = roomFurniture(k, room, 0.06);
+  const kind = roomDoor(room);
+  o += s.door ? glowSvg(x + 20, 46, 58, k("#fff2b8", "#9fb8ea"), k(0.9, 0.3)) : "";
+  o += doorFrame(x, 38, k, 8);
   if (s.door) {
-    o += glowSvg(x + 20, 46, 58, k("#fff2b8", "#9fb8ea"), k(0.9, 0.3)) + doorFrame(x, 38, k, 8) + (out ? indoorsView : outdoorsView)(x, 13, 38, 67, k, true) +
-      pathSvg(`M${x} 13l-20 -4V87L${x} 80Z`, k("#8f5d33", "#744a28")) + pathSvg(`M${x - 3} 18l-14 -2.4v12l14 1.4Z`, k("#bfe2f7", "#ffd86b"), k("#5b3a20", "#4a2f19"), 1.2) +
-      pathSvg(`M${x - 3} 34l-14 -.6v18l14 0ZM${x - 3} 58l-14 .8v19l14 -3Z`, k("#83552e", "#694324"), k("#5b3a20", "#4a2f19"), 1) +
-      dotSvg(x - 16, 48, 2.3, "#f0cf86") + fadeSvg(`M${x} 80h38L${x + 12} 90H${x - 46}Z`, k("#fff3b5", "#a9c0f0"), k(1, 0.5), 0.4);
+    o += (out ? indoorsView : kind === "inner" || room === "cellar" ? landingView : outdoorsView)(x, 13, 38, 67, k, true) + openDoor(kind, x, k) + fadeSvg(`M${x} 80h38L${x + 12} 90H${x - 46}Z`, k("#fff3b5", "#a9c0f0"), k(1, 0.5), 0.4);
   } else {
-    o += doorFrame(x, 38, k, 8) + woodenDoor(x, 13, 38, 67, k) + dotSvg(x + 33, 47, 2.6, "#f0cf86");
+    o += closedDoor(kind, x, 13, 38, 67, k);
   }
   o += contactSvg(out ? 390 : 281, out ? 62 : 14, s.door);
   o += out ? casement(405, 14, 34, 34, k, s.window, s.window, indoorsView) + contactSvg(446, 62, s.window) : casement(311, 18, 44, 38, k, s.window, s.window) + contactSvg(s.window ? 374 : 366, 14, s.window);
