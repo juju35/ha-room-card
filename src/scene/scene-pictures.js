@@ -283,11 +283,13 @@ export const rollerShutter = (x, y, w, h, sh_, k) => {
   }
   return `<g class="sc-shutter">${o}${rectSvg(x - 5, y - 10, w + 10, 9, k("#eef1f5", "#8a96a8"), 2.4, 'stroke="#aab4c1" stroke-width=".8"')}<circle class="${sh_.moving ? "sc-blink" : ""}" cx="${x + w}" cy="${y - 5.5}" r="1.8" fill="${sh_.moving ? "#2f80ed" : "#a9b4c0"}"/></g>`;
 };
-export const casement = (x, y, w, h, k, op, swing) => {
+// The house seen from outside through an opening: lit when it is open.
+export const indoorsView = (x, y, w, h, k, lit) => rectSvg(x, y, w, h, lit ? "#ffd97a" : k("#a9c9dd", "#41597c")) + (lit ? fadeSvg(`M${x} ${y}h${w}v${h}h${-w}Z`, "#fff6d8", 0.7, 0) : pathSvg(`M${x + 4} ${y + h * 0.55}l${w * 0.3} ${-h * 0.35}`, "none", "#ffffff", 1.6, 'opacity=".6"'));
+export const casement = (x, y, w, h, k, op, swing, view = outdoorsView) => {
   const f = k("#ffffff", "#9aa6b8");
   const g = mixHex(f, "#5b6778", 0.35);
   let o = op ? glowSvg(x + w / 2, y + h / 2, w * 1.15, k("#fff2b8", "#9fb8ea"), k(0.9, 0.3)) : "";
-  o += `<g class="sc-window">${rectSvg(x - 5, y - 5, w + 10, h + 10, g, 2)}${rectSvg(x - 4, y - 4, w + 8, h + 8, f, 2)}${outdoorsView(x, y, w, h, k)}</g>`;
+  o += `<g class="sc-window">${rectSvg(x - 5, y - 5, w + 10, h + 10, g, 2)}${rectSvg(x - 4, y - 4, w + 8, h + 8, f, 2)}${view(x, y, w, h, k, op)}</g>`;
   if (swing) {
     o += pathSvg(`M${x} ${y}l-15 -5v${h + 10}l15 -5ZM${x + w} ${y}l15 -5v${h + 10}l-15 -5Z`, k("#d8effc", "#4b6a96"), f, 3.2);
   } else {
@@ -402,18 +404,25 @@ export const woodenDoor = (x, y, w, h, k, c = "#8f5d33") => {
 };
 
 // Sensors: a door, a window and a presence, of the same weight; each at rest or not, in its room.
+// Outdoors, the door and the window are the house's, on its wall, and the presence is in front of it.
 export const sensorsScene = (k, room, s) => {
-  const x = 231;
-  let o = roomFurniture(k, room, 0.16);
+  const out = room === "loggia" || RC_OPEN_AIR.includes(room);
+  const x = out ? 342 : 231;
+  let o = roomFurniture(k, room, 0.06);
   if (s.door) {
-    o += glowSvg(x + 20, 46, 58, k("#fff2b8", "#9fb8ea"), k(0.9, 0.3)) + doorFrame(x, 38, k, 8) + outdoorsView(x, 13, 38, 67, k) +
+    o += glowSvg(x + 20, 46, 58, k("#fff2b8", "#9fb8ea"), k(0.9, 0.3)) + doorFrame(x, 38, k, 8) + (out ? indoorsView : outdoorsView)(x, 13, 38, 67, k, true) +
       pathSvg(`M${x} 13l-20 -4V87L${x} 80Z`, k("#8f5d33", "#744a28")) + pathSvg(`M${x - 3} 18l-14 -2.4v12l14 1.4Z`, k("#bfe2f7", "#ffd86b"), k("#5b3a20", "#4a2f19"), 1.2) +
       pathSvg(`M${x - 3} 34l-14 -.6v18l14 0ZM${x - 3} 58l-14 .8v19l14 -3Z`, k("#83552e", "#694324"), k("#5b3a20", "#4a2f19"), 1) +
       dotSvg(x - 16, 48, 2.3, "#f0cf86") + fadeSvg(`M${x} 80h38L${x + 12} 90H${x - 46}Z`, k("#fff3b5", "#a9c0f0"), k(1, 0.5), 0.4);
   } else {
     o += doorFrame(x, 38, k, 8) + woodenDoor(x, 13, 38, 67, k) + dotSvg(x + 33, 47, 2.6, "#f0cf86");
   }
-  o += contactSvg(281, 14, s.door) + casement(311, 18, 44, 38, k, s.window, s.window) + contactSvg(s.window ? 374 : 366, 14, s.window) + (s.window ? breezeSvg(300, 28, k) : "");
+  o += contactSvg(out ? 390 : 281, out ? 62 : 14, s.door);
+  o += out ? casement(405, 14, 34, 34, k, s.window, s.window, indoorsView) + contactSvg(446, 62, s.window) : casement(311, 18, 44, 38, k, s.window, s.window) + contactSvg(s.window ? 374 : 366, 14, s.window);
+  o += s.window ? breezeSvg(out ? 432 : 300, out ? 62 : 28, k) : "";
+  if (out) {
+    return o + (s.motion ? motionBeam("M318 6H330L304 80H232Z") + personSvg(268, k, "#1e88e5", 56) : pathSvg("M318 7L234 79M330 7L302 79", "none", k.t2, 1.4, 'stroke-dasharray="3 5"')) + motionEye(324, !!s.motion, k);
+  }
   if (s.motion) {
     o += motionBeam("M390 6H406L432 80H364Z") + motionEye(398, true, k) + personSvg(398, k, "#1e88e5", 56);
   } else {

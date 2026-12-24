@@ -56,6 +56,9 @@ test("Every card of a room draws its furniture, the neutral room's when there is
 test("Outdoors: no lamp hangs from the sky, the door to the house takes the window's place", () => {
   for (const type of ["terrace", "garden", "pool"]) assert.doesNotMatch(rc.rcScene("room", type, { lamp: { on: true } }, false).svg, /class="sc-window"/, type);
   assert.equal(rc.rcScene("room", "garden", {}, false).floor, "lawn");
+  // Sensors: the house is lit inside its open door, the garden is not seen through it.
+  for (const type of ["loggia", "terrace", "garden", "pool"]) assert.match(rc.rcScene("sensors", type, { door: true }, false).svg, /#ffd97a/, type);
+  assert.doesNotMatch(rc.rcScene("sensors", "kitchen", { door: true }, false).svg, /#ffd97a/);
 });
 
 test("Night: illustration_theme, else the dark mode alone", () => {
