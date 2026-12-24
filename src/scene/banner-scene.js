@@ -41,7 +41,7 @@ const rcLamps = (list) => {
 };
 const RC_THEMES = {
   lights: (k, s, room) => lightsScene(k, room, rcLamps(s.lamps)),
-  sensors: (k, s) => sensorsScene(k, s),
+  sensors: (k, s, room) => sensorsScene(k, room, s),
   environment: (k, s, room) => environmentScene(k, room, { ...s, top: s.top ?? "—", bottom: s.bottom ?? "" }),
   plugs: (k, s) => plugsScene(k, s),
   overview: (k, s) => houseScene(k, s.slots || []),

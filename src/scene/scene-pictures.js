@@ -3,7 +3,7 @@
 // ---------------------------------------------------------------------------
 import { rcEsc } from "./../shared/helpers.js";
 import { decorSvg } from "./scene-furniture.js";
-import { cloudSvg, dotSvg, fadeSvg, fadedIn, glowSvg, glyphSvg, labelSvg, mixHex, muted, nextId, pairs, pathSvg, rectSvg, seq, shadowSvg, treeSvg } from "./scene-kit.js";
+import { cloudSvg, dotSvg, fadeSvg, glowSvg, glyphSvg, labelSvg, mixHex, muted, nextId, pairs, pathSvg, rectSvg, seq, shadowSvg, treeSvg } from "./scene-kit.js";
 
 // The coffee machine, the lamp and the computer the plugs feed (Material Design Icons).
 export const GLYPHS = {"coffee": "M18 6V4H20V2H6C4.9 2 4 2.9 4 4V20C4 21.1 4.9 22 6 22H20V20H15.97C17.2 19.09 18 17.64 18 16V11H8V16C8 17.64 8.81 19.09 10.03 20H6V4H8V6C8 6.55 8.45 7 9 7H17C17.55 7 18 6.55 18 6M13 8C13.55 8 14 8.45 14 9S13.55 10 13 10 12 9.55 12 9 12.45 8 13 8Z", "lampdesk": "M10.85,2L9.18,4.5L10.32,5.25L7.14,10C7.1,10 7.05,10 7,10A2,2 0 0,0 5,12C5,12.94 5.66,13.75 6.58,13.95L10.62,20H7V22H17V20H13L8.53,13.28C8.83,12.92 9,12.47 9,12C9,11.7 8.93,11.4 8.8,11.13L12,6.37C11.78,8.05 12.75,9.89 14.45,11L18.89,4.37C17.2,3.24 15.12,3.04 13.65,3.87L10.85,2M18.33,7L16.67,9.5C17.35,9.95 18.29,9.77 18.75,9.08C19.21,8.39 19,7.46 18.33,7Z", "laptop": "M4,6H20V16H4M20,18A2,2 0 0,0 22,16V6C22,4.89 21.1,4 20,4H4C2.89,4 2,4.89 2,6V16A2,2 0 0,0 4,18H0V20H24V18H20Z"};
@@ -355,10 +355,10 @@ export const woodenDoor = (x, y, w, h, k, c = "#8f5d33") => {
   return o + sheenSvg(x, y, w, h, 0, 0.14, 0.12);
 };
 
-// Sensors: a door, a window and a presence, of the same weight; each at rest or not.
-export const sensorsScene = (k, s) => {
+// Sensors: a door, a window and a presence, of the same weight; each at rest or not, in its room.
+export const sensorsScene = (k, room, s) => {
   const x = 231;
-  let o = fadedIn(decorSvg(k, "d_room", 50, k(0.64, 0.7), null, false), 246, 280) + plantSvg(k, 436);
+  let o = roomFurniture(k, room, 0.16);
   if (s.door) {
     o += glowSvg(x + 20, 46, 58, k("#fff2b8", "#9fb8ea"), k(0.9, 0.3)) + doorFrame(x, 38, k, 8) + outdoorsView(x, 13, 38, 67, k) +
       pathSvg(`M${x} 13l-20 -4V87L${x} 80Z`, k("#8f5d33", "#744a28")) + pathSvg(`M${x - 3} 18l-14 -2.4v12l14 1.4Z`, k("#bfe2f7", "#ffd86b"), k("#5b3a20", "#4a2f19"), 1.2) +
