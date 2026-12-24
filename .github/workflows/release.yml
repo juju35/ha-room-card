@@ -32,6 +32,8 @@ jobs:
 
   build:
     needs: [lint, validate, hacs]
+    # A manual run on another branch would publish its unmerged commit as the latest release.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
