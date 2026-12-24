@@ -59,8 +59,9 @@ const roomHass = ({ name }) => {
 };
 
 await shoot({ prefix: "lights", tag: "room-lights-card", icons, shots, setup });
-// The picture of other room types, their furniture and lamps: lights-bedroom, lights-kitchen…, and the neutral
-// one, lights-neutral.
+// The picture of other room types, their furniture and lamps: lights-bedroom, lights-kitchen, lights-bathroom,
+// lights-garage, lights-nursery, lights-teen, lights-guest, lights-cinema, lights-gym, lights-games, lights-workshop,
+// lights-cellar, lights-attic, lights-veranda, lights-terrace, lights-garden, lights-pool and lights-neutral.
 await shoot({
   prefix: "lights",
   tag: "room-lights-card",
