@@ -457,11 +457,11 @@ export const sensorsScene = (k, room, s) => {
   const out = room === "loggia" || RC_OPEN_AIR.includes(room);
   const x = out ? 342 : 231;
   let o = roomFurniture(k, room, 0.06);
-  const kind = roomDoor(room);
+  const kind = s.patio ? "glazed" : roomDoor(room);
   o += s.door ? glowSvg(x + 20, 46, 58, k("#fff2b8", "#9fb8ea"), k(0.9, 0.3)) : "";
   o += doorFrame(x, 38, k, 8);
   if (s.door) {
-    o += (out ? indoorsView : kind === "inner" || room === "cellar" ? landingView : outdoorsView)(x, 13, 38, 67, k, true) + openDoor(kind, x, k) + fadeSvg(`M${x} 80h38L${x + 12} 90H${x - 46}Z`, k("#fff3b5", "#a9c0f0"), k(1, 0.5), 0.4);
+    o += (out ? indoorsView : kind === "inner" || (kind === "steel" && room === "cellar") ? landingView : outdoorsView)(x, 13, 38, 67, k, true) + openDoor(kind, x, k) + fadeSvg(`M${x} 80h38L${x + 12} 90H${x - 46}Z`, k("#fff3b5", "#a9c0f0"), k(1, 0.5), 0.4);
   } else {
     o += closedDoor(kind, x, 13, 38, 67, k);
   }

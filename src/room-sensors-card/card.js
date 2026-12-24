@@ -84,14 +84,18 @@ export class RoomSensorsCard extends RcCard {
       .sort((a, b) => this._rank(b) - this._rank(a) || a.name.localeCompare(b.name));
   }
 
-  // The banner: the window opens with an open window (or patio door), the door with any other opening, someone walks
-  // in on a presence.
+  // The banner: the window opens with an open window, the door with any other opening, someone walks in on a presence.
+  // `patio`: the door is a glazed one towards the garden, for an open patio door or a room with no other door.
   _sceneState() {
-    const on = (kinds) => (this._items || []).some((i) => i.on && kinds.includes(i.kind));
+    const some = (kinds, on) => (this._items || []).some((i) => (i.on || !on) && kinds.includes(i.kind));
+    const doors = ["door", "garage", "opening"];
+    const patio = some(["slide"], true);
+    const door = some(doors, true);
     return {
-      window: on(["window", "slide"]),
-      door: on(["door", "garage", "opening"]),
-      motion: on(["presence", "motion"]),
+      window: some(["window"], true),
+      door: door || patio,
+      patio: !door && some(["slide"]) && (patio || !some(doors)),
+      motion: some(["presence", "motion"], true),
     };
   }
 

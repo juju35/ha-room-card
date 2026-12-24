@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.28.1 - 2026-12-24
+
+### Fixes
+- **Sensors**: an open patio door or sliding door opens the door of the picture, a glazed one towards the garden; it opened the window.
+
 ## 2.28.0 - 2026-12-24
 
 ### Features
