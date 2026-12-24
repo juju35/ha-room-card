@@ -14,6 +14,7 @@ test("Room type: guessed from the area's name, then its icon; room_type wins, no
   assert.equal(rc.rcGuessRoomType({ name: "Kitchen" }), "kitchen");
   for (const name of ["Loggia", "Loggia salon", "Logia", "Lógia", "Logie", "Lodžie", "Lodžija", "Loža", "Lođa", "Лоджия", "Лоджія", "Лођа", "Λότζια"]) assert.equal(rc.rcGuessRoomType({ name }), "loggia", name);
   assert.equal(rc.rcGuessRoomType({ name: "Zone 3", icon: "mdi:balcony" }), "loggia");
+  for (const name of ["Balcon", "Balcony", "Balcón", "Balcone", "Varanda", "Balkon", "Balkong", "Balkón", "Balkons", "Altan", "Erkély", "Балкон", "Μπαλκόνι"]) assert.equal(rc.rcGuessRoomType({ name }), "loggia", name);
   assert.equal(rc.rcGuessRoomType({ name: "Zone 3", icon: "mdi:sofa-outline" }), "living");
   assert.equal(rc.rcGuessRoomType({ name: "Zone 3" }), "none");
   assert.equal(rc.rcRoomType({ room_type: "garage" }, { name: "Kitchen" }), "garage");
@@ -57,6 +58,24 @@ test("Sensors: each room has its kind of door, the front door in the entrance al
   const front = /#8f5d33|#83552e/;
   for (const door of [false, true])
     for (const type of ["none", ...rc.RC_ROOM_TYPES]) assert.equal(front.test(rc.rcScene("sensors", type, { door }, false).svg), type === "entry", `${type} ${door ? "open" : "closed"}`);
+});
+
+test("Sensors: a patio door opens a glazed door towards the garden, not the window", () => {
+  const card = new cards["room-sensors-card"]();
+  card.attachShadow();
+  card.setConfig({ area: "kitchen", illustration_theme: "day" });
+  const state = (...items) => {
+    card._items = items.map(([kind, on]) => ({ kind, on }));
+    return JSON.parse(JSON.stringify(card._sceneState()));
+  };
+  assert.deepEqual(state(["slide", true], ["window", false]), { window: false, door: true, patio: true, motion: false });
+  assert.deepEqual(state(["window", true], ["slide", false]), { window: true, door: false, patio: true, motion: false }, "closed: the only door stays glazed");
+  assert.deepEqual(state(["door", false], ["slide", false]), { window: false, door: false, patio: false, motion: false });
+  assert.deepEqual(state(["door", false], ["slide", true]), { window: false, door: true, patio: true, motion: false }, "the open one shows");
+  assert.deepEqual(state(["door", true], ["slide", true]), { window: false, door: true, patio: false, motion: false });
+  const svg = (s) => rc.rcScene("sensors", "kitchen", s, false).svg;
+  assert.notEqual(svg({ door: true, patio: true }), svg({ door: true }));
+  assert.notEqual(svg({ patio: true }), svg({}));
 });
 
 test("Outdoors: no lamp hangs from the sky, the door to the house takes the window's place", () => {

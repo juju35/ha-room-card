@@ -10,7 +10,7 @@ export default {
   ed_room_type: "Rumtype",
   ed_room_type_helper: "Vægfarve, møbler og gulv i billedet; automatisk: ud fra områdets navn eller ikon",
   room_auto: "Automatisk",
-  room_none: "Ingen (kun kortets tema)",
+  room_none: "Neutral",
   room_living: "Stue",
   room_bedroom: "Soveværelse",
   room_kids: "Børneværelse",

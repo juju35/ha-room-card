@@ -10,7 +10,7 @@ export default {
   ed_room_type: "Tipo de divisão",
   ed_room_type_helper: "Cor da parede, mobília e chão da imagem; automático: pelo nome ou ícone da área",
   room_auto: "Automático",
-  room_none: "Nenhum (só o tema do cartão)",
+  room_none: "Neutro",
   room_living: "Sala de estar",
   room_bedroom: "Quarto",
   room_kids: "Quarto de criança",

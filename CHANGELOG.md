@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.29.0 - 2026-12-24
+
+### Features
+- **The same rooms everywhere**: the furniture of the illustrated headers is the one of the banners of ha-dashboard-header, so that a room looks the same in every ha-* card: the purple sofa, the fitted kitchen, the billiard table, the garden shed, the whole loggia with its two armchairs…
+
+### Fixes
+- **Sensors**: an open patio door or sliding door opens the door of the picture, a glazed one towards the garden; it opened the window.
+- An area named *Balcony* (in any language of the cards) shows the loggia in the illustrated headers; only its icon did.
+- **Visual editors**: `room_type: none` is called *Neutral*, as in the other cards.
+
 ## 2.28.0 - 2026-12-24
 
 ### Features

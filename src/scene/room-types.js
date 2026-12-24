@@ -31,6 +31,7 @@ export const RC_ROOM_NAMES = [
   [/\bcaves?\b|cellar|basement|sous-?sol|keller|cantina|bodega|s[óo]tano/i, "cellar"],
   [/grenier|combles|attic|\bloft\b|dachboden|desv[áa]n|\b[áa]tico\b|soffitta|zolder/i, "attic"],
   [/v[ée]randa|conservatory|sun ?room|winter ?g[aä]rten|winter ?garden|jardin d.hiver|jard[ií]n de invierno|serre\b/i, "veranda"],
+  [/balc[oó]n|balk[oó]n|\bvaranda|\baltan|erk[ée]ly|балкон|μπαλκ[οό]ν/i, "loggia"],
   [/piscine|\bpool|swimming|schwimmbad|piscina|zwembad/i, "pool"],
   [/terras|terraza|terraz|\bpatio\b/i, "terrace"],
   [/jard[ií][nm]|garden|\bgarten|giardin|\btuin\b|back ?yard|\byard\b|potager/i, "garden"],

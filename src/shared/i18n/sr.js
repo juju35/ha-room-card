@@ -10,7 +10,7 @@ export default {
   ed_room_type: "Врста просторије",
   ed_room_type_helper: "Боја зида, намештај и под слике; аутоматски: према имену или икони области",
   room_auto: "Аутоматски",
-  room_none: "Ништа (само тема картице)",
+  room_none: "Неутрално",
   room_living: "Дневна соба",
   room_bedroom: "Спаваћа соба",
   room_kids: "Дечја соба",

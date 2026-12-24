@@ -10,7 +10,7 @@ export default {
   ed_room_type: "Room type",
   ed_room_type_helper: "Wall colour, furniture and floor of the picture; automatic: from the area's name or icon",
   room_auto: "Automatic",
-  room_none: "None (card theme only)",
+  room_none: "Neutral",
   room_living: "Living room",
   room_bedroom: "Bedroom",
   room_kids: "Kids' room",
