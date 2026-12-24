@@ -423,7 +423,7 @@ export const plugsScene = (k, s) => {
   let on, bad, c;
   let o = decorSvg(k, "none", -14, k(0.6, 0.66), [318, 42, 120, 44]);
   const hi = s.high;
-  for (const [i, [x, ic]] of pairs([[254, "coffee"], [318, "lampdesk"], [382, "laptop"]])) {
+  for (const [i, [x, ic]] of pairs([[274, "coffee"], [332, "lampdesk"], [390, "laptop"]])) {
     on = s.on?.[i];
     bad = hi && i === 0;
     c = bad ? "#e5383b" : "#1e9bf0";
@@ -438,8 +438,8 @@ export const plugsScene = (k, s) => {
     }
   }
   if (hi) {
-    o += '<g class="sc-blink">' + pathSvg("M286 6l11 19h-22Z", "#e5383b", "#ffffff", 2) + pathSvg("M286 12.5v6", "none", "#ffffff", 2.4) +
-      dotSvg(286, 21.8, 1.4, "#ffffff") + "</g>";
+    o += '<g class="sc-blink">' + pathSvg("M303 4l11 19h-22Z", "#e5383b", "#ffffff", 2) + pathSvg("M303 10.5v6", "none", "#ffffff", 2.4) +
+      dotSvg(303, 19.8, 1.4, "#ffffff") + "</g>";
   }
   return o;
 };
