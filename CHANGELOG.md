@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.29.1 - 2026-12-24
+
+### Fixes
+- Sensors and Room cards: the furniture of the illustrated header no longer runs behind the door and the window, cut in half. Each room is arranged around them: what is low stands under the window, the rest beside it. On the Sensors card, the window hangs a little higher.
+
 ## 2.29.0 - 2026-12-24
 
 ### Features

@@ -1032,11 +1032,14 @@ export const DECOR_PARTS = {
     <path d="M315 8V80" stroke="{#d3d1cd|#363d4b}" stroke-width="1.6"/>`,
 };
 
+// The drawing of a place, by day or by night.
+export const dayOrNight = (k, name) =>
+  DECOR_PARTS[name].replace(/\{([^{}|]*)\|([^{}|]*)\}/g, k("$1", "$2"));
+
 // The furniture of a place, muted, fading in after the text (`fade`), with a clearing behind the subject (`clear`:
 // x, y and the two radii).
 export const decorSvg = (k, name, dx = 0, m = undefined, clear = [344, 36, 82, 38], fade = true) => {
-  const parts = DECOR_PARTS[name].replace(/\{([^{}|]*)\|([^{}|]*)\}/g, k("$1", "$2"));
-  let g = `<g transform="translate(${dx} 0)">${muted(k, parts, m ?? undefined)}</g>`;
+  let g = `<g transform="translate(${dx} 0)">${muted(k, dayOrNight(k, name), m ?? undefined)}</g>`;
   if (fade) g = fadedIn(g);
   if (!clear) return g;
   const id = nextId();

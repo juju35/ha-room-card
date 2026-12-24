@@ -3,8 +3,8 @@
 // ---------------------------------------------------------------------------
 import { rcEsc } from "./../shared/helpers.js";
 import { RC_OPEN_AIR } from "./room-types.js";
-import { decorSvg } from "./scene-furniture.js";
-import { cloudSvg, dotSvg, fadeSvg, glowSvg, glyphSvg, labelSvg, mixHex, nextId, pairs, pathSvg, rectSvg, seq, shadowSvg, treeSvg } from "./scene-kit.js";
+import { dayOrNight, decorSvg } from "./scene-furniture.js";
+import { cloudSvg, dotSvg, fadeSvg, fadedIn, glowSvg, glyphSvg, labelSvg, mixHex, muted, nextId, pairs, pathSvg, rectSvg, seq, shadowSvg, treeSvg } from "./scene-kit.js";
 
 // The coffee machine, the lamp and the computer the plugs feed (Material Design Icons).
 export const GLYPHS = {"coffee": "M18 6V4H20V2H6C4.9 2 4 2.9 4 4V20C4 21.1 4.9 22 6 22H20V20H15.97C17.2 19.09 18 17.64 18 16V11H8V16C8 17.64 8.81 19.09 10.03 20H6V4H8V6C8 6.55 8.45 7 9 7H17C17.55 7 18 6.55 18 6M13 8C13.55 8 14 8.45 14 9S13.55 10 13 10 12 9.55 12 9 12.45 8 13 8Z", "lampdesk": "M10.85,2L9.18,4.5L10.32,5.25L7.14,10C7.1,10 7.05,10 7,10A2,2 0 0,0 5,12C5,12.94 5.66,13.75 6.58,13.95L10.62,20H7V22H17V20H13L8.53,13.28C8.83,12.92 9,12.47 9,12C9,11.7 8.93,11.4 8.8,11.13L12,6.37C11.78,8.05 12.75,9.89 14.45,11L18.89,4.37C17.2,3.24 15.12,3.04 13.65,3.87L10.85,2M18.33,7L16.67,9.5C17.35,9.95 18.29,9.77 18.75,9.08C19.21,8.39 19,7.46 18.33,7Z", "laptop": "M4,6H20V16H4M20,18A2,2 0 0,0 22,16V6C22,4.89 21.1,4 20,4H4C2.89,4 2,4.89 2,6V16A2,2 0 0,0 4,18H0V20H24V18H20Z"};
@@ -25,6 +25,62 @@ export const roomFurniture = (k, r, quiet = 0) => {
   const m = k(0.38, 0.42) + quiet;
   const o = decorSvg(k, r, FURNITURE_SHIFT[r] ?? 0, m, null);
   return o;
+};
+// Around the openings, each piece of furniture has its place, so that none is cut by a door or a window: its box in the
+// drawing of the room (left, top, right, bottom), where it goes (its left; it stays on the floor) and its scale.
+// Sensors card: what is low under the window, the rest at its right.
+const SENSOR_PIECES = {
+  none: [[239, 45, 329, 81, 293, 0.9]],
+  living: [[223, 41, 339, 78, 290, 0.85], [197, 17, 219, 80, 424, 1]],
+  bedroom: [[223, 47, 401, 79, 290, 0.85]],
+  kids: [[303, 39, 421, 79, 290, 0.85], [221, 57, 245, 80, 412, 1], [429, 35, 447, 52, 432, 1]],
+  kitchen: [[202, 38, 292, 81, 290, 0.86], [423, 7, 467, 83, 398, 1]],
+  dining: [[225, 43, 355, 80, 290, 0.85], [378, 47, 404, 80, 420, 1]],
+  bathroom: [[219, 46, 320, 83, 290, 0.84], [350, 12, 425, 80, 378, 1]],
+  toilets: [[227, 17, 330, 82, 378, 0.76]],
+  hallway: [[223, 39, 285, 76, 304, 0.88], [325, 21, 356, 76, 412, 1]],
+  entry: [[221, 29, 293, 80, 380, 1]],
+  office: [[223, 58, 375, 80, 290, 0.85], [377, 35, 407, 80, 424, 1]],
+  laundry: [[363, 50, 409, 80, 311, 1], [224, 23, 271, 81, 392, 1]],
+  garage: [[227, 44, 313, 83, 292, 0.95]],
+  nursery: [[223, 43, 342, 80, 290, 0.85], [426, 50, 442, 79, 424, 1]],
+  teen: [[383, 39, 473, 80, 292, 0.88], [333, 33, 363, 80, 412, 1]],
+  guest: [[223, 47, 365, 80, 290, 0.85], [380, 47, 404, 80, 424, 1]],
+  cinema: [[260, 54, 382, 80, 292, 0.85]],
+  gym: [[151, 61, 201, 80, 308, 1], [221, 31, 297, 80, 378, 1]],
+  games: [[221, 46, 357, 80, 290, 0.85], [445, 61, 467, 80, 424, 1]],
+  workshop: [[221, 47, 343, 80, 290, 0.85], [405, 23, 461, 80, 396, 1]],
+  cellar: [[225, 27, 291, 80, 384, 1]],
+};
+// Room card: what is large under the lamp, what is low under the window.
+const ROOM_PIECES = {
+  living: [[196, 12, 341, 81, 196, 1]],
+  bedroom: [[223, 17, 401, 79, 223, 1]],
+  kids: [[303, 39, 421, 79, 224, 0.95], [221, 57, 245, 80, 385, 1], [429, 35, 447, 52, 434, 1]],
+  kitchen: [[121, 0, 362.5, 22, 121, 1], [121, 22, 371, 83, 121, 1]],
+  dining: [[225, 0, 355, 80, 225, 1], [378, 47, 404, 80, 386, 0.8]],
+  bathroom: [[219, 13, 320, 83, 219, 1], [375, 57, 425, 80, 372, 1]],
+  toilets: [[227, 8, 364, 82, 227, 1]],
+  hallway: [[222, 0, 356, 81, 222, 1]],
+  entry: [[221, 0, 350, 80, 221, 1]],
+  office: [[223, 7, 375, 80, 223, 1], [422, 47, 446, 80, 432, 1]],
+  laundry: [[217, 1, 349, 81, 217, 1], [363, 50, 409, 80, 378, 0.82]],
+  garage: [[227, 44, 313, 83, 227, 1]],
+  nursery: [[223, 9, 342, 80, 223, 1], [426, 50, 442, 79, 432, 1]],
+  teen: [[223, 25, 363, 80, 223, 1]],
+  guest: [[223, 19, 365, 80, 223, 1], [380, 47, 404, 80, 386, 0.8]],
+  cinema: [[217, 3, 429, 80, 206, 0.66]],
+  gym: [[221, 24, 297, 80, 221, 1], [151, 61, 201, 80, 372, 1]],
+  games: [[221, 0, 357, 80, 221, 1], [361, 61, 383, 80, 386, 1]],
+  workshop: [[221, 9, 343, 80, 221, 1]],
+  cellar: [[225, 0, 304, 80, 225, 1]],
+};
+const placedFurniture = (k, room, pieces, quiet = 0) => {
+  if (!pieces[room]) return roomFurniture(k, room, quiet);
+  const drawing = dayOrNight(k, room);
+  const placed = ([l, t, r, b, x, z]) =>
+    `<svg x="${x}" y="${+(78 - (78 - t) * z).toFixed(2)}" width="${+((r - l) * z).toFixed(2)}" height="${+((b - t) * z).toFixed(2)}" viewBox="${l} ${t} ${r - l} ${b - t}">${drawing}</svg>`;
+  return fadedIn(muted(k, pieces[room].map(placed).join(""), k(0.38, 0.42) + quiet));
 };
 // Outdoors, the wall of the house its door opens in.
 const houseFront = (k, r) => decorSvg(k, `${r}_wall`, 0, k(0.38, 0.42), null, false);
@@ -270,7 +326,7 @@ export const personSvg = (x, k, c = "#1e88e5", h = 52, skin = "#f0b994", hair = 
 // behind its roller shutter, the heating or the cooling, a plug and its current, someone walking in on a presence.
 export const roomScene = (k, room, s) => {
   let x, f, gl_, low;
-  let o = roomFurniture(k, room);
+  let o = placedFurniture(k, room, ROOM_PIECES);
   const rad = s.climate && !s.climate.cool;
   const gd = s.garage;
   // Outdoors, the wall is the house's: a door to it instead of a window.
@@ -391,7 +447,7 @@ const openDoor = (kind, x, k) => {
 export const sensorsScene = (k, room, s) => {
   const out = room === "loggia" || RC_OPEN_AIR.includes(room);
   const x = out ? 342 : 231;
-  let o = roomFurniture(k, room, 0.06) + (out ? houseFront(k, room) : "");
+  let o = placedFurniture(k, room, SENSOR_PIECES, 0.06) + (out ? houseFront(k, room) : "");
   const kind = s.patio ? "glazed" : roomDoor(room);
   o += s.door ? glowSvg(x + 20, 46, 58, k("#fff2b8", "#9fb8ea"), k(0.9, 0.3)) : "";
   o += doorFrame(x, 38, k, 8);
@@ -401,8 +457,8 @@ export const sensorsScene = (k, room, s) => {
     o += closedDoor(kind, x, 13, 38, 67, k);
   }
   o += contactSvg(out ? 390 : 281, out ? 62 : 14, s.door);
-  o += out ? casement(405, 14, 34, 34, k, s.window, s.window, indoorsView) + contactSvg(446, 62, s.window) : casement(311, 18, 44, 38, k, s.window, s.window) + contactSvg(s.window ? 374 : 366, 14, s.window);
-  o += s.window ? breezeSvg(out ? 432 : 300, out ? 62 : 28, k) : "";
+  o += out ? casement(405, 14, 34, 34, k, s.window, s.window, indoorsView) + contactSvg(446, 62, s.window) : casement(311, 10, 44, 30, k, s.window, s.window) + contactSvg(s.window ? 374 : 366, 10, s.window);
+  o += s.window ? breezeSvg(out ? 432 : 300, out ? 62 : 20, k) : "";
   if (out) {
     return o + (s.motion ? motionBeam("M318 6H330L304 80H232Z") + personSvg(268, k, "#1e88e5", 56) : pathSvg("M318 7L234 79M330 7L302 79", "none", k.t2, 1.4, 'stroke-dasharray="3 5"')) + motionEye(324, !!s.motion, k);
   }
