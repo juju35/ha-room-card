@@ -109,7 +109,7 @@ export const load = () => {
   const code = [read("shared"), read("scene"), ...cards.map((c) => `{\n${read(c)}}\n`)].join("\n");
   return vm.runInContext(
     `${code}
-    ({ RcCard, RC_I18N, rcLang, rcGuessRoomType, rcRoomType, rcIsNight, rcScene, rcWatts, rcCleanName, rcIsPlug, rcIsLightSwitch, rcMatchSensor, rcIsOutdoor, rcMatchLight, rcMatchPlug, rcEsc, rcMemo,
+    ({ RcCard, RC_I18N, rcLang, rcGuessRoomType, rcRoomType, rcIsNight, rcScene, RC_ROOM_TYPES, rcWatts, rcCleanName, rcIsPlug, rcIsLightSwitch, rcMatchSensor, rcIsOutdoor, rcMatchLight, rcMatchPlug, rcEsc, rcMemo,
        rcPowerSensors, rcPowerKind, rcDevicePower, rcSumWatts, rcLockedIds, rcSwitchMembers, rcCall, rcNavigate, rcBindNav, rcInDialog, RC_HOLD_MS, RC_BASE_STYLES, RC_ROOM_GRID_STYLES, customElements, window, cards: Object.fromEntries(${JSON.stringify([...cards, "room-environment-mini-card", "room-sensors-mini-card", "room-lights-mini-card", "room-switch-mini-card", "room-mini-card"])}.map((t) => [t, customElements.get(t)])) })`,
     ctx,
   );

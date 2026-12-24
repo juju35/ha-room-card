@@ -40,15 +40,14 @@ test("Floor strip: tiles in wet rooms, concrete in the garage, parquet otherwise
   assert.equal(rc.rcScene("sensors", "kitchen", {}, false).floor, "tiles");
   assert.equal(rc.rcScene("plugs", "garage", {}, false).floor, "concrete");
   assert.equal(rc.rcScene("environment", "loggia", { tone: "ok" }, false).floor, "deck");
-  // The sky behind the loggia drawn whole, the wall of the house behind a door
-  assert.match(rc.rcScene("environment", "loggia", { tone: "ok" }, false).wall, /#9fd0f5/);
-  assert.doesNotMatch(rc.rcScene("sensors", "loggia", {}, false).wall, /#9fd0f5/);
+  // The loggia is open: the sky behind it
+  assert.match(rc.rcScene("environment", "loggia", { tone: "ok" }, false).walls, /#8fc9f2/);
+  assert.doesNotMatch(rc.rcScene("environment", "bedroom", { tone: "ok" }, false).walls, /#8fc9f2/);
   assert.equal(rc.rcScene("environment", "bedroom", { tone: "ok" }, false).floor, "parquet");
   assert.equal(rc.rcScene("overview", "kitchen", {}, false).floor, "lawn");
   const lights = rc.rcScene("lights", "kitchen", { lamps: [{ on: true }] }, false);
   assert.equal(lights.floor, "tiles");
   assert.notEqual(lights.svg, rc.rcScene("lights", "bedroom", { lamps: [{ on: true }] }, false).svg, "each room its furniture and lamps");
-  assert.match(rc.rcScene("lights", "loggia", {}, false).wall, /#9fd0f5/);
   assert.notEqual(rc.rcScene("room", "bedroom", {}, false).svg, rc.rcScene("room", "kitchen", {}, false).svg, "each room its furniture");
   assert.notEqual(rc.rcScene("sensors", "kitchen", {}, true).wall, rc.rcScene("sensors", "kitchen", {}, false).wall);
 });
@@ -61,7 +60,7 @@ test("The cards draw the banner by default, the classic header with illustration
   const html = card.shadowRoot.innerHTML;
   assert.match(html, /class="banner/);
   assert.match(html, /class="rc-scene"/);
-  assert.match(html, /class="ground g-tiles"/, "kitchen: tiles");
+  assert.match(html, /class="banner f-tiles/, "kitchen: tiles");
   card.setConfig({ area: "kitchen", illustration: false });
   assert.doesNotMatch(card.shadowRoot.innerHTML, /class="banner/);
 });
@@ -74,7 +73,11 @@ test("Sensors: an open door opens the door of the picture", () => {
   hass.states["binary_sensor.door"].state = "on";
   card.hass = hass;
   assert.equal(card._sceneState().door, true);
-  assert.match(card.shadowRoot.innerHTML, /scale\(0.42 1\)/);
+  const open = card.shadowRoot.innerHTML;
+  assert.match(open, /class="sc-blink" cx="283.5"/, "its contact blinks");
+  hass.states["binary_sensor.door"].state = "off";
+  card.hass = { ...hass };
+  assert.notEqual(card.shadowRoot.innerHTML.match(/<svg class="rc-scene"[\s\S]*/)[0], open.match(/<svg class="rc-scene"[\s\S]*/)[0]);
 });
 
 test("Plugs: the plugs on carry current; 3 kW together is an overload (amber level, panel in alert)", () => {
@@ -122,23 +125,50 @@ test("Lights: the lamps are lit in the lights' colours", () => {
   hass.states["light.ceiling"].attributes.rgb_color = [255, 0, 0];
   card.hass = hass;
   assert.equal(JSON.stringify(card._sceneState()), JSON.stringify({ lamps: [{ on: true, color: "rgb(255,0,0)" }] }));
-  assert.match(card.shadowRoot.innerHTML, /fill="rgb\(255,0,0\)"/);
+  assert.match(card.shadowRoot.innerHTML, /stop-color="#ff0000"/);
 });
 
-test("Lights: every room type draws one lamp per light, up to three, in its colour; the wall darker when all are off", () => {
-  const types = ["none", "living", "bedroom", "kids", "kitchen", "dining", "bathroom", "toilets", "hallway", "entry", "office", "laundry", "loggia", "garage"];
-  const colors = ["#010203", "#040506", "#070809", "#0a0b0c"];
+test("Lights: every room type draws one lamp per light, up to four, in its colour; the room dim when all are off", () => {
+  const types = ["none", ...rc.RC_ROOM_TYPES];
+  const colors = ["#010203", "#040506", "#070809", "#0a0b0c", "#0d0e0f"];
   for (const type of types) {
     for (const night of [false, true]) {
-      for (const n of [1, 2, 3, 4]) {
+      for (const n of [1, 2, 3, 4, 5]) {
         const { svg } = rc.rcScene("lights", type, { lamps: colors.slice(0, n).map((color) => ({ on: true, color })) }, night);
-        assert.doesNotMatch(svg, /undefined|NaN/, type);
-        assert.equal(svg.match(/class="sc-glow /g).length, Math.min(n, 3), `${type}: ${n} lights`);
-        for (const [i, c] of colors.entries()) assert.equal(svg.includes(c), i < Math.min(n, 3), `${type}: light ${i + 1} of ${n}`);
+        assert.equal(svg.match(/class="sc-glow /g).length, Math.min(n, 4), `${type}: ${n} lights`);
+        for (const [i, c] of colors.entries()) assert.equal(svg.includes(c), i < Math.min(n, 4), `${type}: light ${i + 1} of ${n}`);
       }
       const off = rc.rcScene("lights", type, { lamps: [{ on: false }, { on: false }, { on: false }] }, night);
       assert.doesNotMatch(off.svg, /class="sc-glow /, `${type}: no glow when off`);
-      assert.notEqual(off.wall, rc.rcScene("lights", type, { lamps: [{ on: true }] }, night).wall, `${type}: darker when off`);
+      assert.notEqual(off.walls, rc.rcScene("lights", type, { lamps: [{ on: true }] }, night).walls, `${type}: dim when off`);
+    }
+  }
+  // Beyond four lights, the lit ones are drawn first.
+  const last = rc.rcScene("lights", "living", { lamps: [{}, {}, {}, {}, { on: true, color: "#0d0e0f" }] }, false);
+  assert.match(last.svg, /#0d0e0f/);
+});
+
+test("Every picture is clean markup, with ids of its own", () => {
+  const states = {
+    lights: [{}, { lamps: [{ on: true }, { on: false }, { on: true, color: "rgb(1, 2, 3)" }] }],
+    sensors: [{}, { door: true, window: true, motion: true }],
+    environment: ["", "hot", "cold", "humid", "air"].map((fx) => ({ tone: fx ? "alert" : "ok", fx, top: "21.4°", bottom: "47%" })),
+    plugs: [{}, { on: [true, true, true], total: 3, high: true }],
+    overview: [{}, { slots: [{ light: true }, { warn: true }, { presence: true }, null] }],
+    room: [{}, { lamp: { on: true }, window: true, motion: true, plug: true, shutter: { pos: 40, moving: true }, climate: { action: "heat", cool: false } }, { climate: { action: "cool", cool: true }, garage: { pos: null } }],
+  };
+  for (const [theme, list] of Object.entries(states)) {
+    for (const type of ["none", ...rc.RC_ROOM_TYPES]) {
+      for (const night of [false, true]) {
+        for (const s of list) {
+          const { walls, svg } = rc.rcScene(theme, type, s, night);
+          const html = walls + svg;
+          assert.doesNotMatch(html, /undefined|NaN|null/, `${theme} ${type}`);
+          const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
+          assert.equal(new Set(ids).size, ids.length, `${theme} ${type}: ids`);
+          for (const [, ref] of html.matchAll(/url\(#([^)]+)\)/g)) assert.ok(ids.includes(ref), `${theme} ${type}: ${ref}`);
+        }
+      }
     }
   }
 });
@@ -148,19 +178,19 @@ test("Lights: room_type picks the room of the picture, the area's name otherwise
   card.attachShadow();
   card.setConfig({ area: "kitchen" });
   card.hass = makeHass();
-  assert.match(card.shadowRoot.innerHTML, /class="ground g-tiles"/);
+  assert.match(card.shadowRoot.innerHTML, /class="banner f-tiles/);
   card.setConfig({ area: "kitchen", room_type: "garage" });
-  assert.match(card.shadowRoot.innerHTML, /class="ground g-concrete"/);
+  assert.match(card.shadowRoot.innerHTML, /class="banner f-concrete/);
 });
 
 test("Room scene: the roller shutter down to its position, the radiator or split unit, still when idle (#137)", () => {
   const svg = (s) => rc.rcScene("room", "living", s, false).svg;
   assert.doesNotMatch(svg({}), /sc-shutter|sc-radiator|sc-split/);
   // Open: the box alone; half: slats over half the 34 px window; closed: all of it; the LED blinks while it moves.
-  assert.match(svg({ shutter: { pos: 100 } }), /<g class="sc-shutter"><rect x="372" y="7" width="38" height="8"/);
-  assert.match(svg({ shutter: { pos: 50 } }), /<g class="sc-shutter"><rect x="376" y="16" width="30" height="17"/);
-  assert.match(svg({ shutter: { pos: 0 } }), /<g class="sc-shutter"><rect x="376" y="16" width="30" height="34"/);
-  assert.match(svg({ shutter: { pos: 30, moving: true } }), /class="sc-blink" cx="406"/);
+  assert.match(svg({ shutter: { pos: 100 } }), /<g class="sc-shutter"><rect x="373" y="4" width="48" height="9"/);
+  assert.match(svg({ shutter: { pos: 50 } }), /<g class="sc-shutter"><rect x="378" y="14" width="38" height="17"/);
+  assert.match(svg({ shutter: { pos: 0 } }), /<g class="sc-shutter"><rect x="378" y="14" width="38" height="34"/);
+  assert.match(svg({ shutter: { pos: 30, moving: true } }), /class="sc-blink" cx="416"/);
   // Heating only: the radiator, glowing and its heat rising only while it heats.
   assert.match(svg({ climate: { action: "idle", cool: false } }), /sc-radiator/);
   assert.doesNotMatch(svg({ climate: { action: "idle", cool: false } }), /sc-heat|sc-glow2/);
