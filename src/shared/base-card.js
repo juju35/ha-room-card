@@ -184,7 +184,11 @@ export class RcCard extends HTMLElement {
       host.removeAttribute("data-dot");
       // The room the title and the pill share now (the banner's row, or the classic header's title + pill), and the
       // room they need: the whole title and the pill at its natural width.
-      const have = banner ? pill.parentElement.getBoundingClientRect().width : title.getBoundingClientRect().width + pill.getBoundingClientRect().width;
+      const row = pill.parentElement.getBoundingClientRect();
+      // The pill stops short of what stands at the front of the scene (the environment cards' wall sensor), when it has
+      // the whole height under the title to itself.
+      const front = banner && !pill.closest(".titles")?.querySelector(":scope > .sub, :scope > .hchips") && banner.querySelector(".sc-front")?.getBoundingClientRect();
+      const have = banner ? (front?.width ? Math.min(row.width, front.left - 6 - row.left) : row.width) : title.getBoundingClientRect().width + pill.getBoundingClientRect().width;
       const gap = banner ? parseFloat(getComputedStyle(pill.parentElement).columnGap) || 0 : 0;
       pill.style.maxWidth = "none";
       pill.style.flex = "none";

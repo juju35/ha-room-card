@@ -218,7 +218,7 @@ export class RoomEnvironmentCard extends RcCard {
   }
 
   // The banner: the wall sensor shows the reading that needs a look in its comfort colour (else temperature and
-  // humidity in green), with snow at the window when cold, mist when humid, a strong sun when hot, a haze when the air
+  // humidity in green, else the first reading and its unit: a light level, say), with snow at the window when cold, mist when humid, a strong sun when hot, a haze when the air
   // is stale.
   _sceneState() {
     return this._envScene(this._items || []);
@@ -236,7 +236,9 @@ export class RoomEnvironmentCard extends RcCard {
     if (fx === "air" && worst.value != null) return { tone, fx, top: this._bare(worst), bottom: worst.unit || "" };
     const t = temp && `${this._bare(temp)}°`;
     const h = hum && `${this._bare(hum)}%`;
-    return { tone, fx, top: t || h || "—", bottom: t && h ? h : "" };
+    if (t || h) return { tone, fx, top: t || h, bottom: t && h ? h : "" };
+    const other = worst || items.find((i) => i.value != null);
+    return other ? { tone, fx, top: this._bare(other), bottom: other.unit || "" } : { tone, fx, top: "—", bottom: "" };
   }
 
   // The reading that needs a look first: the highest severity, then the kind order.
