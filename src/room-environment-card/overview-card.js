@@ -1,7 +1,7 @@
 // ── Overview card ────────────────────────────────────────────────────────────
 // Every room with environment sensors, one tile per room: its status and its main readings. Tap a room to unfold
 // its Environment card.
-import { RE_RANK, reMatch } from "./sensor-kinds.js";
+import { RE_RANK, reDigits, reMatch } from "./sensor-kinds.js";
 import { reConvert } from "./appliance-sensors.js";
 import { RoomEnvironmentCard } from "./card.js";
 import { RE_I18N } from "./i18n/re-i18n.js";
@@ -492,7 +492,14 @@ export class RoomEnvironmentOverviewCard extends rcRoomsPanel(RoomEnvironmentCar
     if (s.fx === "air") return s;
     const t = this._average(all, "temperature", 1);
     const h = this._average(all, "humidity", 0);
-    return { ...s, top: t ? `${t}°` : h ? `${h}%` : "—", bottom: t && h ? `${h}%` : "" };
+    if (t || h) return { ...s, top: t ? `${t}°` : `${h}%`, bottom: t && h ? `${h}%` : "" };
+    // Neither in the home: the worst reading, else the average of the first kind there is (a light level, say).
+    const items = all.flatMap((x) => x.items).filter((i) => i.num != null);
+    const [first] = items;
+    if (s.tone !== "ok" || !first) return s;
+    const same = items.filter((i) => i.kind === first.kind && i.unit === first.unit);
+    const mean = same.reduce((sum, i) => sum + i.num, 0) / same.length;
+    return { ...s, top: this._formatNumber(mean, reDigits(first.kind, first.unit)), bottom: first.unit || "" };
   }
 
   _chip(i) {

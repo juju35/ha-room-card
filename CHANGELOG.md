@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.29.2 - 2026-12-25
+
+### Fixes
+- Environment cards: with neither temperature nor humidity, the wall sensor of the illustrated header shows the reading that needs a look, else the first one (a light level, say) and its unit; its screen showed only a dash. The Environment overview shows the home's average.
+- Environment cards: the status goes under the title rather than running over the wall sensor on a narrow card.
+
 ## 2.29.1 - 2026-12-24
 
 ### Fixes

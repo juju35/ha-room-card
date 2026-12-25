@@ -296,6 +296,26 @@ test("the overview editor offers every sensor behind an averaged reading to excl
   assert.ok(ids.includes("sensor.lr_temperature_2"));
 });
 
+test("the banner's wall sensor shows another reading, with its unit, without temperature nor humidity", () => {
+  const card = render();
+  const items = [...card._items];
+  assert.equal(card._envScene(items).top, "21,4°");
+  const only = (...kinds) => ({ ...card._envScene(items.filter((i) => kinds.includes(i.kind))) });
+  assert.deepEqual(only("illuminance"), { tone: "ok", fx: "", top: "320", bottom: "lx" });
+  const noisy = { ...items.find((i) => i.kind === "noise"), sev: "warn", band: 3 };
+  const s = card._envScene([noisy, items.find((i) => i.kind === "illuminance")]);
+  assert.equal(`${s.tone} ${s.top} ${s.bottom}`, "warn 38 dB");
+  assert.equal(card._envScene([]).top, "—");
+});
+
+test("the overview's wall sensor shows the average of another kind without temperature nor humidity", () => {
+  const card = overview();
+  const lux = (num) => ({ items: [{ kind: "illuminance", num, value: `${num} lx`, unit: "lx", sev: "ok" }] });
+  card._everyRoom = [lux(100), lux(300)];
+  const s = card._sceneState();
+  assert.equal(`${s.top} ${s.bottom}`, "200 lx");
+});
+
 test("the overview averages the first temperature of each room", () => {
   const card = overview();
   assert.equal(card._average(card._collect(), "temperature", 1), "20,7");

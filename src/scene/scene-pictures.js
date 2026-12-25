@@ -491,7 +491,7 @@ export const environmentScene = (k, room, s) => {
   if (s.fx === "hot") {
     o += `<g class="sc-beam">${glowSvg(418, 14, 96, "#ffb03a", k(0.75, 0.5), 70)}</g>${waves("sc-heat", c, [230, 242, 398, 410].map((x) => `M${x} 40q5 -8 0 -14t0 -14`), 2.6)}`;
   }
-  o += glowSvg(320, 36, 130, c, 0.34, 75) + rectSvg(258, 7, 128, 64, "#000000", 11, 'opacity=".14"') + rectSvg(256, 4, 128, 64, k("#ffffff", "#222b3a"), 11, `stroke="${c}" stroke-width="3.6"`) +
+  o += glowSvg(320, 36, 130, c, 0.34, 75) + rectSvg(258, 7, 128, 64, "#000000", 11, 'opacity=".14"') + rectSvg(256, 4, 128, 64, k("#ffffff", "#222b3a"), 11, `class="sc-front" stroke="${c}" stroke-width="3.6"`) +
     sheenSvg(256, 4, 128, 64, 11, k(0, 0.08), 0.05) + pathSvg("M270 44h100", "none", k("#e3e8ee", "#38445a"), 1);
   o += `<circle class="${s.tone === "ok" ? "" : "sc-blink"}" cx="374" cy="13" r="2.4" fill="${c}"/>${labelSvg(320, bottom ? 38 : 45, top, top.length < 6 ? 28 : top.length < 8 ? 23 : 18, !k.n ? mixHex(c, "#000000", 0.2) : mixHex(c, "#ffffff", 0.5))}`;
   if (hum) {
