@@ -203,6 +203,7 @@ Replace the dashboard URL prefix with yours (for example `/lovelace`). The last 
 - Only what is outside the comfort range is tinted; cold readings are blue, the light level and the air pressure are information only and never alert
 - Built-in comfort thresholds (WHO and common indoor guidelines), adjustable per kind with `thresholds`; °F and ppb sensors are handled
 - Several sensors of the same kind in a room make **one reading: their mean** (three thermometers, one *Temperature* tile); unavailable and unknown sensors are left out of it and gathered in one muted *2 unavailable* tile (a chip on the mini card) listing them
+- **Last night's noise**, in the rooms people sleep in with a noise sensor: one line after a quiet night (*31 dB on average, no peak*), unfolded after a restless one — the night by quarters of an hour, its three loudest peaks with their time and duration — with a limit of its own (45 dB). In the morning, the header says it too, unless a reading needs a look right now
 - Show only the readings outside the comfort range (`only_alerts`)
 - **Tiles layout** (`layout: tiles`): one large tile per sensor (no mean), the size of Home Assistant's Tile card, its background coloured by the reading — temperatures from dark blue (cold) to red (hot) by default, your own steps per kind with `color_thresholds`
 - Tap a reading to open its details and history; tap the title to open a dashboard (`navigation_path`)
@@ -215,6 +216,7 @@ Replace the dashboard URL prefix with yours (for example `/lovelace`). The last 
 - Room badge coloured by the reading that needs a look first, the title and the status on the first line
 - One chip per reading on the second line: icon and value, the unit kept small (*21,4°*, *640 ppm*); comfortable readings are plain, the others get a tinted pill
 - Same discovery, thresholds, `only_alerts`, `include` / `exclude` and `navigation_path` as the Environment card; the chips wrap onto another line when the card is narrow or the room has many sensors
+- The morning after a restless night, a chip with its loudest moment (*58 dB at 03:15*)
 - Tap a reading to open its details and history
 - **Zoom** button (top right) switches the card to the full [Environment card](#environment) — tiles, comfort words, gauges — and back, as does a click anywhere else (`zoom: false` removes it); zoomed in, every reading is shown, `only_alerts` only filtering the compact view
 
@@ -228,6 +230,7 @@ Replace the dashboard URL prefix with yours (for example `/lovelace`). The last 
 - **Tap** a room to unfold its Environment card at the top of the card; tap it again or anywhere else to fold it back
 - Only the rooms needing a look show; the **detail** button (top right) shows every room, and back, as does a click anywhere else (`zoom: false`: every room, always, no button); `sort: state` lists them first; room order, names and icons with `rooms`, like the [Overview](#overview)
 - Hide the whole card while every room is comfortable (`hide_when_clear`)
+- **Noise view** (`view: noise`): every room with a noise sensor, its last 24 hours as a band (quiet, noisy, very noisy), its peaks of the last night and the noise now
 
 ## Supported integrations
 
@@ -872,9 +875,24 @@ The Environment card takes these options on top of the [common options](#common-
 | `only_alerts` | ❌ | `false` | Keep only the readings outside the comfort range |
 | `show_gauge` | ❌ | `true` | Thin gauge under each reading |
 | `show_history` | ❌ | `true` | The last 24 hours of each reading as a curve behind its tile, its lowest and highest values in the tile's tooltip (5-minute statistics from the recorder, one query refreshed every 5 minutes) |
+| `show_night` | ❌ | Rooms people sleep in | The last night's noise, see [Noise at night](#noise-at-night); `true` or `false` to choose |
+| `night_from`, `night_to` | ❌ | `"22:30"`, `"07:00"` | The hours of the night |
+| `night_threshold` | ❌ | `45` | Noise limit at night, in dB: above it, a peak |
 | `thresholds` | ❌ | See above | Comfort limits per kind, in the sensor's unit |
 | `color_thresholds` | ❌ | Temperature with `layout: tiles` | Background colour of a tile by its reading (YAML only): steps `{below, color}` per kind, see [Tiles and colours](#tiles-and-colours); `false` turns them off |
 | `appliance_filter` | ❌ | `true` | Leave appliance sensors out of the automatic discovery, see [Appliance sensors](#appliance-sensors); `false` keeps every sensor of the area |
+
+#### Noise at night
+
+A bedroom, a child's room, a nursery or a guest room (from the area's name, or `room_type`) with a noise sensor shows the last night, from the recorder's 5-minute statistics: the sensor needs a `state_class` (`measurement`), as every sensor with long-term statistics. What counts is the loudest moment of each quarter of an hour; neighbouring quarters above the limit make one peak. From 10 dB above the limit, it is very noisy. The section keeps the last night until the next one is over; the header only speaks of it for the five hours after `night_to`.
+
+```yaml
+type: custom:room-environment-card
+area: bedroom
+night_from: "23:00"
+night_to: "06:30"
+night_threshold: 40
+```
 
 #### Appliance sensors
 
@@ -950,6 +968,8 @@ rooms:
 | `sort` | ❌ | `name` | `name`, `state` to list the rooms needing a look first, or `ha` to follow Home Assistant's own order of the areas (Settings → Areas, labels & zones → Reorder) |
 | `zoom` | ❌ | `true` | Show only the rooms with a reading outside the comfort range, with a detail button showing every room; `false` shows every room, always |
 | `hide_when_clear` | ❌ | `false` | Hide the whole card when no room has a reading to check (every reading in the comfort range or merely cool); it shows again on its own as soon as a room needs a look |
+| `view` | ❌ | `climate` | `noise`: a row per room with a noise sensor, its last 24 hours as a band. Each hour takes the colour of its loudest moment, against the room's `noise` thresholds, and the night's limit in the rooms people sleep in |
+| `night_from`, `night_to`, `night_threshold` | ❌ | `"22:30"`, `"07:00"`, `45` | With `view: noise`: the hours and the limit of the night, as on the [Environment card](#noise-at-night) |
 | `illustration` | ❌ | `true` | Illustrated header: the home's worst reading (else its average temperature and humidity) on a wall sensor; `false` keeps the classic header |
 | `illustration_theme` | ❌ | `auto` | `auto` (follows the Home Assistant theme: night with a dark theme, day with a light theme), `day` or `night` |
 | `thresholds` | ❌ | See [Thresholds](#thresholds) | Comfort limits per kind, also used by the unfolded room |
@@ -1132,6 +1152,11 @@ A garage shows its door in place of the window, following the position of its co
 | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/environment-mini-comfort.png" alt="Mini comfortable" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/environment-mini-stuffy.png" alt="Mini stuffy room" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/environment-mini-comfort-dark.png" alt="Mini comfortable dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/environment-mini-stuffy-dark.png" alt="Mini stuffy room dark" width="400"> |
 
+| Restless night | Quiet night | Mini card |
+|---|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/environment-night-restless.png" alt="Restless night" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/environment-night-calm.png" alt="Quiet night" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/environment-night-mini.png" alt="Mini after a restless night" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/environment-night-restless-dark.png" alt="Restless night dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/environment-night-calm-dark.png" alt="Quiet night dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/environment-night-mini-dark.png" alt="Mini after a restless night dark" width="400"> |
+
 | Mini card zoomed in | |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/environment-mini-zoom.png" alt="Mini zoomed in" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/environment-mini-zoom-dark.png" alt="Mini zoomed in dark" width="400"> |
@@ -1146,6 +1171,10 @@ A garage shows its door in place of the window, following the position of its co
 |---|---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/environment-overview-check.png" alt="Rooms to check" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/environment-overview-all.png" alt="Every room" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/environment-overview-details.png" alt="Room details" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/environment-overview-check-dark.png" alt="Rooms to check dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/environment-overview-all-dark.png" alt="Every room dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/environment-overview-details-dark.png" alt="Room details dark" width="400"> |
+
+| Noise view (`view: noise`) | |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/environment-overview-noise.png" alt="Noise view" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-room-card/main/screenshots/environment-overview-noise-dark.png" alt="Noise view dark" width="400"> |
 
 ## How it works
 

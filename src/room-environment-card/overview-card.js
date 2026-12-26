@@ -4,6 +4,8 @@
 import { RE_RANK, reDigits, reMatch } from "./sensor-kinds.js";
 import { reConvert } from "./appliance-sensors.js";
 import { RoomEnvironmentCard } from "./card.js";
+import { RE_NIGHT_DEFAULTS } from "./night.js";
+import { reNightLimitField, reNightTimes } from "./editor.js";
 import { RE_I18N } from "./i18n/re-i18n.js";
 
 export const REO_I18N = {
@@ -407,6 +409,30 @@ export const REO_I18N = {
   },
 };
 
+// The noise view (noise-view.js): a row per room, its 24 hours as a band.
+export const RE_NOISE_STYLES = `
+    .nz-h { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin: 10px 2px 2px; font-size: 11px; color: var(--secondary-text-color); }
+    .nz-h b { font-weight: 600; text-transform: uppercase; letter-spacing: .04em; font-size: 10.5px; }
+    .nz-l { display: flex; flex-wrap: wrap; gap: 3px 10px; }
+    .nz-l span { display: inline-flex; align-items: center; gap: 5px; }
+    .nz-l i { width: 9px; height: 9px; border-radius: 3px; background: var(--n); }
+    .nz-r { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 28px minmax(60px, 104px) minmax(0, 1fr) 46px; align-items: center; gap: 10px;
+            width: 100%; min-height: 48px; padding: 5px 2px; border-bottom: 1px solid var(--divider-color, rgba(127, 127, 127, .2)); }
+    .nz-r:focus-visible { outline: 2px solid var(--primary-color); outline-offset: -2px; border-radius: 8px; }
+    .nz-r .ic { --t: var(--rc-ok); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: var(--t); background: color-mix(in srgb, var(--t) 16%, transparent); --mdc-icon-size: 16px; }
+    .nz-r.s-warn .ic, .nz-r.s-warn small { --t: var(--rc-warn); } .nz-r.s-alert .ic, .nz-r.s-alert small { --t: var(--rc-alert); }
+    .nz-r .nm { min-width: 0; font-size: 13px; font-weight: 500; }
+    .nz-r .nm > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .nz-r small { --t: var(--rc-ok); font-size: 11px; font-weight: 400; color: color-mix(in srgb, var(--t) 72%, var(--primary-text-color)); }
+    .nz-r .db { text-align: right; font-size: 13px; font-weight: 600; white-space: nowrap; }
+    .nz-b { display: flex; gap: 2px; }
+    .nz-b i { flex: 1; min-width: 0; height: 22px; border-radius: 3px; background: var(--n, color-mix(in srgb, var(--primary-text-color) 7%, transparent)); }
+    .nz-x { display: grid; grid-template-columns: 28px minmax(60px, 104px) minmax(0, 1fr) 46px; gap: 10px; padding: 6px 2px 2px; font-size: 10px; color: var(--secondary-text-color); }
+    .nz-x > span { grid-column: 3; margin: 0; }
+    .nz-x .night-x span:last-child { transform: translateX(-50%); }
+    @container (max-width: 360px) { .nz-r, .nz-x { grid-template-columns: minmax(54px, 80px) minmax(0, 1fr) 42px; gap: 8px; } .nz-r .ic { display: none; } .nz-x > span { grid-column: 2; } .nz-b { gap: 1px; } }
+`;
+
 // Readings always shown on a room tile; the others only when they need a look.
 export const REO_MAIN = ["temperature", "humidity", "co2"];
 
@@ -415,7 +441,7 @@ export class RoomEnvironmentOverviewCard extends rcRoomsPanel(RoomEnvironmentCar
   static sceneTheme = "environment";
   static i18n = REO_I18N;
   static needsArea = false;
-  static defaults = { zoom: true, hide_when_clear: false, sort: "name", exclude_areas: [], exclude: [], rooms: [] };
+  static defaults = { zoom: true, hide_when_clear: false, sort: "name", view: "climate", ...RE_NIGHT_DEFAULTS, exclude_areas: [], exclude: [], rooms: [] };
 
   static getStubConfig() {
     return {};
@@ -487,6 +513,7 @@ export class RoomEnvironmentOverviewCard extends rcRoomsPanel(RoomEnvironmentCar
 
   // The banner: the home's worst reading, else its average temperature and humidity, on the wall sensor.
   _sceneState() {
+    if (this._config.view === "noise") return this._noiseScene || {};
     const all = this._everyRoom || [];
     const s = this._envScene(all.flatMap((x) => x.items));
     if (s.fx === "air") return s;
@@ -510,6 +537,7 @@ export class RoomEnvironmentOverviewCard extends rcRoomsPanel(RoomEnvironmentCar
   // The base card's render collects the rooms (`_collect`) and hands them here.
   _draw(rooms) {
     const c = this._config;
+    if (c.view === "noise") return this._drawNoise();
     const parts = rooms.map((x) => [x.id, x.name, x.icon, x.status, x.items.map((i) => [i.id, i.state, i.sev, i.cold])]);
     // The header averages and the room count cover every room, shown or not (a comfortable room is hidden in the
     // compact view): they belong in the signature, or the header freezes while only hidden rooms change.
@@ -642,12 +670,13 @@ export class RoomEnvironmentOverviewCard extends rcRoomsPanel(RoomEnvironmentCar
     .room.lvl-warn  { --t: var(--rc-warn); }
     .room.lvl-alert { --t: var(--rc-alert); }
     .chips { gap: 1px 2px; margin: 3px 0 0 -3px; }
+    ${RE_NOISE_STYLES}
   `;
 }
 
 export const RoomEnvironmentOverviewCardEditor = rcEditor({
   card: RoomEnvironmentOverviewCard,
-  helpers: ["title", "columns", "zoom", "hide_when_clear", "exclude", ...RC_ADVANCED_HELPERS],
+  helpers: ["title", "columns", "zoom", "hide_when_clear", "view", "night_threshold", "exclude", ...RC_ADVANCED_HELPERS],
   schema: (lang, hass, config) => {
     const probe = hass && rcProbe(RoomEnvironmentOverviewCard, hass, { ...config, exclude_areas: [], exclude: [], zoom: false });
     const rooms = probe ? probe._collect() : [];
@@ -655,6 +684,8 @@ export const RoomEnvironmentOverviewCardEditor = rcEditor({
     for (const id of config?.exclude || []) if (!ids.includes(id)) ids.push(id);
     return [
       ...rcOverviewFields(REO_I18N, lang),
+      { name: "view", selector: { select: { mode: "dropdown", options: [{ value: "climate", label: rcT(REO_I18N, lang, "title") }, { value: "noise", label: rcT(REO_I18N, lang, "k_noise") }] } } },
+      ...(config?.view === "noise" ? [...reNightTimes(), reNightLimitField()] : []),
       ...rcBooleans("show_title", "zoom", "hide_when_clear"),
       ...rcIllustrationFields(REO_I18N, lang, true),
       {
