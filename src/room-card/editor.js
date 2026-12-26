@@ -40,9 +40,9 @@ export const rmSchema = (card, booleans) => (lang, hass, config) => [
   ...rcIncludeField(card, hass, config),
   ...rcExcludeField(card, hass, config),
   ...rcRenameField(card, hass, config),
-  ...rcAdvanced(RM_I18N, lang, "language"),
+  ...rcAdvanced(RM_I18N, lang, "thresholds", "language"),
 ];
-export const RM_HELPERS = ["icon", "picture", "title", "navigation_path", "light_navigation_path", "layout", "columns", "show_environment", "auto_indicators", "confirm_unlock", "sections", "collapsed", "hide_status", "illustration_window", "illustration_opening", "include", "names", "language"];
+export const RM_HELPERS = ["icon", "picture", "title", "navigation_path", "light_navigation_path", "layout", "columns", "show_environment", "auto_indicators", "confirm_unlock", "sections", "collapsed", "hide_status", "illustration_window", "illustration_opening", "include", "names", "thresholds", "language"];
 
 rcRegister(
   RoomCard,

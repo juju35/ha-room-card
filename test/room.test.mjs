@@ -785,3 +785,21 @@ test("Room card: a garage door open by its cover alone counts in the status pill
   // Left out of the card: not counted.
   assert.equal(summary({ exclude: ["cover.garage", "binary_sensor.garage"] }), "on lights_on 1 light on");
 });
+
+test("Room card and mini card: `thresholds` set the comfort limits of the readings, and the status (#208)", () => {
+  const h = kitchen();
+  const st = (id, state, attributes) => ({ entity_id: id, state, attributes, last_changed: new Date().toISOString() });
+  h.states["sensor.cellar_humidity"] = st("sensor.cellar_humidity", "77.6", { device_class: "humidity", unit_of_measurement: "%" });
+  for (const tag of ["room-card", "room-mini-card"]) {
+    const sev = (config) => {
+      const card = new rc.cards[tag]();
+      card.setConfig({ area: "kitchen", language: "en", include: ["sensor.cellar_humidity"], ...config });
+      card.hass = h;
+      const { sev: level } = [...(card._items.env || card._items.environment)].find((i) => i.id === "sensor.cellar_humidity");
+      return level;
+    };
+    assert.equal(sev({}), "alert", tag);
+    assert.equal(sev({ thresholds: { humidity: [30, 40, 70, 80] } }), "warn", tag);
+    assert.equal(sev({ thresholds: { humidity: [30, 40, 80, 90] } }), "ok", tag);
+  }
+});
