@@ -136,6 +136,43 @@ test("the mini card's chip and the overview's rows", { skip }, async () => {
   await all.page.close();
 });
 
+// The recorder takes a moment to answer; the clock then moves on.
+const later = async (tag, config, from, to) => {
+  const { page } = await open(tag, config, { now: from, recorder: ws().replace("const out = {};", "await new Promise((r) => setTimeout(r, 300)); const out = {};") });
+  await page.waitForTimeout(500);
+  const see = () =>
+    page.evaluate(() => {
+      const el = document.querySelector("#root > *");
+      return [window.__asked, el.offsetHeight, el.shadowRoot.querySelectorAll(".nz-b i[class], .night-bars i[class]").length];
+    });
+  const before = await see();
+  await page.evaluate((now) => {
+    Date.now = () => now;
+    const el = document.querySelector("#root > *");
+    el.hass = { ...el._hass, states: { ...el._hass.states, "sensor.b_noise": { ...el._hass.states["sensor.b_noise"], state: "36" } } };
+  }, at(to));
+  await page.waitForTimeout(80);
+  const during = await see();
+  await page.waitForTimeout(600);
+  const settled = await see();
+  await page.close();
+  return { before, during, settled };
+};
+
+test("the noise view keeps its hours while the next ones are read, even hidden when all is quiet", { skip }, async () => {
+  const { before, during, settled } = await later("room-environment-overview-card", { view: "noise", hide_when_clear: true }, "2026-01-15T08:58:00", "2026-01-15T09:01:00");
+  assert.ok(before[1] > 0 && during[0] > before[0], "asked again at the new hour");
+  assert.deepEqual([during[1], during[2]], [before[1], before[2]]);
+  assert.deepEqual([settled[1], settled[2]], [before[1], before[2]]);
+});
+
+test("the last night stays until the next one is read", { skip }, async () => {
+  const { before, during, settled } = await later("room-environment-card", { area: "bedroom" }, "2026-01-15T22:00:00", "2026-01-16T07:15:00");
+  assert.ok(before[2] > 0 && during[0] > before[0], "a new night is asked for");
+  assert.deepEqual([during[1], during[2]], [before[1], before[2]]);
+  assert.equal(settled[1], before[1]);
+});
+
 for (const [tag, config] of [["room-environment-card", { area: "bedroom" }], ["room-environment-mini-card", { area: "bedroom" }], ["room-environment-overview-card", { view: "noise" }]])
   test(`${tag}: a hundred updates of the house ask, draw and move nothing`, { skip }, async () => {
     const { page } = await open(tag, config);

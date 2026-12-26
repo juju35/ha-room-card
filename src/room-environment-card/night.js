@@ -117,12 +117,15 @@ export const reNoiseItem = (items, room) => (reOutdoorInfo("noise", room) ? unde
 // { sensor: [{ t, mean, max }] } between two instants. The answers stay for the next card asking the same thing: Home
 // Assistant builds the cards again at every change of view, and a section coming in late would move the page.
 const RE_NOISE_CACHE = new Map();
+// The last answer up to now of the same sensors: the question moves on every hour, what it knew stays drawn meanwhile.
+const RE_NOISE_LAST = new Map();
 export const reNoiseStats = (hass, ids, start, end, ttl) => {
   const key = `${ids.join(",")}|${start}|${end ?? ""}`;
   const hit = RE_NOISE_CACHE.get(key);
   if (hit && Date.now() < hit.until) return hit;
   // Kept while the next answer is on its way
-  const entry = { until: Date.now() + ttl, points: hit?.points ?? null, at: hit?.at ?? 0, wait: null };
+  const known = hit ?? (end ? null : RE_NOISE_LAST.get(ids.join(",")));
+  const entry = { until: Date.now() + ttl, points: known?.points ?? null, at: known?.at ?? 0, wait: null };
   if (RE_NOISE_CACHE.size > 40) RE_NOISE_CACHE.delete(RE_NOISE_CACHE.keys().next().value);
   RE_NOISE_CACHE.set(key, entry);
   entry.wait = Promise.resolve(
@@ -132,6 +135,7 @@ export const reNoiseStats = (hass, ids, start, end, ttl) => {
       const read = (p) => ({ t: typeof p.start === "number" ? p.start : Date.parse(p.start), mean: p.mean ?? p.max, max: p.max ?? p.mean });
       entry.points = Object.fromEntries(ids.map((id) => [id, (r?.[id] || []).map(read).filter((p) => Number.isFinite(p.t) && Number.isFinite(p.max))]));
       entry.at = Date.now();
+      if (!end) RE_NOISE_LAST.set(ids.join(","), entry);
     })
     .catch(() => {
       entry.until = Date.now() + 60000;

@@ -241,6 +241,8 @@ export class RoomEnvironmentCard extends RcCard {
     const stats = reNoiseStats(this._hass, [item.id], span.start, span.end, 3600000);
     // Drawn again once the answer is in; asked again in an hour in case the recorder was late
     this._drawAfter(stats.wait);
+    // A new night is being read: the one before stays until then, the section does not come and go
+    if (!stats.points && stats.wait && this._night24?.id === item.id) return this._night24;
     const night = stats.points && rcMemo((this._memo ||= {}), "night", [stats.points, reNightLimit(c)], () => reNight(stats.points[item.id], span, reNightLimit(c)));
     return night ? { ...night, id: item.id, unit: item.unit } : null;
   }
