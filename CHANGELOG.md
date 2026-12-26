@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.30.0 - 2026-12-26
+
+### Features
+- Environment card: **last night's noise** in the rooms people sleep in, with a noise sensor: one line after a quiet night, unfolded after a restless one with the night by quarters of an hour and its loudest peaks. The night has its own hours and limit (`night_from`, `night_to`, `night_threshold`), and `show_night` turns it on or off in any room.
+- Environment mini card: the morning after a restless night, a chip with its loudest moment.
+- Environment overview: a **noise view** (`view: noise`), the last 24 hours of every room as a band, with the noise now.
+
 ## 2.29.2 - 2026-12-25
 
 ### Fixes

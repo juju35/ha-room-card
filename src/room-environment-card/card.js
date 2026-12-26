@@ -7,6 +7,7 @@
 // `color_thresholds: false` turns the colours off.
 import { RE_HPA, RE_KINDS, RE_ORDER, RE_RANK, RE_SEV, reDigits, reKindOf, reMatch, reValid } from "./sensor-kinds.js";
 import { reBand, reConvert, reCustom, reIsAppliance, reOutdoorInfo, reScale } from "./appliance-sensors.js";
+import { RE_NIGHT_DEFAULTS, RE_NIGHT_STYLES, reIsMorning, reMinutes, reNight, reNightLimit, reNightMarks, reNightSpan, reNoiseHours, reNoiseItem, reNoiseStats, reShowsNight } from "./night.js";
 import { RE_I18N } from "./i18n/re-i18n.js";
 
 export const RE_TINT_DEFAULT = [
@@ -59,7 +60,9 @@ export class RoomEnvironmentCard extends RcCard {
   static includeDomains = ["sensor"];
   static sceneTheme = "environment";
   static includeMatch = (hass, id) => !!reKindOf(hass.states[id]);
-  static defaults = { columns: 2, layout: "compact", only_alerts: false, show_gauge: true, show_history: true, exclude: [] };
+  // The night's pure functions, for the tests.
+  static nightFns = { reMinutes, reNight, reNightMarks, reNightSpan, reNoiseHours };
+  static defaults = { columns: 2, layout: "compact", only_alerts: false, show_gauge: true, show_history: true, ...RE_NIGHT_DEFAULTS, exclude: [] };
 
   _candidate(id) {
     return reMatch(this._hass, id) && this._ambientSensor(id);
@@ -221,7 +224,98 @@ export class RoomEnvironmentCard extends RcCard {
   // humidity in green, else the first reading and its unit: a light level, say), with snow at the window when cold, mist when humid, a strong sun when hot, a haze when the air
   // is stale.
   _sceneState() {
+    const p = this._restless()?.peaks[0];
+    if (p) return { tone: "warn", fx: "", top: this._decibels(p.max), bottom: this._t("night") };
     return this._envScene(this._items || []);
+  }
+
+  // ── The last night (night.js) ──
+
+  // The room's last night, or null: no noise sensor, not a room to sleep in (`show_night`), nothing recorded.
+  _nightOf(items) {
+    const c = this._config;
+    const area = this._hass.areas?.[c.area];
+    const item = reNoiseItem(items, { name: this._areaName(), thresholds: c.thresholds });
+    if (!item || !this._hass.callWS || !reShowsNight(c, area)) return null;
+    const span = reNightSpan(Date.now(), c);
+    const stats = reNoiseStats(this._hass, [item.id], span.start, span.end, 3600000);
+    // Drawn again once the answer is in; asked again in an hour in case the recorder was late
+    this._drawAfter(stats.wait);
+    // A new night is being read: the one before stays until then, the section does not come and go
+    if (!stats.points && stats.wait && this._night24?.id === item.id) return this._night24;
+    const night = stats.points && rcMemo((this._memo ||= {}), "night", [stats.points, reNightLimit(c)], () => reNight(stats.points[item.id], span, reNightLimit(c)));
+    return night ? { ...night, id: item.id, unit: item.unit } : null;
+  }
+
+  // Draws the card again once `wait` (the recorder's answer) is in, whatever the number of updates meanwhile.
+  _drawAfter(wait) {
+    if (!wait || this._nightWait === wait) return;
+    this._nightWait = wait;
+    wait.then(() => this._items && this._draw(this._items));
+  }
+
+  // The night when the header speaks of it: peaks, in the morning, and no reading that needs a look right now.
+  _restless() {
+    const n = this._night24;
+    const worst = this._worst(this._items || []);
+    return n?.peaks.length && reIsMorning(Date.now(), n) && !(worst && RE_RANK[worst.sev] >= RE_RANK.warn) ? n : null;
+  }
+
+  _decibels(v) {
+    return this._formatNumber(v, 0, this._night24?.unit || "dB");
+  }
+
+  _clock(t) {
+    const f = this._hass?.locale?.time_format;
+    const hour12 = f === "12" ? true : f === "24" ? false : undefined;
+    return new Intl.DateTimeFormat(this._lang(), { hour: "numeric", minute: "2-digit", hour12 }).format(t);
+  }
+
+  _nightLasts(minutes) {
+    if (minutes <= 15) return this._t("under_15");
+    return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60}` : ""}`;
+  }
+
+  // One folded line after a quiet night, unfolded after a restless one; a tap says otherwise, until the next night.
+  _afterGrid() {
+    const n = this._night24;
+    if (!n || (this._config.only_alerts && !n.peaks.length)) return "";
+    const open = this._nightFold?.end === n.end ? this._nightFold.open : n.peaks.length > 0;
+    const text = n.peaks.length ? this._t("night_peaks", { avg: this._decibels(n.avg), pct: n.quiet }) : this._t("night_calm", { avg: this._decibels(n.avg) });
+    const top = n.peaks[0]?.max;
+    const marks = reNightMarks(n).map(([t, x]) => `<span style="left:${x}%">${rcEsc(this._clock(t))}</span>`).join("");
+    const body = `<div class="night-b">
+        <div class="night-bars" aria-hidden="true">${n.slots.map((s) => (s ? `<i class="q${s[0]}" style="height:${s[1]}%"></i>` : "<i></i>")).join("")}</div>
+        <div class="night-x">${marks}</div>
+        ${n.peaks
+          .slice(0, 3)
+          .map((p) => `<div class="pk q${p.loud ? 3 : 2}"><b>${rcEsc(this._clock(p.t))}</b><span><span class="bar"><span style="width:${Math.round((100 * p.max) / Math.max(70, top))}%"></span></span><small>${rcEsc(this._nightLasts(p.minutes))}</small></span><b class="db">${rcEsc(this._decibels(p.max))}</b></div>`)
+          .join("")}
+      </div>`;
+    return `<div class="ngt${n.peaks.length ? " peaks" : ""}"><button class="night-h" aria-expanded="${open}">
+        <span class="ic"><ha-icon icon="mdi:weather-night"></ha-icon></span>
+        <span class="txt"><span class="name">${rcEsc(this._t("last_night"))}</span><span class="state">${rcEsc(text)}</span></span>
+        <ha-icon class="chev" icon="mdi:chevron-${open ? "down" : "right"}"></ha-icon>
+      </button>${open ? body : ""}</div>`;
+  }
+
+  _bindAfter(root) {
+    const head = root.querySelector(".night-h");
+    head?.addEventListener(
+      "click",
+      () => {
+        this._nightFold = { end: this._night24.end, open: head.getAttribute("aria-expanded") !== "true" };
+        this._sig = null;
+        this._draw(this._items);
+      },
+      this._on,
+    );
+  }
+
+  // What of the night is drawn, for the signature (the clock only counts through the end of the morning).
+  _nightSig() {
+    const n = this._night24;
+    return n && [n.end, n.avg.toFixed(0), n.quiet, n.slots, n.peaks, !!this._restless()];
   }
 
   _envScene(items) {
@@ -247,6 +341,7 @@ export class RoomEnvironmentCard extends RcCard {
   }
 
   _status(items, worst) {
+    if (items.length && this._restless()) return this._t("restless");
     if (!items.length) return this._na?.length ? this._tn("unavail", this._na.length) : this._t("no_sensors");
     if (!worst) return this._t("comfortable");
     if (worst.sev === "info") return worst.word;
@@ -257,6 +352,7 @@ export class RoomEnvironmentCard extends RcCard {
   }
 
   _headIcon(worst) {
+    if (this._restless()) return "mdi:weather-night";
     if (!worst) return "mdi:home-thermometer-outline";
     if (worst.kind === "pm25" || worst.kind === "pm10" || worst.kind === "voc") return "mdi:air-filter";
     return worst.icon;
@@ -295,13 +391,14 @@ export class RoomEnvironmentCard extends RcCard {
 
   _draw(items) {
     const c = this._config;
+    this._night24 = this._nightOf(items);
     const worst = this._worst(items);
-    const level = worst ? (worst.cold ? "cold" : worst.sev) : "ok";
+    const level = this._restless() ? "warn" : worst ? (worst.cold ? "cold" : worst.sev) : "ok";
     this._lastItems = items;
     const hist = this._history(items.filter((i) => !i.unavailable && i.id).map((i) => i.id));
 
     const na = this._naItem();
-    if (!this._changed([items.map((i) => [i.id, i.name, i.icon, i.state, i.sev, i.cold, i.pct]), na?.name, na?.state, this._histVer]))
+    if (!this._changed([items.map((i) => [i.id, i.name, i.icon, i.state, i.sev, i.cold, i.pct]), na?.name, na?.state, this._histVer, this._nightSig()]))
       return;
     const tint = (i) => reTint(i.kind, i.num, i.unit, c.color_thresholds, this._tiles());
 
@@ -351,7 +448,7 @@ export class RoomEnvironmentCard extends RcCard {
     el.addEventListener("click", () => rcMoreInfo(this, el.dataset.id), this._on);
   }
 
-  static styles = `
+  static styles = `${RE_NIGHT_STYLES}
     ha-card.lvl-ok    { --c: var(--rc-ok); }
     ha-card.lvl-cold  { --c: var(--rc-info); }
     ha-card.lvl-warn  { --c: var(--rc-warn); }

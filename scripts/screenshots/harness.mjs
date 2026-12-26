@@ -98,8 +98,10 @@ export const launch = () =>
 // `ws`: a recorder mock, as script source defining window.__ws (the card's hass.callWS). `js`: another bundle (the
 // tests load one with every language inline).
 // `lit`: a <ha-card> that lays its content out a microtask late, as Home Assistant's.
-export const openPage = async (browser, { theme, width, icons = {}, label = "", ws = "", js = null, lit = false }) => {
+export const openPage = async (browser, { theme, width, icons = {}, label = "", ws = "", js = null, lit = false, now = null }) => {
   const page = await browser.newPage({ deviceScaleFactor: 2, viewport: { width: 1000, height: 2000 } });
+  // `now`: a fixed clock, for what the card says of the hours gone by (the last night)
+  if (now) await page.clock.setFixedTime(new Date(now));
   page.on("pageerror", (err) => console.error(`pageerror${label ? ` (${label})` : ""}: ${err.message}`));
   await page.setContent(pageHtml(theme, width));
   await page.addScriptTag({ content: `window.__litCard = ${lit};${haElements(icons)}${ws}` });
@@ -165,14 +167,14 @@ export const writeIfChanged = async (page, path, png) => {
 
 // Renders each shot of `shots` ({ file, theme, ... }) into screenshots/<prefix>-<file>.png.
 // `setup(shot, lang)` returns { hass, config, open? } for that shot; every shot is in English.
-export const shoot = async ({ prefix, tag, shots, setup, icons = [], ws = "" }) => {
+export const shoot = async ({ prefix, tag, shots, setup, icons = [], ws = "", now = null }) => {
   const iconMap = iconsFor(icons);
   const browser = await launch();
   for (const s of shots) {
     const lang = "en";
     const width = widthFor(tag, s);
     const { hass, config, open, wait = 0 } = setup(s, lang);
-    const page = await openPage(browser, { theme: s.theme, width, icons: iconMap, label: `${prefix}-${s.file}`, ws });
+    const page = await openPage(browser, { theme: s.theme, width, icons: iconMap, label: `${prefix}-${s.file}`, ws, now });
     await mountCard(page, { tag, hass, config, dark: s.theme === "dark", open });
     await page.waitForTimeout(400 + wait);
     const out = `screenshots/${prefix}-${s.file}.png`;

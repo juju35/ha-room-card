@@ -3,6 +3,7 @@
 // the reading needs a look. The zoom button switches to the full Environment card (tiles and gauges) and back.
 // `columns` and `show_gauge` only shape the zoomed-in view.
 import { RoomEnvironmentCard } from "./card.js";
+import { RE_NIGHT_HELPERS, reNightAuto, reNightFields } from "./editor.js";
 import { RE_I18N } from "./i18n/re-i18n.js";
 
 export class RoomEnvironmentMiniCard extends rcMini(
@@ -20,10 +21,12 @@ export class RoomEnvironmentMiniCard extends rcMini(
 ) {
   _drawMini(items) {
     const c = this._config;
+    this._night24 = this._nightOf(items);
+    const restless = this._restless();
     const worst = this._worst(items);
-    const level = worst ? (worst.cold || worst.sev === "info" ? "cold" : worst.sev) : "ok";
+    const level = restless ? "warn" : worst ? (worst.cold || worst.sev === "info" ? "cold" : worst.sev) : "ok";
     const na = this._naItem();
-    if (!this._changed(["mini", items.map((i) => [i.id, i.icon, i.state, i.sev, i.cold]), na?.name, na?.state])) return;
+    if (!this._changed(["mini", items.map((i) => [i.id, i.icon, i.state, i.sev, i.cold]), na?.name, na?.state, this._nightSig()])) return;
 
     const shown = c.only_alerts ? items.filter((i) => i.sev !== "ok") : items;
     this._shown = shown.length;
@@ -43,23 +46,34 @@ export class RoomEnvironmentMiniCard extends rcMini(
           <ha-icon icon="${rcEsc(na.icon)}"></ha-icon><span>${rcEsc(na.name)}</span>
         </button>`
       : "";
-    this._paintMini({ level, icon: this._headIcon(worst), status: this._status(items, worst), chips: chips + naChip });
+    // The morning after a restless night: its loudest moment, and how many there were.
+    const peak = restless?.peaks[0];
+    const nightText = peak && this._t("peak_at", { db: this._decibels(peak.max), time: this._clock(peak.t) });
+    const nightChip = peak
+      ? `<button class="r s-warn pill k-night" data-id="${rcEsc(restless.id)}" title="${rcEsc(this._t("last_night"))} — ${rcEsc(nightText)}">
+          <ha-icon icon="mdi:weather-night"></ha-icon><span>${rcEsc(nightText)}</span>
+        </button>`
+      : "";
+    const status = restless ? this._tn("peak", restless.peaks.length) : this._status(items, worst);
+    this._paintMini({ level, icon: this._headIcon(worst), status, chips: chips + nightChip + naChip });
   }
 }
 
 export const RoomEnvironmentMiniCardEditor = rcEditor({
   card: RoomEnvironmentMiniCard,
-  helpers: ["title", "navigation_path", "layout", "columns", "only_alerts", "show_gauge", "zoom", "include", "names", ...RC_ADVANCED_HELPERS],
+  helpers: ["title", "navigation_path", "layout", "columns", "only_alerts", "show_gauge", "zoom", ...RE_NIGHT_HELPERS, "include", "names", ...RC_ADVANCED_HELPERS],
   schema: (lang, hass, config) => [
     ...rcAreaFields(true),
     rcLayoutField(RE_I18N, lang),
     ...rcBooleans("show_title", "only_alerts", "zoom", "show_gauge", "show_history"),
     ...rcIllustrationFields(RE_I18N, lang, true),
+    ...reNightFields(),
     ...rcIncludeField(RoomEnvironmentMiniCard, hass, config),
     ...rcExcludeField(RoomEnvironmentMiniCard, hass, config),
     ...rcRenameField(RoomEnvironmentMiniCard, hass, config),
     ...rcAdvanced(RE_I18N, lang, "thresholds", "entities", "language"),
   ],
+  autos: { show_night: reNightAuto },
 });
 
 rcRegister(
