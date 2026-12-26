@@ -62,7 +62,6 @@ export class RoomEnvironmentMiniCard extends rcMini(
 export const RoomEnvironmentMiniCardEditor = rcEditor({
   card: RoomEnvironmentMiniCard,
   helpers: ["title", "navigation_path", "layout", "columns", "only_alerts", "show_gauge", "zoom", ...RE_NIGHT_HELPERS, "include", "names", ...RC_ADVANCED_HELPERS],
-  autos: { show_night: reNightAuto },
   schema: (lang, hass, config) => [
     ...rcAreaFields(true),
     rcLayoutField(RE_I18N, lang),
@@ -74,6 +73,7 @@ export const RoomEnvironmentMiniCardEditor = rcEditor({
     ...rcRenameField(RoomEnvironmentMiniCard, hass, config),
     ...rcAdvanced(RE_I18N, lang, "thresholds", "entities", "language"),
   ],
+  autos: { show_night: reNightAuto },
 });
 
 rcRegister(
