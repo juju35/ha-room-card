@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.31.0 - 2026-12-26
+
+### Features
+- Room card and Room mini card: **`thresholds`**, the comfort limits of the readings per kind, as on the Environment cards; also in the visual editor, under *Advanced*. The status and the colours follow them, so a room no longer reads red here and orange on the Environment overview (#208).
+
 ## 2.30.0 - 2026-12-26
 
 ### Features

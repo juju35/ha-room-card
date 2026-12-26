@@ -110,7 +110,16 @@ export class RoomCard extends RcCard {
       };
     }
     if (c.show_environment !== false) {
-      out.environment = { type: `custom:${RM_ENV}`, ...base, include: inc.environment || [], zoom: false, show_history: false, show_night: false };
+      out.environment = {
+        type: `custom:${RM_ENV}`,
+        ...base,
+        include: inc.environment || [],
+        // The comfort limits of the readings, and so of the status (#208).
+        ...(c.thresholds ? { thresholds: c.thresholds } : {}),
+        zoom: false,
+        show_history: false,
+        show_night: false,
+      };
     }
     return out;
   }
