@@ -1,9 +1,10 @@
 # Changelog
 
-## Unreleased
+## 2.31.1 - 2026-12-27
 
 ### Fixes
 - **Header**: in a garage, the car of the picture is a new, more detailed green one.
+- With the classic header (`illustration: false`), a page scrolled to its end no longer moves up when the card is drawn again.
 
 ## 2.31.0 - 2026-12-26
 

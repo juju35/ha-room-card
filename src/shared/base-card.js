@@ -162,11 +162,22 @@ export class RcCard extends HTMLElement {
     this._fitObserver?.observe(this);
   }
 
+  // A pill on a line of its own leaves it for a moment to be measured: the card keeps the height it had before the
+  // drawing meanwhile, or a page scrolled to its end would move up.
+  _fitPill() {
+    const { style } = this;
+    if (style) style.minHeight = `${this._fitHeight || 0}px`;
+    this._measurePill();
+    if (!style) return;
+    style.minHeight = "";
+    this._fitHeight = this.offsetHeight;
+  }
+
   // The status pill stays right after the title only while the whole title and the pill's whole label fit on that
   // row; otherwise it takes a line of its own under the title and subtitle (data-wrap), and on the banner, when even
   // then the text would run into the floor strip, it keeps its dot alone (data-dot). Measured in the real fonts (the
   // pill at its natural width), so that every language and title length gets its own answer.
-  _fitPill() {
+  _measurePill() {
     const root = this.shadowRoot;
     // Home Assistant's <ha-card> (a Lit element) lays out its content only from its first update, a microtask after
     // it is connected: measured before, everything is 0 px wide and the pill lands on the wrong line. Fitted then.
