@@ -75,6 +75,7 @@ export default {
   err_config: "Lege `area` oder `entities` fest",
   zoom_in: "Vollständige Karte anzeigen",
   zoom_out: "Zurück zur kompakten Ansicht",
+  fold_details: "Details einklappen",
   ed_zoom: "Zoom-Schaltfläche",
   ed_zoom_helper: "Wechselt von der Mini-Karte zur vollständigen Karte und zurück",
   rooms_all: "Alle Räume anzeigen",

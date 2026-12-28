@@ -75,6 +75,7 @@ export default {
   err_config: "Imposta `area` o `entities`",
   zoom_in: "Mostra la scheda completa",
   zoom_out: "Torna alla vista compatta",
+  fold_details: "Comprimi i dettagli",
   ed_zoom: "Pulsante zoom",
   ed_zoom_helper: "Passa dalla mini scheda alla scheda completa e viceversa",
   rooms_all: "Mostra tutte le stanze",

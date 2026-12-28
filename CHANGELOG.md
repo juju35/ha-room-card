@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.33.0 - 2026-12-28
+
+### Features
+- **Overview and Environment overview**: the details of an open room start with its name and a button that folds them back, handy on a phone (#215).
+- **Overview and Environment overview**: the details of a room open right under its row instead of at the top of the card, where a tile further down left them off the screen.
+
 ## 2.32.0 - 2026-12-28
 
 ### Features

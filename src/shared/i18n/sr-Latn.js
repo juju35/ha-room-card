@@ -76,6 +76,7 @@ export default {
   err_config: "Podesite `area` ili `entities`",
   zoom_in: "Prikaži celu karticu",
   zoom_out: "Nazad na kompaktni prikaz",
+  fold_details: "Skupi detalje",
   ed_zoom: "Dugme za uvećanje",
   ed_zoom_helper: "Prebacuje mini karticu na pun prikaz i nazad",
   rooms_all: "Prikaži svaku sobu",

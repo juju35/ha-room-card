@@ -75,6 +75,7 @@ export default {
   err_config: "Angiv `area` eller `entities`",
   zoom_in: "Vis hele kortet",
   zoom_out: "Tilbage til den kompakte visning",
+  fold_details: "Fold detaljerne sammen",
   ed_zoom: "Zoomknap",
   ed_zoom_helper: "Skifter fra minikortet til hele kortet og tilbage",
   rooms_all: "Vis alle rum",
