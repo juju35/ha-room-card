@@ -203,6 +203,21 @@ test("Room card: `embedded` leaves the header and the empty text to the card aro
   assert.equal(place({ embedded: true }), true);
 });
 
+test("Room card: `embedded` keeps the room's level on the card, the control sections take their colour from it", () => {
+  const h = kitchen();
+  const open = { ...h, states: { ...h.states, "binary_sensor.door": { ...h.states["binary_sensor.door"], state: "on" } } };
+  const level = (hass) => {
+    const card = room({ embedded: true });
+    const node = { className: "" };
+    card.shadowRoot.querySelector = (q) => (q === "ha-card" ? node : null);
+    card._sig = null;
+    card.hass = hass;
+    return node.className;
+  };
+  assert.equal(level(h), "lvl-on");
+  assert.equal(level(open), "lvl-warn");
+});
+
 test("Room card: the embedded cards are built again only when the config or the registries change", () => {
   const h = kitchen();
   const card = room({}, h);

@@ -66,8 +66,9 @@ export const RC_BASE_STYLES = `
     .head > .badge ha-icon { --mdc-icon-size: 20px; }
     .head > .chip { display: none; }
   }
-  /* embedded: a section of the Room card. Its header folds the section (chevron right folded, down unfolded), with a
-     smaller badge; the environment readings show without their header (the Room card's banner holds the room). */
+  /* embedded, on a section of the Room card (the Room card's own case is in its styles): its header folds the section
+     (chevron right folded, down unfolded), with a smaller badge; the environment readings show without their header
+     (the Room card's banner holds the room). */
   :host([embedded]) .head.fold { cursor: pointer; border-radius: 8px; }
   :host([embedded]) .head.fold:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
   :host([embedded]) .head > .badge { width: 28px; height: 28px; }

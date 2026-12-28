@@ -428,7 +428,8 @@ export class RoomCard extends RcCard {
     .secs { margin-bottom: -12px; }
     .empty { padding: 12px 0 0; text-align: center; font-size: 13px; color: var(--secondary-text-color); }
     .empty[hidden] { display: none; }
-    :host([embedded]) ha-card { padding-top: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
+    :host([embedded]) ha-card { padding-top: 0; background: none; border: 0; border-radius: 0; box-shadow: none;
+                                -webkit-backdrop-filter: none; backdrop-filter: none; }
     :host([embedded]) ha-card > .head { display: none; }
   `;
 }
