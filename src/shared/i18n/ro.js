@@ -75,6 +75,7 @@ export default {
   err_config: "Setează `area` sau `entities`",
   zoom_in: "Afișează cardul complet",
   zoom_out: "Înapoi la vizualizarea compactă",
+  fold_details: "Restrânge detaliile",
   ed_zoom: "Buton de zoom",
   ed_zoom_helper: "Comută între mini-card și cardul complet",
   rooms_all: "Afișează toate camerele",

@@ -75,6 +75,7 @@ export default {
   err_config: "Stel `area` of `entities` in",
   zoom_in: "Volledige kaart tonen",
   zoom_out: "Terug naar de compacte weergave",
+  fold_details: "Details inklappen",
   ed_zoom: "Zoomknop",
   ed_zoom_helper: "Schakelt de minikaart naar de volledige kaart en terug",
   rooms_all: "Alle ruimtes tonen",

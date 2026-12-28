@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.33.0 - 2026-12-28
+
+### Features
+- **Overview and Environment overview**: the details of an open room start with its name and a button that folds them back, handy on a phone (#215).
+
 ## 2.32.0 - 2026-12-28
 
 ### Features

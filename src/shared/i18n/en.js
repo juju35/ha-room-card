@@ -75,6 +75,7 @@ export default {
   err_config: "Set `area` or `entities`",
   zoom_in: "Show the full card",
   zoom_out: "Back to the compact view",
+  fold_details: "Fold the details",
   ed_zoom: "Zoom button",
   ed_zoom_helper: "Switches the mini card to the full card and back",
   rooms_all: "Show every room",

@@ -75,6 +75,7 @@ export default {
   err_config: "Define `area` o `entities`",
   zoom_in: "Mostrar la tarjeta completa",
   zoom_out: "Volver a la vista compacta",
+  fold_details: "Plegar los detalles",
   ed_zoom: "Botón de zoom",
   ed_zoom_helper: "Cambia de la minitarjeta a la tarjeta completa y viceversa",
   rooms_all: "Mostrar todas las habitaciones",

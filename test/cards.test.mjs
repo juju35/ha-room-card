@@ -1712,7 +1712,7 @@ test("Overview #172: split temperatures include named sensors and reach the deta
   const readings = overview._rooms.find((x) => x.id === "kitchen").readings;
   assert.deepEqual(Array.from(readings, (i) => i.num), [18, 24]);
   const panel = fakeNode();
-  overview.shadowRoot = { ...fakeNode(), querySelector: () => panel };
+  overview.shadowRoot = { ...fakeNode(), querySelector: (q) => (q === ".phead" ? null : panel) };
   overview._fillPanel();
   const detail = panel.children.at(-1)._config;
   assert.equal(detail.type, "custom:room-environment-card");
@@ -1922,4 +1922,23 @@ test("groups of plugs (#188): a single group and a single entity, with no list",
   const card = plugsCard({ area: undefined, groups: { name: "TV", entities: "switch.tv" } }, groupHass());
   assert.deepEqual(ids(card._groups[0].members), ["switch.tv"]);
   assert.equal(plugsCard({ groups: [null, { name: "T", entities: [null] }] }, groupHass())._groups.length, 0);
+});
+
+test("the details of an open room start with its name and a button that folds them (#215)", () => {
+  for (const tag of Object.keys(cards).filter((k) => /overview-card$/.test(k) && !k.endsWith("editor"))) {
+    const overview = new cards[tag]();
+    const [head, name, button, panel] = [fakeNode(), fakeNode(), fakeNode(), fakeNode()];
+    head.hidden = true;
+    head.querySelector = (q) => (q === "span" ? name : button);
+    overview.shadowRoot = { ...fakeNode(), querySelector: (q) => ({ ".phead": head, ".panel": panel })[q] ?? null };
+    overview._config = { ...cards[tag].defaults };
+    overview._hass = makeHass();
+    overview._shownRooms = () => [{ id: "kitchen", name: "Kitchen <b>" }];
+    overview._render = () => {};
+    overview._openArea = "kitchen";
+    overview._panelHead();
+    assert.deepEqual([head.hidden, name.textContent, button.title], [false, "Kitchen <b>", "Replier le détail"], tag);
+    button.onclick({ detail: 1 });
+    assert.deepEqual([overview._openArea, head.hidden, panel.hidden], [null, true, true], tag);
+  }
 });

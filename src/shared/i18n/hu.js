@@ -75,6 +75,7 @@ export default {
   err_config: "Állítsd be az `area` vagy az `entities` értékét",
   zoom_in: "A teljes kártya megjelenítése",
   zoom_out: "Vissza a kompakt nézethez",
+  fold_details: "Részletek összecsukása",
   ed_zoom: "Nagyítás gomb",
   ed_zoom_helper: "Vált a mini kártya és a teljes kártya között",
   rooms_all: "Minden helyiség megjelenítése",

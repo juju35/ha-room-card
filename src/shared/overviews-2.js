@@ -6,6 +6,9 @@
 import { rcOutside, rcUnzoom, watchOutside } from "./overviews.js";
 import { rcNavigate } from "./helpers.js";
 
+// The bar over the open room's details: its name, and the button that folds them (#215).
+export const RC_PANEL = `<div class="phead" hidden><span></span><button type="button" class="fold"><ha-icon icon="mdi:chevron-up"></ha-icon></button></div><div class="panel" hidden></div>`;
+
 export const rcRoomsPanel = (Base) =>
   class extends Base {
     constructor() {
@@ -46,6 +49,25 @@ export const rcRoomsPanel = (Base) =>
       else this._toggle(this._openArea === aid ? null : aid);
     }
 
+    // Called by the subclass's `_fillPanel`.
+    _panelHead() {
+      const head = this.shadowRoot.querySelector(".phead");
+      if (!head) return;
+      head.hidden = false;
+      const name = this._shownRooms().find((r) => r.id === this._openArea)?.name ?? "";
+      const title = head.querySelector("span");
+      if (title.textContent !== name) title.textContent = name;
+      const button = head.querySelector(".fold");
+      button.title = this._t("fold_details");
+      button.setAttribute("aria-label", button.title);
+      button.onclick = (ev) => {
+        const area = this._openArea;
+        this._toggle(null);
+        // From the keyboard: back on the room's tile, the button being gone. The compact view may no longer show it.
+        if (ev.detail === 0) [...this.shadowRoot.querySelectorAll(".room")].find((el) => el.dataset.area === area)?.focus({ preventScroll: true });
+      };
+    }
+
     // Opens a room's details (the render fills the panel), or folds them back.
     _toggle(aid) {
       this._openArea = aid;
@@ -53,6 +75,8 @@ export const rcRoomsPanel = (Base) =>
       this._sig = null;
       this._render();
       if (aid) return;
+      const head = this.shadowRoot.querySelector(".phead");
+      if (head) head.hidden = true;
       const panel = this.shadowRoot.querySelector(".panel");
       panel.hidden = true;
       panel.innerHTML = "";

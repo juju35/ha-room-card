@@ -75,6 +75,7 @@ export default {
   err_config: "Nastavte `area` alebo `entities`",
   zoom_in: "Zobraziť celú kartu",
   zoom_out: "Späť na kompaktné zobrazenie",
+  fold_details: "Zbaliť podrobnosti",
   ed_zoom: "Tlačidlo priblíženia",
   ed_zoom_helper: "Prepína minikartu na celú kartu a späť",
   rooms_all: "Zobraziť všetky miestnosti",

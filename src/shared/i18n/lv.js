@@ -75,6 +75,7 @@ export default {
   err_config: "Iestatiet `area` vai `entities`",
   zoom_in: "Rādīt pilno karti",
   zoom_out: "Atpakaļ uz kompakto skatu",
+  fold_details: "Sakļaut informāciju",
   ed_zoom: "Tālummaiņas poga",
   ed_zoom_helper: "Pārslēdz mini karti uz pilno karti un atpakaļ",
   rooms_all: "Rādīt visas telpas",
