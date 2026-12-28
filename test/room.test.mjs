@@ -182,6 +182,42 @@ test("Room card: a section with no area and nothing included is left out", () =>
   assert.deepEqual(Object.keys(card._kids), ["lights"]);
 });
 
+test("Room card: `embedded` leaves the header and the empty text to the card around it, the sections as they are", () => {
+  const card = room({ embedded: true });
+  assert.equal(card.hasAttribute("embedded"), true);
+  assert.equal(card._illustrated(), false);
+  assert.deepEqual(Object.keys(card._kids), Object.keys(room({})._kids));
+  assert.match(rc.cards["room-card"].styles, /:host\(\[embedded\]\) ha-card > \.head \{ display: none; \}/);
+  // On its own, the card keeps its banner.
+  assert.equal(room({})._illustrated(), true);
+  const empty = { hidden: false, textContent: "" };
+  const place = (config) => {
+    const c = room(config);
+    const secs = { children: [], replaceChildren() {} };
+    c.shadowRoot.querySelector = (q) => ({ ".env": { hidden: false, replaceChildren() {} }, ".secs": secs, ".empty": empty })[q] || null;
+    c._kids = {};
+    c._place();
+    return empty.hidden;
+  };
+  assert.equal(place({}), false);
+  assert.equal(place({ embedded: true }), true);
+});
+
+test("Room card: `embedded` keeps the room's level on the card, the control sections take their colour from it", () => {
+  const h = kitchen();
+  const open = { ...h, states: { ...h.states, "binary_sensor.door": { ...h.states["binary_sensor.door"], state: "on" } } };
+  const level = (hass) => {
+    const card = room({ embedded: true });
+    const node = { className: "" };
+    card.shadowRoot.querySelector = (q) => (q === "ha-card" ? node : null);
+    card._sig = null;
+    card.hass = hass;
+    return node.className;
+  };
+  assert.equal(level(h), "lvl-on");
+  assert.equal(level(open), "lvl-warn");
+});
+
 test("Room card: the embedded cards are built again only when the config or the registries change", () => {
   const h = kitchen();
   const card = room({}, h);

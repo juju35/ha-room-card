@@ -111,7 +111,8 @@ export class RcCard extends HTMLElement {
     this._config = { ...this.constructor.defaults, ...config };
     // show_title: the header's title, hidden by the stylesheet
     this.toggleAttribute?.("hide-title", config.show_title === false);
-    // embedded: a section of the Room card (no frame, a foldable header), set by the Room card itself.
+    // embedded: set by the card around it. A section of the Room card (no frame, a foldable header), or the Room card
+    // itself inside another card (no frame nor header).
     this.toggleAttribute?.("embedded", config.embedded === true);
     if (!this.shadowRoot) this._attach();
     this._sig = null;

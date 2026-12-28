@@ -39,6 +39,12 @@ export class RoomCard extends RcCard {
   static indicatorColor = rmColor;
   static defaults = { power: "all", columns: 2, layout: "compact", show_environment: true, auto_indicators: true, illustration_window: true, exclude: [] };
 
+  // `embedded: true` (not a user option): the card inside another one, ha-house-card's room view, which shows the room's
+  // picture, name and status itself. Only the readings and the sections are left: no header, frame nor "no entities".
+  _illustrated() {
+    return !this._config?.embedded && super._illustrated();
+  }
+
   // The sections shown, in their order (`sections`, all of them by default).
   _sections() {
     const list = (this._config.sections || []).filter((k) => k in RM_SECTIONS);
@@ -343,6 +349,8 @@ export class RoomCard extends RcCard {
     const card = root.querySelector("ha-card");
     if (!card) return;
     card.className = `lvl-${sum.level}`;
+    // No header to draw; the level stays, the control sections take their colour from it.
+    if (c.embedded) return;
     const title = rcEsc(c.title || this._areaName() || this._t("title"));
     const pill = this._statusShown(sum) ? `<div class="pill" title="${rcEsc(sum.status)}"><span class="pt">${rcEsc(sum.status)}</span></div>` : "";
     const chips = this._chips(x);
@@ -389,7 +397,7 @@ export class RoomCard extends RcCard {
     }
     const empty = root.querySelector(".empty");
     if (empty) {
-      empty.hidden = any;
+      empty.hidden = any || !!this._config.embedded;
       if (!any && empty.textContent !== this._t("no_entities")) empty.textContent = this._t("no_entities");
     }
   }
@@ -420,5 +428,8 @@ export class RoomCard extends RcCard {
     .secs { margin-bottom: -12px; }
     .empty { padding: 12px 0 0; text-align: center; font-size: 13px; color: var(--secondary-text-color); }
     .empty[hidden] { display: none; }
+    :host([embedded]) ha-card { padding-top: 0; background: none; border: 0; border-radius: 0; box-shadow: none;
+                                -webkit-backdrop-filter: none; backdrop-filter: none; }
+    :host([embedded]) ha-card > .head { display: none; }
   `;
 }
