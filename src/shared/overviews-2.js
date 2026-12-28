@@ -58,8 +58,11 @@ export const rcRoomsPanel = (Base) =>
       const title = head.querySelector("span");
       if (title.textContent !== name) title.textContent = name;
       const button = head.querySelector(".fold");
-      button.title = this._t("fold_details");
-      button.setAttribute("aria-label", button.title);
+      const label = this._t("fold_details");
+      if (button.title !== label) {
+        button.title = label;
+        button.setAttribute("aria-label", label);
+      }
       button.onclick = (ev) => {
         const area = this._openArea;
         this._toggle(null);
