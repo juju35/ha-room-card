@@ -1928,17 +1928,53 @@ test("the details of an open room start with its name and a button that folds th
   for (const tag of Object.keys(cards).filter((k) => /overview-card$/.test(k) && !k.endsWith("editor"))) {
     const overview = new cards[tag]();
     const [head, name, button, panel] = [fakeNode(), fakeNode(), fakeNode(), fakeNode()];
-    head.hidden = true;
+    const detail = { hidden: true };
     head.querySelector = (q) => (q === "span" ? name : button);
-    overview.shadowRoot = { ...fakeNode(), querySelector: (q) => ({ ".phead": head, ".panel": panel })[q] ?? null };
+    overview.shadowRoot = { ...fakeNode(), querySelector: (q) => ({ ".phead": head, ".panel": panel, ".detail": detail })[q] ?? null };
     overview._config = { ...cards[tag].defaults };
     overview._hass = makeHass();
     overview._shownRooms = () => [{ id: "kitchen", name: "Kitchen <b>" }];
     overview._render = () => {};
     overview._openArea = "kitchen";
     overview._panelHead();
-    assert.deepEqual([head.hidden, name.textContent, button.title], [false, "Kitchen <b>", "Replier le détail"], tag);
+    assert.deepEqual([detail.hidden, name.textContent, button.title], [false, "Kitchen <b>", "Replier le détail"], tag);
     button.onclick({ detail: 1 });
-    assert.deepEqual([overview._openArea, head.hidden, panel.hidden], [null, true, true], tag);
+    assert.deepEqual([overview._openArea, detail.hidden, panel.hidden], [null, true, true], tag);
   }
+});
+
+test("the details of a room open under the row of its tile, whatever the columns and the floors", () => {
+  const tag = Object.keys(cards).find((k) => /overview-card$/.test(k) && !k.endsWith("editor"));
+  const overview = new cards[tag]();
+  // "a b c d e", and "#" for a floor's heading
+  const place = (layout, open, cols) => {
+    const grid = { clientWidth: 0, children: [] };
+    const node = (area) => ({
+      dataset: area ? { area } : {},
+      get nextSibling() { return grid.children[grid.children.indexOf(this) + 1]; },
+      after(el) {
+        moves++;
+        grid.children = grid.children.filter((n) => n !== el);
+        grid.children.splice(grid.children.indexOf(this) + 1, 0, el);
+      },
+    });
+    let moves = 0;
+    const detail = { parentNode: grid, dataset: {} };
+    grid.children = [...[...layout].map((c) => node(c === "#" ? null : c)), detail];
+    grid.clientWidth = cols > 1 ? 300 : 0;
+    rc.window.getComputedStyle = () => ({ gridTemplateColumns: Array(cols).fill("90px").join(" ") });
+    overview.shadowRoot = { ...fakeNode(), querySelector: (q) => (q === ".detail" ? detail : null) };
+    overview._openArea = open;
+    overview._placeDetail();
+    const before = moves;
+    overview._placeDetail();
+    assert.equal(moves, before, "not moved again");
+    return grid.children.map((n) => (n === detail ? "|" : (n.dataset.area ?? "#"))).join("");
+  };
+  assert.equal(place("abcde", "a", 3), "abc|de");
+  assert.equal(place("abcde", "e", 3), "abcde|");
+  assert.equal(place("abcde", "b", 1), "ab|cde");
+  assert.equal(place("#ab#cde", "a", 3), "#ab|#cde");
+  assert.equal(place("#ab#cdef", "d", 2), "#ab#cd|ef");
+  assert.equal(place("abc", "gone", 2), "abc|");
 });

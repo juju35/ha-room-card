@@ -236,18 +236,22 @@ export const RC_ROOM_GRID_STYLES = `
   .chips { grid-area: chips; display: flex; flex-wrap: wrap; }
   .chips:empty { display: none; }
   .empty { grid-column: 1 / -1; padding: 12px; text-align: center; font-size: 13px; color: var(--secondary-text-color); }
-  /* The bar over the open room's details, one block with them. */
-  .phead { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 6px 8px 6px 12px; border-radius: 12px 12px 0 0;
+  /* The open room's details, across the grid under the row of its tile. The margins leave room for Home Assistant's
+     toolbar and for the first lines of the details when the page moves to show them. */
+  .detail { grid-column: 1 / -1; min-width: 0; }
+  .detail[hidden] { display: none; }
+  .room { scroll-margin: 64px 0 8px; }
+  .phead { scroll-margin: 64px 0 120px; }
+  /* The bar over them, one block with them. */
+  .phead { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 12px; border-radius: 12px 12px 0 0;
            background: var(--secondary-background-color, transparent); border-bottom: 1px solid var(--divider-color, rgba(127,127,127,.15)); }
-  .phead[hidden] { display: none; }
   .phead span { flex: 1; min-width: 0; font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .phead .fold { all: unset; box-sizing: border-box; flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
                  cursor: pointer; border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent); }
   .phead .fold ha-icon { display: flex; --mdc-icon-size: 20px; }
   .phead .fold:hover { background: color-mix(in srgb, var(--rc-idle) 16%, transparent); }
   .phead .fold:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }
-  .phead:not([hidden]) + .panel { margin-top: 0; border-radius: 0 0 12px 12px; }
-  .panel { margin-top: 8px; border-radius: 12px; overflow: hidden; background: var(--secondary-background-color, transparent);
+  .panel { border-radius: 0 0 12px 12px; overflow: hidden; background: var(--secondary-background-color, transparent);
            --ha-card-background: transparent; --card-background-color: transparent;
            --ha-card-box-shadow: none; --ha-card-border-width: 0; }
   .panel[hidden] { display: none; }

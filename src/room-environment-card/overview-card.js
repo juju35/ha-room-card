@@ -549,7 +549,7 @@ export class RoomEnvironmentOverviewCard extends rcRoomsPanel(RoomEnvironmentCar
     if (this._hide(c.hide_when_clear && all.length > 0 && all.every((x) => x.rank < RE_RANK.warn))) return;
 
     const illus = this._illustrated();
-    if (this._shellOnce(RoomEnvironmentOverviewCard.styles, `${RC_PANEL}<div class="grid"></div>`)) {
+    if (this._shellOnce(RoomEnvironmentOverviewCard.styles, `<div class="grid">${RC_PANEL}</div>`)) {
       this.shadowRoot.querySelector(".grid").addEventListener("click", (ev) => {
         const tile = ev.target.closest(".room");
         if (tile) this._tap(tile.dataset.area);

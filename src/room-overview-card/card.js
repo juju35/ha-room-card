@@ -370,7 +370,7 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
     if (!this._changed([this._openArea, this._zoomed, this._anySensors, parts])) return;
 
     const illus = this._illustrated();
-    if (this._shellOnce(RoomOverviewCard.styles, `${RC_PANEL}<div class="grid"></div><div class="confirm" hidden></div>`)) {
+    if (this._shellOnce(RoomOverviewCard.styles, `<div class="grid">${RC_PANEL}</div><div class="confirm" hidden></div>`)) {
       // Just after the popup closed, the second click of a double click on OK lands on what lies under it: the header,
       // a room tile, or a tile of the unfolded room's details (room-* cards acting on pointerup). Swallowed here, in
       // the capture phase, before it reaches any of them.
