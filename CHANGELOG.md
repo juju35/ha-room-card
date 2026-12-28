@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.32.0 - 2026-12-28
+
+### Features
+- **Room card inside another card**: a card that already shows the room's picture and name, such as the coming House card, can now hold the Room card without its header nor its frame. Nothing changes for a Room card on a dashboard.
+
 ## 2.31.1 - 2026-12-27
 
 ### Fixes
