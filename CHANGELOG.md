@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.34.0 - 2026-12-29
+
+### Features
+- **`fold`**: the Environment card folds on its header, with the button of the mini cards. `auto` unfolds it when a reading is not good. House Card (1.12.0 or later) uses it for the open rooms; nothing changes without it.
+
 ## 2.33.1 - 2026-12-29
 
 ### Performance

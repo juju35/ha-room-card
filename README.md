@@ -293,6 +293,7 @@ The Sensors, Lights, Plugs and Environment cards share these options; each card 
 | `title` | ❌ | Area name | Card title |
 | `show_title` | ❌ | `true` | Show the title in the header (e.g. `false` under a section heading of your own) |
 | `columns` | ❌ | `2` | Number of tile columns (1–4) |
+| `fold` | ❌ | — | Folds the card on its header, with the button of the mini cards: `true` folded, `false` unfolded, `auto` unfolded when a reading is not good, or something is wrong. Not set, nothing folds. **YAML only** |
 | `layout` | ❌ | `compact` | Sensors, Lights, Plugs, Environment and Overview cards: `tiles` for one large tile per entity (per room on the Overview card), the size of Home Assistant's Tile card (56 px high, 40 px icon), easier to tap on a phone; on a mini card it shapes the zoomed-in view |
 | `exclude` | ❌ | — | Entities left out of the automatic discovery; the visual editor only offers the ones the card finds in the chosen room |
 | `names` | ❌ | — | Rename entities on the card: a map of entity ID to the label to show (`names: {binary_sensor.front_door: "Front door"}`). The visual editor lists each entity the card shows with a text field (**Entity names** section); an empty field keeps the entity's own name. An inline `name` on an `include` / `entities` item takes precedence |
