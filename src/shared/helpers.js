@@ -128,3 +128,30 @@ export const rcList = (v) => (Array.isArray(v) ? v : v == null || v === "" ? [] 
 // The entity IDs of a `locked` option (#170): a list of IDs or `{entity}` items, or a single ID; anything else, none.
 export const rcLockedIds = (v) =>
   rcList(v).map((e) => (typeof e === "string" ? e : e?.entity)).filter((id) => typeof id === "string" && id);
+
+// `fold`: the card folds on its header, which stays with its buttons. `true` folded, `false` unfolded, `auto` unfolded when
+// something in it is `awake` as it is first drawn; then as it was left. Its tiles go.
+export const rcFoldTaps = (card) =>
+  card.addEventListener?.(
+    "click",
+    (ev) => {
+      const button = ev.composedPath?.()[0]?.closest?.(".rc-chev");
+      if (!button || button.getRootNode() !== card.shadowRoot) return;
+      ev.stopPropagation();
+      card._folded = !card._folded;
+      card.toggleAttribute("folded", card._folded);
+      button.setAttribute("aria-expanded", String(!card._folded));
+    },
+    true,
+  );
+// The arrows of the mini cards (mdi:arrow-expand, mdi:arrow-collapse), and the chevron a page can ask for instead.
+const RC_FOLD_OUT = "M10,21V19H6.41L10.91,14.5L9.5,13.09L5,17.59V14H3V21H10M14.5,10.91L19,6.41V10H21V3H14V5H17.59L13.09,9.5L14.5,10.91Z";
+const RC_FOLD_IN = "M19.5,3.09L15,7.59V4H13V11H20V9H16.41L20.91,4.5L19.5,3.09M4,13V15H7.59L3.09,19.5L4.5,20.91L9,16.41V20H11V13H4Z";
+// `label`: the title, escaped.
+export const rcFoldOf = (card, many, awake, label) => {
+  const { fold } = card._config;
+  const folds = many && fold != null;
+  if (folds) card._folded ??= fold === "auto" ? !awake : fold !== false;
+  card.toggleAttribute?.("folded", !!folds && card._folded);
+  return folds ? `<button class="rc-chev" data-k="fold" aria-expanded="${!card._folded}" aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="out" d="${RC_FOLD_OUT}"/><path class="in" d="${RC_FOLD_IN}"/></svg><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>` : "";
+};

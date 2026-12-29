@@ -422,11 +422,9 @@ export class RoomEnvironmentCard extends RcCard {
       )
       .join("");
     const naTile = na ? this._tile(na, { cls: " k-na", state: rcEsc(na.state) }) : "";
-    const head = this._head({
-      icon: this._headIcon(worst),
-      title: c.title || this._areaName() || this._t("title"),
-      status: this._status(items, worst),
-    });
+    const title = c.title || this._areaName() || this._t("title");
+    const chevron = rcFoldOf(this, !c.embedded && this._shown > 0, !["ok", "info"].includes(level), rcEsc(title));
+    const head = this._head({ icon: this._headIcon(worst), title, status: this._status(items, worst), chevron });
     this._paint(level === "info" ? "cold" : level, head, tiles + naTile);
   }
 

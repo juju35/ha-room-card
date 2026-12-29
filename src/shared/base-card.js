@@ -1,6 +1,6 @@
 // ── Base card ────────────────────────────────────────────────────────────────
 import { RC_HOLD_MS, RC_MOVE_PX, RC_REPEAT_MS, rcPowerKind } from "./discovery-rules.js";
-import { rcBindFold, rcBindNav, rcEsc, rcLang, rcList, rcMoreInfo, rcPluralKey, rcT, textWidth } from "./helpers.js";
+import { rcBindFold, rcBindNav, rcEsc, rcFoldTaps, rcLang, rcList, rcMoreInfo, rcPluralKey, rcT, textWidth } from "./helpers.js";
 import { rcCall, rcMemo, rcMorph } from "./in-place-redraw.js";
 import { RC_BASE_STYLES } from "./common-styles.js";
 
@@ -115,7 +115,7 @@ export class RcCard extends HTMLElement {
     // itself inside another card (no frame nor header).
     this.toggleAttribute?.("embedded", config.embedded === true);
     if (!this.shadowRoot) this._attach();
-    this._sig = this._fitKey = null;
+    this._sig = this._fitKey = this._folded = null;
     this._render();
   }
 
@@ -124,6 +124,7 @@ export class RcCard extends HTMLElement {
   // so that the click lands on the card itself and does nothing (the tiles already hold it, see _bindPress; this
   // covers the rest: header button, detail button, rows, popup). The pending update is rendered once released.
   _attach() {
+    rcFoldTaps(this);
     const root = this.attachShadow({ mode: "open" });
     this._onPressEnd = () => {
       window.removeEventListener("pointerup", this._onPressEnd, true);
@@ -458,7 +459,7 @@ export class RcCard extends HTMLElement {
     return true;
   }
 
-  _head({ icon, title, status, chips = "", allOff = false }) {
+  _head({ icon, title, status, chips = "", allOff = false, chevron = "" }) {
     const c = this._config;
     if (this._illustrated()) {
       return this._banner(`
@@ -467,7 +468,7 @@ export class RcCard extends HTMLElement {
         <div class="titles">
           <div class="trow"><div class="title">${rcEsc(title)}</div><button class="pill${allOff ? " action" : ""}" title="${rcEsc(allOff ? this._t("turn_all_off") : status)}"${allOff ? "" : " disabled"}>${allOff ? '<ha-icon icon="mdi:power"></ha-icon>' : ""}<span class="pt">${rcEsc(status)}</span></button></div>
           ${chips.trim() ? `<div class="sub">${chips}</div>` : ""}
-        </div>
+        </div>${chevron}
       </div>`);
     }
     if (c.embedded) {
@@ -490,7 +491,7 @@ export class RcCard extends HTMLElement {
         ${chips}
         <button class="pill${allOff ? " action" : ""}" title="${rcEsc(allOff ? this._t("turn_all_off") : status)}"${allOff ? "" : " disabled"}>
           ${allOff ? '<ha-icon icon="mdi:power"></ha-icon>' : ""}<span class="pt">${rcEsc(status)}</span>
-        </button>
+        </button>${chevron}
       </div>`;
   }
 

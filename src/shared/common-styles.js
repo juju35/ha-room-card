@@ -24,6 +24,28 @@ export const RC_BASE_STYLES = `
   ha-card.lvl-alert { box-shadow: 0 0 0 1px color-mix(in srgb, var(--rc-alert) 45%, transparent), var(--ha-card-box-shadow, none); }
 
   .head { display: flex; align-items: center; gap: 10px; }
+  /* The button that folds the card: the one of the mini cards, in the corner. A page that shows several cards one under
+     the other can have a chevron instead, and the whole header for it, by these properties (--fold-…). */
+  .rc-chev { all: unset; box-sizing: border-box; flex: none; order: 9; cursor: pointer; position: var(--fold-position, relative); width: var(--fold-width, 24px); height: var(--fold-height, 24px); margin: var(--fold-margin, -4px -4px -4px auto);
+          align-self: var(--fold-align, flex-start); display: grid; place-items: center; border-radius: 50%; color: var(--secondary-text-color); }
+  .rc-chev::after { content: ""; position: absolute; inset: var(--fold-area, -8px); border-radius: var(--fold-radius, 50%); }
+  .rc-chev:hover { background: var(--fold-hover, color-mix(in srgb, var(--secondary-text-color) 16%, transparent)); color: var(--primary-text-color); }
+  .rc-chev:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }
+  .rc-chev svg { width: 16px; height: 16px; fill: currentColor; display: var(--fold-arrows, block); pointer-events: none; }
+  .rc-chev svg.chevron { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: var(--fold-chevron, none); }
+  .rc-chev[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+  .rc-chev[aria-expanded="true"] .out, .rc-chev[aria-expanded="false"] .in { display: none; }
+  .head:has(> .rc-chev) { position: relative; }
+  .head:has(> .rc-chev) > .acts { position: relative; z-index: 1; }
+  :is(.banner, .hero) .rc-chev { position: absolute; z-index: 1; inset: var(--fold-corner, 5px 5px auto auto); width: var(--fold-wide, 24px); height: var(--fold-wide, 24px); margin: 0; padding: var(--fold-padding, 0); place-items: var(--fold-place, center);
+          color: #33506b; background: var(--fold-plate, rgba(255,255,255,.55)); box-shadow: var(--fold-plate, inset 0 0 0 1px rgba(255,255,255,.7)); }
+  :is(.banner, .hero).night .rc-chev { color: #fff; background: var(--fold-plate, rgba(255,255,255,.12)); box-shadow: var(--fold-plate, inset 0 0 0 1px rgba(255,255,255,.2)); }
+  :is(.banner, .hero) .rc-chev:hover { color: #33506b; background: var(--fold-plate, rgba(255,255,255,.75)); }
+  :is(.banner, .hero).night .rc-chev:hover { color: #fff; background: var(--fold-plate, rgba(255,255,255,.22)); }
+  :is(.banner, .hero) .rc-chev svg.chevron { box-sizing: border-box; width: 28px; height: 28px; padding: 5px; border-radius: 50%; background: rgba(255,255,255,.6); }
+  :is(.banner, .hero).night .rc-chev svg.chevron { background: rgba(20,26,38,.45); }
+  :host([folded]) :is(.banner, .hero):has(.rc-chev) { margin-bottom: -12px; }
+  :host([folded]) ha-card > .grid { display: none; }
   .head.nav { cursor: pointer; }
   .head.nav:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; border-radius: 4px; }
   .badge { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
