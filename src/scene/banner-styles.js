@@ -1,9 +1,10 @@
 // The picture fades in right of the header's text, whatever its length and the card's width: --sf0 and --sf1 are where
-// the fade starts and ends in the picture. `limit`: the share of the picture the text may cover at most.
+// the fade starts and ends in the picture, set on the card itself: a redraw would take them off the banner. `limit`: the share of the picture the text may cover at most.
 export const fitScene = (root, text, limit) => {
   const banner = root?.querySelector?.(".banner");
   const box = banner?.querySelector?.(".rc-scene")?.getBoundingClientRect?.();
-  if (!box?.width || !banner.style?.setProperty) return;
+  const style = root.host?.style;
+  if (!box?.width || !style?.setProperty) return;
   let end = 0;
   for (const n of banner.querySelectorAll(text)) {
     const range = document.createRange();
@@ -11,8 +12,8 @@ export const fitScene = (root, text, limit) => {
     end = Math.max(end, Math.min(n.getBoundingClientRect().right, range.getBoundingClientRect().right));
   }
   const to = Math.round(Math.min(Math.max(end - box.left + 14, 34), box.width * limit));
-  banner.style.setProperty("--sf0", `${Math.max(0, to - 34)}px`);
-  banner.style.setProperty("--sf1", `${to}px`);
+  style.setProperty("--sf0", `${Math.max(0, to - 34)}px`);
+  style.setProperty("--sf1", `${to}px`);
 };
 
 // ── Styles ───────────────────────────────────────────────────────────────────

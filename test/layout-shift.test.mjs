@@ -135,3 +135,37 @@ for (const [name, config, alone] of [
     }
   });
 }
+
+for (const [config, width] of [[{}, 300], [{}, 460], [{ illustration: false }, 300]]) {
+  test(`room-environment-card at ${width}px${config.illustration === false ? " (no illustration)" : ""}: a reading that changes does not measure the header again, a new title or width does`, { skip }, async () => {
+    const page = await harness.openPage(browser, { theme: "light", width, icons: harness.iconsFor([]), lit: true });
+    try {
+      const hass = mockHass();
+      hass.states["sensor.lux"] = st("sensor.lux", "50", { friendly_name: "Light", device_class: "illuminance", unit_of_measurement: "lx" });
+      hass.entities["sensor.lux"] = { entity_id: "sensor.lux", device_id: null, area_id: "living" };
+      await harness.mountCard(page, { tag: "room-environment-card", hass, config: { area: "living", ...config } });
+      await page.waitForTimeout(300);
+      const r = await page.evaluate(async (width) => {
+        const el = document.getElementById("root").firstElementChild;
+        const frame = () => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
+        let n = 0;
+        const measure = el._measurePill;
+        el._measurePill = function () { n++; return measure.call(this); };
+        const place = () => [getComputedStyle(el).getPropertyValue("--sf1"), !!el.shadowRoot.querySelector("[data-wrap]")].join();
+        const before = place();
+        for (let i = 0; i < 20; i++) el.hass = { ...el._hass, states: { ...el._hass.states, "sensor.lux": { ...el._hass.states["sensor.lux"], state: String(60 + i) } } };
+        const readings = n;
+        const same = place() === before;
+        el.setConfig({ ...el._config, title: "Den" });
+        const title = n - readings;
+        document.body.style.width = `${width + 200}px`;
+        el.style.width = `${width + 100}px`;
+        await frame();
+        return { readings, same, title: title > 0, width: n - readings - title > 0, shown: el.shadowRoot.textContent.includes("79") };
+      }, width);
+      assert.deepEqual(r, { readings: 0, same: true, title: true, width: true, shown: true });
+    } finally {
+      await page.close();
+    }
+  });
+}

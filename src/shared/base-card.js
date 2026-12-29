@@ -115,7 +115,7 @@ export class RcCard extends HTMLElement {
     // itself inside another card (no frame nor header).
     this.toggleAttribute?.("embedded", config.embedded === true);
     if (!this.shadowRoot) this._attach();
-    this._sig = null;
+    this._sig = this._fitKey = null;
     this._render();
   }
 
@@ -165,13 +165,26 @@ export class RcCard extends HTMLElement {
 
   // A pill on a line of its own leaves it for a moment to be measured: the card keeps the height it had before the
   // drawing meanwhile, or a page scrolled to its end would move up.
+  // Not measured again while the header says the same in the same width: a reading of a tile changes many times a minute.
   _fitPill() {
+    if (this._fitKey && this._fitKey === this._headerKey()) return;
     const { style } = this;
     if (style) style.minHeight = `${this._fitHeight || 0}px`;
-    this._measurePill();
+    this._fitKey = this._measurePill() ? this._headerKey() : null;
     if (!style) return;
     style.minHeight = "";
     this._fitHeight = this.offsetHeight;
+  }
+
+  // What the place of the pill depends on, read without a layout; null when the width is not known yet. The header as it is
+  // in the page: a redraw that took off what was measured has it measured again.
+  _headerKey() {
+    const root = this.shadowRoot;
+    const banner = root?.querySelector?.(".banner");
+    const head = root?.querySelector?.(".head");
+    if (!this._fitWidth || !head) return null;
+    const outside = banner ? [...banner.attributes].map((a) => `${a.name}=${a.value}`).join() : "";
+    return [this._fitWidth, document.fonts?.status, outside, !!banner?.querySelector(".sc-front"), head.outerHTML.replaceAll(' style=""', "")].join("\n");
   }
 
   // The status pill stays right after the title only while the whole title and the pill's whole label fit on that
@@ -185,7 +198,7 @@ export class RcCard extends HTMLElement {
     const card = root?.querySelector?.("ha-card");
     if (card && card.hasUpdated === false && card.updateComplete?.then) {
       card.updateComplete.then(() => this._fitPill());
-      return;
+      return false;
     }
     for (const pill of root?.querySelectorAll?.(".banner .trow > .pill, .banner .trow > .st, .head > .pill, .mini .head > .st") || []) {
       const banner = pill.closest(".banner");
@@ -220,6 +233,7 @@ export class RcCard extends HTMLElement {
       if (r.bottom > floor + 0.5 || r.top < box.top - 0.5 || natural > r.width + 0.5) host.setAttribute("data-dot", "");
     }
     fitScene(root, ".titles :is(.title, .sub, .pill, .st, .chip)", 0.42);
+    return true;
   }
 
   disconnectedCallback() {

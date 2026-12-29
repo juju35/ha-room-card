@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.33.1 - 2026-12-29
+
+### Performance
+- The status beside the title is no longer measured at each reading: only when the header says something else, or has another width. A reading that changes costs the Environment card about half as much without its picture, a third less with it.
+
 ## 2.33.0 - 2026-12-28
 
 ### Features
