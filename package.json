@@ -12,8 +12,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node scripts/build.mjs",
-    "check": "node scripts/build.mjs && node --check dist/ha-room-card.js",
+    "build": "node scripts/build.mjs && node scripts/minify.mjs",
+    "check": "npm run build && node --check dist/ha-room-card.js",
     "test": "node --test test/*.test.mjs",
     "screenshots": "npm run build && node scripts/screenshots/sensors.mjs && node scripts/screenshots/lights.mjs && node scripts/screenshots/switch.mjs && node scripts/screenshots/environment.mjs && node scripts/screenshots/environment-overview.mjs && node scripts/screenshots/noise.mjs && node scripts/screenshots/overview.mjs && node scripts/screenshots/room.mjs && node scripts/screenshots/animations.mjs"
   },
@@ -22,6 +22,7 @@
     "@mdi/js": "^7.4.47",
     "acorn": "^8.19.0",
     "css-tree": "^3.2.1",
+    "esbuild": "^0.28.2",
     "playwright": "^1.65.1"
   }
 }
