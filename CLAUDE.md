@@ -69,6 +69,7 @@ This builds on other Home Assistant integrations, so keep the `## Supported inte
 - `src/room-card/` holds ES modules (entry `src/room-card/index.js`); `src/room-environment-card/` holds ES modules (entry `src/room-environment-card/index.js`); `src/room-lights-card/` holds ES modules (entry `src/room-lights-card/index.js`); `src/room-overview-card/` holds ES modules (entry `src/room-overview-card/index.js`); `src/room-sensors-card/` holds ES modules (entry `src/room-sensors-card/index.js`); `src/shared/` holds ES modules (entry `src/shared/index.js`), concatenated in the order of the entry file by `scripts/bundle.mjs` (called by `scripts/build.mjs`) into the classic script the card ships as: import lines removed, `export` keywords dropped. Modules share one scope, so keep top-level names unique across modules; a new module must be listed in the entry file.
 - Translations: one file per language in `i18n/<lang>.js` (`export default { … };`), gathered by the table file next to them and rebuilt into a single object literal at build for `scripts/i18n-split.mjs`.
 - Tests evaluate the bundle (`test/source.mjs`), not a source file.
+- `npm run build` ends with `scripts/minify.mjs` (esbuild): what is released and captured is minified, never the sources or what the unit tests read.
 
 ## Translations
 - English is the source. Keep every language in sync when a user-facing string changes.
