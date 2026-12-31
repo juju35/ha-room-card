@@ -30,6 +30,7 @@ node --test test/*.test.mjs
 workflow (`gh workflow run release.yml`), when the maintainer asks for it. It publishes the version of `main` if it
 has no tag yet. The notes
 gather the CHANGELOG sections of every version since the previous tag.
+`release-notes.sh` opens them with a call for support (Buy Me a Coffee, a star): never write these in the CHANGELOG.
 **Never create a tag by hand.**
 `dist/` is **not** committed — the bundle is built in CI and attached to the release.
 
@@ -53,6 +54,7 @@ carries the new version, updated together in one commit:
 ## README layout
 - Header order: H1, then the badge row, then the repo's **own logo** centered under the badges —
   `<p align="center"><img src=".../images/icon.svg" width="120"></p>`.
+- Keep the call for support under the logo (the Buy Me a Coffee button and a star, short): the Marketplace hides the badge row.
 - **Brand logos**: right after the own logo, a centered `<p align="center">` row of the
   supported brands’ logos
   (`images/*.png|svg`), each linking to the brand site where relevant.
