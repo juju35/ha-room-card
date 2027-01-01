@@ -1,5 +1,6 @@
 // RC_I18N — "nl"; a missing key falls back to English.
 export default {
+  ed_animations: "Animaties",
   ed_illustration: "Geïllustreerde koptekst",
   ed_illustration_helper: "Een geanimeerde afbeelding van de kamer in de koptekst, die de toestand volgt",
   ed_illustration_theme: "Thema van de illustratie",

@@ -768,6 +768,7 @@ export class RoomOverviewCard extends rcRoomsPanel(RcCard) {
         area: x.id,
         exclude: [...(this._config.exclude || []), ...rcIncludedElsewhere(this._included || new Map(), x.id)],
         illustration: false,
+        ...(this._config.animations === false ? { animations: false } : {}),
         ...(this._config.names ? { names: this._config.names } : {}),
         ...(this._config.language ? { language: this._config.language } : {}),
         ...(rcLockedIds(this._config.locked).length && /^room-(switch-)?card$/.test(tag) ? { locked: rcLockedIds(this._config.locked) } : {}),

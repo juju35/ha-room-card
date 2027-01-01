@@ -1,5 +1,6 @@
 // RC_I18N — "da"; a missing key falls back to English.
 export default {
+  ed_animations: "Animationer",
   ed_illustration: "Illustreret overskrift",
   ed_illustration_helper: "Et animeret billede af rummet i overskriften, der følger dets tilstand",
   ed_illustration_theme: "Illustrationens tema",

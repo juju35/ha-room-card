@@ -633,6 +633,7 @@ export class RoomEnvironmentOverviewCard extends rcRoomsPanel(RoomEnvironmentCar
       title: this._t("readings"),
       exclude: [...(c.exclude || []), ...rcIncludedElsewhere(this._included || new Map(), this._openArea)],
       illustration: false,
+      ...(c.animations === false ? { animations: false } : {}),
       ...(rcIncludesOf(this._included || new Map(), this._openArea).length ? { include: rcIncludesOf(this._included, this._openArea) } : {}),
       ...(c.appliance_filter === false ? { appliance_filter: false } : {}),
       ...(thresholds ? { thresholds } : {}),

@@ -75,6 +75,7 @@ export class RoomCard extends RcCard {
       exclude: c.exclude || [],
       illustration: false,
       embedded: true,
+      ...(c.animations === false ? { animations: false } : {}),
       ...(c.names ? { names: c.names } : {}),
       ...(c.language ? { language: c.language } : {}),
     };

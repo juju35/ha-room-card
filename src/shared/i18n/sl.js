@@ -1,5 +1,6 @@
 // RC_I18N — "sl"; a missing key falls back to English.
 export default {
+  ed_animations: "Animacije",
   ed_illustration: "Ilustrirana glava",
   ed_illustration_helper: "Animirana slika prostora v glavi, ki sledi njegovemu stanju",
   ed_illustration_theme: "Tema ilustracije",

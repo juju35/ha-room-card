@@ -31,6 +31,7 @@ export const rcIllustrationFields = (i18n, lang, roomType = false) => {
   });
   return [
     { name: "illustration", selector: { boolean: {} } },
+    { name: "animations", selector: { boolean: {} } },
     select("illustration_theme", ["auto", "day", "night"], "theme_"),
     ...(roomType ? [select("room_type", ["auto", "none", ...RC_ROOM_TYPES], "room_")] : []),
   ];
@@ -169,7 +170,7 @@ export const rcListKeep = (ids, before) =>
 
 export const rcEditor = ({ card, helpers, schema, autos = {} }) => {
   const i18n = card.i18n;
-  const defaults = { show_title: true, illustration: true, illustration_theme: "auto", room_type: "auto", ...Object.fromEntries(Object.entries(card.defaults).filter(([, v]) => !Array.isArray(v))) };
+  const defaults = { show_title: true, illustration: true, animations: true, illustration_theme: "auto", room_type: "auto", ...Object.fromEntries(Object.entries(card.defaults).filter(([, v]) => !Array.isArray(v))) };
   return class extends HTMLElement {
     setConfig(config) {
       this._config = config;

@@ -1,5 +1,6 @@
 // RC_I18N — "ro"; a missing key falls back to English.
 export default {
+  ed_animations: "Animații",
   ed_illustration: "Antet ilustrat",
   ed_illustration_helper: "O imagine animată a camerei în antet, care îi urmează starea",
   ed_illustration_theme: "Tema ilustrației",

@@ -1,5 +1,6 @@
 // RC_I18N — "el"; a missing key falls back to English.
 export default {
+  ed_animations: "Κινούμενα σχέδια",
   ed_illustration: "Εικονογραφημένη κεφαλίδα",
   ed_illustration_helper: "Μια κινούμενη εικόνα του δωματίου στην κεφαλίδα, που ακολουθεί την κατάστασή του",
   ed_illustration_theme: "Θέμα εικονογράφησης",

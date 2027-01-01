@@ -1,5 +1,6 @@
 // RC_I18N — "lv"; a missing key falls back to English.
 export default {
+  ed_animations: "Animācijas",
   ed_illustration: "Ilustrēta galvene",
   ed_illustration_helper: "Animēts telpas attēls galvenē, kas seko tās stāvoklim",
   ed_illustration_theme: "Ilustrācijas tēma",
