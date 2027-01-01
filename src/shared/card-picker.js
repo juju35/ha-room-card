@@ -1,3 +1,20 @@
+// `animations: false` stops everything that moves in one card: what the system's reduced motion setting does, for that card
+// alone. Its style sheet stays on the card's shadow root whatever the card draws in it.
+const PL_STILL = `
+  :host, *, *::before, *::after { animation: none !important; transition: none !important; }
+`;
+let plStillSheet = null;
+export const plStill = (card) => {
+  const root = card.shadowRoot;
+  if (!root?.adoptedStyleSheets || !!card._plStill === root.adoptedStyleSheets.includes(plStillSheet)) return;
+  if (!plStillSheet) {
+    plStillSheet = new CSSStyleSheet();
+    plStillSheet.replaceSync(PL_STILL);
+  }
+  const others = root.adoptedStyleSheets.filter((sheet) => sheet !== plStillSheet);
+  root.adoptedStyleSheets = card._plStill ? [...others, plStillSheet] : others;
+};
+
 // ── Card picker: light previews ──────────────────────────────────────────────
 // Home Assistant's card picker builds a live preview of every card that registers with `preview: true`, all at once
 // and with no lazy loading. A preview here is drawn only once it scrolls into view: the picker calls getStubConfig()
@@ -24,6 +41,19 @@ export const pickerLazy = (Card) => {
         marks.shift();
         this._plHold = true;
       }
+    }
+
+    setConfig(config) {
+      this._plStill = config?.animations === false;
+      super.setConfig(config);
+      plStill(this);
+    }
+
+    // For a card that only makes its shadow root on its first drawing.
+    attachShadow(init) {
+      const root = super.attachShadow(init);
+      plStill(this);
+      return root;
     }
 
     set hass(hass) {

@@ -1,5 +1,6 @@
 // RC_I18N — "hu"; a missing key falls back to English.
 export default {
+  ed_animations: "Animációk",
   ed_illustration: "Illusztrált fejléc",
   ed_illustration_helper: "A szoba animált képe a fejlécben, amely követi az állapotát",
   ed_illustration_theme: "Az illusztráció témája",

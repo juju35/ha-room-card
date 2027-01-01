@@ -185,13 +185,17 @@ export const rmLockAuto = (hass, id) => {
 // second: the model is looked up once per entity and registry, each drawing built once per model, finish and state.
 const RM_LOCK_MODELS = new WeakMap();
 const RM_LOCK_URIS = new Map();
-export const rmLockPicture = (hass, id, state) => {
+// `still`: the picture without its animations (`animations: false`), which a card's styles cannot stop inside an image.
+export const rmLockPicture = (hass, id, state, still) => {
   const reg = hass.entities || {};
   let models = RM_LOCK_MODELS.get(reg);
   if (!models) RM_LOCK_MODELS.set(reg, (models = new Map()));
   if (!models.has(id)) models.set(id, rmLockAuto(hass, id));
   const [family, finish] = models.get(id);
-  const key = `${family}|${finish}|${state}`;
-  if (!RM_LOCK_URIS.has(key)) RM_LOCK_URIS.set(key, `data:image/svg+xml,${encodeURIComponent(rmLockSvg(state, family, finish))}`);
+  const key = `${family}|${finish}|${state}|${!!still}`;
+  if (!RM_LOCK_URIS.has(key)) {
+    const svg = rmLockSvg(state, family, finish);
+    RM_LOCK_URIS.set(key, `data:image/svg+xml,${encodeURIComponent(still ? svg.replace(/<\/svg>\s*$/, "<style>* { animation: none !important; }</style></svg>") : svg)}`);
+  }
   return RM_LOCK_URIS.get(key);
 };

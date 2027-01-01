@@ -305,6 +305,7 @@ The Sensors, Lights, Plugs and Environment cards share these options; each card 
 | `hide_when_off` | ❌ | `false` | Lights and Plugs cards: hide the whole card when everything is off |
 | `all_off_button` | ❌ | Lights `true`, Plugs `false` | Lights and Plugs cards: the status pill turns everything of the card off when tapped (off by default on Plugs: a plug may feed a camera or a network switch) |
 | `illustration` | ❌ | `true` | Animated illustrated header (90 px, also on the mini cards): the title and status on the left, a picture of the card's theme drawn from its entities on the right, fading in after the text, over a 10 px floor strip. `false` keeps the classic header |
+| `animations` | ❌ | `true` | The animations and the transitions: `false` stops everything that moves in this card, as the reduced motion setting of the system does for all of them |
 | `illustration_theme` | ❌ | `auto` | `auto` (follows the Home Assistant theme: night with a dark theme, day with a light theme), `day` or `night` |
 | `room_type` | ❌ | `auto` | Every card but the Overview, whose picture is the house: the room of the picture (wall, floor: tiles, deck, lawn, concrete or parquet, furniture, and the lamps on the Lights card) — `living`, `bedroom`, `kids`, `kitchen`, `dining`, `bathroom`, `toilets`, `hallway`, `entry`, `office`, `laundry`, `loggia`, `garage`, `nursery`, `teen`, `guest`, `cinema`, `gym`, `games`, `workshop`, `cellar`, `attic`, `veranda`, `terrace`, `garden`, `pool`, or `none` for a neutral room; `auto` guesses it from the area's name or icon. |
 | `language` | ❌ | Auto | Force language: `en`, `fr`, `de`, `es`, `sr`, `sr-Latn`, `it`, `nl`, `pt`, `pl`, `ro`, `da`, `sv`, `bg`, `ru`, `uk`, `hu`, `sk`, `cs`, `sl`, `lv` or `el` (auto-detects from HA settings); also on the Overview card |
@@ -381,6 +382,7 @@ rooms:
 | `presence` | ❌ | `true` | Include the presence and motion sensors, camera detections included (pets never, vehicles only in outdoor rooms) |
 | `zoom` | ❌ | `true` | Show only the rooms with something open, on or detected, with a detail button showing every room; `false` shows every room, always |
 | `illustration` | ❌ | `true` | Illustrated header: a cutaway house whose four rooms show the state of the home's rooms needing a look (someone there, light on, open); `false` keeps the classic header |
+| `animations` | ❌ | `true` | The animations and the transitions: `false` stops everything that moves in this card, as the reduced motion setting of the system does for all of them |
 | `illustration_theme` | ❌ | `auto` | `auto` (follows the Home Assistant theme: night with a dark theme, day with a light theme), `day` or `night` |
 | `all_off_button` | ❌ | `true` | Tapping the lights chip of the header turns every light the card counts off |
 | `plugs_off_button` | ❌ | `false` | Tapping the plugs chip of the header opens a confirmation listing every plug the card counts that is on, and turns them off on OK (Cancel, Escape or a tap outside do nothing); the Plugs card of the room details gets its turn-everything-off pill too, behind the same confirmation. Off by default: a plug may feed a camera or a network switch, leave those out with `exclude` |
@@ -976,6 +978,7 @@ rooms:
 | `view` | ❌ | `climate` | `noise`: a row per room with a noise sensor, its last 24 hours as a band. Each hour takes the colour of its loudest moment, against the room's `noise` thresholds, and the night's limit in the rooms people sleep in |
 | `night_from`, `night_to`, `night_threshold` | ❌ | `"22:30"`, `"07:00"`, `45` | With `view: noise`: the hours and the limit of the night, as on the [Environment card](#noise-at-night) |
 | `illustration` | ❌ | `true` | Illustrated header: the home's worst reading (else its average temperature and humidity) on a wall sensor; `false` keeps the classic header |
+| `animations` | ❌ | `true` | The animations and the transitions: `false` stops everything that moves in this card, as the reduced motion setting of the system does for all of them |
 | `illustration_theme` | ❌ | `auto` | `auto` (follows the Home Assistant theme: night with a dark theme, day with a light theme), `day` or `night` |
 | `thresholds` | ❌ | See [Thresholds](#thresholds) | Comfort limits per kind, also used by the unfolded room |
 | `exclude_areas` | ❌ | — | Rooms left out; the visual editor only offers the rooms the card finds |

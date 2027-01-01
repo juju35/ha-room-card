@@ -1,5 +1,6 @@
 // RC_I18N — "en" (the source every other language follows).
 export default {
+  ed_animations: "Animations",
   ed_illustration: "Illustrated header",
   ed_illustration_helper: "An animated picture of the room in the header, following its state",
   ed_illustration_theme: "Illustration theme",

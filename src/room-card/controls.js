@@ -5,6 +5,7 @@
 // entity's details. They feed the room's indicators too (heating, covers open, playing, an appliance running).
 import { RM_I18N } from "./i18n/rm-i18n.js";
 import { rmLockPicture } from "./lock-pictures.js";
+import { plStill } from "../shared/card-picker.js";
 
 // Cover features (CoverEntityFeature) and media player features (MediaPlayerEntityFeature) the rows use.
 const RM_COVER_OPEN = 1;
@@ -127,6 +128,14 @@ export class RoomControlsSection extends RcCard {
   // Nothing to show without an area, nor entities (custom) or include: left out by the room card.
   static needsArea = true;
   static defaults = { exclude: [] };
+
+  // `animations: false` of the room card: this section is not a card of its own (see pickerDefine).
+  setConfig(config) {
+    this._plStill = config?.animations === false;
+    super.setConfig(config);
+    plStill(this);
+  }
+
   static styles = `
     .rows { display: flex; flex-direction: column; gap: 6px; }
     .row { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 8px 4px 6px; border-radius: 10px;
@@ -216,7 +225,7 @@ export class RoomControlsSection extends RcCard {
           on: unlocked,
           jammed: state === "jammed",
           // The drawn lock of ha-smartlock-card for its family and state, unless the config sets an icon.
-          picture: e.icon ? "" : rmLockPicture(h, e.entity, state),
+          picture: e.icon ? "" : rmLockPicture(h, e.entity, state, this._config.animations === false),
         });
       } else if (domain === "cover") {
         const pos = rmNum(st.attributes.current_position);

@@ -1,5 +1,6 @@
 // RC_I18N — "it"; a missing key falls back to English.
 export default {
+  ed_animations: "Animazioni",
   ed_illustration: "Intestazione illustrata",
   ed_illustration_helper: "Un'immagine animata della stanza nell'intestazione, che ne segue lo stato",
   ed_illustration_theme: "Tema dell'illustrazione",

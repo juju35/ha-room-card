@@ -1,5 +1,6 @@
 // RC_I18N — "cs"; a missing key falls back to English.
 export default {
+  ed_animations: "Animace",
   ed_illustration: "Ilustrované záhlaví",
   ed_illustration_helper: "Animovaný obrázek místnosti v záhlaví, který sleduje její stav",
   ed_illustration_theme: "Téma ilustrace",

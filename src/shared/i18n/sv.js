@@ -1,5 +1,6 @@
 // RC_I18N — "sv"; a missing key falls back to English.
 export default {
+  ed_animations: "Animationer",
   ed_illustration: "Illustrerad rubrik",
   ed_illustration_helper: "En animerad bild av rummet i rubriken, som följer dess tillstånd",
   ed_illustration_theme: "Illustrationens tema",
