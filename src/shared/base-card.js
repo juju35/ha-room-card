@@ -694,23 +694,24 @@ export class RcToggleCard extends RcCard {
   _summary(items, ofTotal = false) {
     const c = this._config;
     const lit = items.filter((i) => i.on);
+    const gone = items.filter((i) => i.unavailable).length;
     const level = lit.length ? "on" : "off";
     if (!this._changed([ofTotal, items.map((i) => this._sigOf(i)), this._sigExtra()])) return null;
-    if (this._hide(c.hide_when_off && level === "off")) return null;
+    if (this._hide(c.hide_when_off && level === "off" && !gone)) return null;
 
     const laid = this._laidOut(items);
     const shown = c.only_on ? laid.filter((i) => i.on || i.unavailable) : laid;
     this._shown = shown.length;
     const [onIcon, offIcon] = this.constructor.headIcons;
     const n = ofTotal ? `${lit.length}/${items.length}` : lit.length;
-    const status = lit.length
-      ? this._t(rcPluralKey(this.constructor.i18n, this._lang(), "on", lit.length), { n })
-      : this._t(items.length ? "all_off" : this.constructor.emptyKey);
+    // An entity that cannot report is no proof that all is off: it is told instead, after what is on (#226).
+    const on = lit.length ? this._t(rcPluralKey(this.constructor.i18n, this._lang(), "on", lit.length), { n }) + this._statusExtra(lit) : "";
+    const status = [on, gone ? this._tn("unavail", gone) : ""].filter(Boolean).join(" · ") || this._t(items.length ? "all_off" : this.constructor.emptyKey);
     return {
       level,
       shown,
       icon: lit.length ? onIcon : offIcon,
-      status: status + this._statusExtra(lit),
+      status,
       allOff: c.all_off_button && lit.some((i) => !i.locked),
     };
   }
