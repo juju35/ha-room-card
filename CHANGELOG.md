@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+- Lights and Plugs cards, full and mini: an unavailable entity no longer counts as off. The header says *1 unavailable* instead of *All off*, or *1 on · 1 unavailable* when something is on, and `hide_when_off` keeps the card on the page until everything is really off.
+
 ## 2.35.0 - 2027-01-01
 
 ### Features

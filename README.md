@@ -302,7 +302,7 @@ The Sensors, Lights, Plugs and Environment cards share these options; each card 
 | `names` | ❌ | — | Rename entities on the card: a map of entity ID to the label to show (`names: {binary_sensor.front_door: "Front door"}`). The visual editor lists each entity the card shows with a text field (**Entity names** section); an empty field keeps the entity's own name. An inline `name` on an `include` / `entities` item takes precedence |
 | `navigation_path` | ❌ | — | Dashboard opened when tapping the title, e.g. `/light` |
 | `only_on` | ❌ | `false` | Lights and Plugs cards: show only what is on (and unavailable entities) |
-| `hide_when_off` | ❌ | `false` | Lights and Plugs cards: hide the whole card when everything is off |
+| `hide_when_off` | ❌ | `false` | Lights and Plugs cards: hide the whole card when everything is off. An unavailable entity keeps it on the page, with *1 unavailable* in the header |
 | `all_off_button` | ❌ | Lights `true`, Plugs `false` | Lights and Plugs cards: the status pill turns everything of the card off when tapped (off by default on Plugs: a plug may feed a camera or a network switch) |
 | `illustration` | ❌ | `true` | Animated illustrated header (90 px, also on the mini cards): the title and status on the left, a picture of the card's theme drawn from its entities on the right, fading in after the text, over a 10 px floor strip. `false` keeps the classic header |
 | `animations` | ❌ | `true` | The animations and the transitions: `false` stops everything that moves in this card, as the reduced motion setting of the system does for all of them |

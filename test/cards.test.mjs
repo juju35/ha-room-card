@@ -746,6 +746,32 @@ test("the lights mini card: no off button when all is off or all_off_button is f
   assert.equal(card.getCardSize(), 0);
 });
 
+test("an unavailable entity is no proof that everything is off: it is told, and hide_when_off keeps the card (#226)", () => {
+  const states = (on, lamp) => {
+    const h = twoLights();
+    h.states["light.ceiling"] = { ...h.states["light.ceiling"], state: on };
+    h.states["light.lamp"] = { ...h.states["light.lamp"], state: lamp };
+    return h;
+  };
+  for (const [tag, lit] of [["room-lights-card", "1 on · 1 unavailable"], ["room-lights-mini-card", "1/2 on · 1 unavailable"]]) {
+    const card = new cards[tag]();
+    card.attachShadow();
+    card.shadowRoot.querySelector = () => fakeNode();
+    card.setConfig({ area: "kitchen", language: "en", hide_when_off: true, only_on: true });
+    card.hass = states("off", "unavailable");
+    assert.notEqual(card.style.display, "none", tag);
+    assert.ok(card.shadowRoot.innerHTML.includes(">1 unavailable<"), tag);
+    assert.match(card.shadowRoot.innerHTML, /data-id="light.lamp"/, tag);
+    assert.ok(!card.shadowRoot.innerHTML.includes("All off"), tag);
+    card.hass = states("on", "unavailable");
+    assert.ok(card.shadowRoot.innerHTML.includes(lit), tag);
+    card.hass = states("off", "off");
+    assert.equal(card.style.display, "none", tag);
+    card.hass = states("off", "unavailable");
+    assert.notEqual(card.style.display, "none", `${tag} comes back`);
+  }
+});
+
 test("an outlet split into a child device (Home Assistant 2026.12) stays in its room with the plug's power", () => {
   const h = makeHass();
   h.devices = { ...h.devices, d1o2: { area_id: null, parent_device_id: "d1" } };
